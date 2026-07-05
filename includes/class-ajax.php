@@ -1,0 +1,345 @@
+<?php
+defined('ABSPATH') || exit;
+/**
+ *
+ * This class defines Ajax related functions.
+ *
+ * @since      1.0.0
+ * @package    AssistKit_SOT
+ * @subpackage AssistKit_SOT/includes
+ * @author     WP Assist <info@wpassist.ca>
+ */
+class AssistKit_SOT_Ajax
+{
+    /**
+     * Ajax request for checkbox toggle
+     *
+     * @since  1.0
+     * @access public
+     ********************/
+    public function assistkit_sot_checkbox_toggle()
+    {
+        if ( ! is_admin() ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Invalid request.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        if ( ! check_ajax_referer( 'assistkit_sot_nonce', 'mcss_nonce', false ) || ! current_user_can( 'manage_options' ) ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Invalid nonce value. Please refresh the page and try again.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        $option         = isset( $_POST['option'] ) ? sanitize_key( wp_unslash( $_POST['option'] ) ) : '';
+        $allowed_options = array_merge(
+            array_keys( AssistKit_SOT_Utils::assistkit_sot_get_current_options() ),
+            array(
+                'assistkit_sot_include_external_scripts',
+                'assistkit_sot_login_logo_image_id',
+            )
+        );
+
+        if ( ! in_array( $option, $allowed_options, true ) ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Invalid setting requested.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        $input_value = filter_input( INPUT_POST, 'value', FILTER_UNSAFE_RAW );
+        $raw_value   = is_string( $input_value ) ? sanitize_textarea_field( $input_value ) : '';
+
+        if ( 'assistkit_sot_include_external_scripts' === $option ) {
+            $input = '' !== $raw_value ? sanitize_textarea_field( $raw_value ) : '';
+            $value = '' !== $input ? AssistKit_SOT_Utils::convert_list_to_array( $input ) : null;
+        } elseif ( 'assistkit_sot_login_logo_image_id' === $option ) {
+            $value = absint( $raw_value );
+        } else {
+            $value = '' !== $raw_value ? $raw_value : null;
+        }
+
+        $status = AssistKit_SOT_Utils::toggle_option_status( $option, $value );
+
+        if ( $status ) {
+            $file_rules_updated = true;
+
+            if ( class_exists( 'AssistKit_SOT_Admin' ) ) {
+                $admin = new AssistKit_SOT_Admin( 'assistkit-site-optimizer-toolkit', ASSISTKIT_SOT_VERSION );
+
+                if ( 'assistkit_sot_schedule_db' === $option ) {
+                    $admin->assistkit_sot_maybe_schedule_database_optimization();
+                }
+
+                if ( in_array( $option, array( 'assistkit_sot_prevent_uploads_execution', 'assistkit_sot_disable_directory_browsing', 'assistkit_sot_protect_sensitive_files' ), true ) ) {
+                    $file_rules_updated = $admin->assistkit_sot_manage_htaccess_security_rules();
+                }
+            }
+
+            if ( ! $file_rules_updated ) {
+                wp_send_json(
+                    array(
+                        'status'  => 'error',
+                        'message' => esc_html__( 'Setting saved, but the .htaccess rules could not be updated. Please check file permissions.', 'assistkit-site-optimizer-toolkit' ),
+                    )
+                );
+            }
+
+            $response = array(
+                'status'  => 'success',
+                'message' => esc_html__( 'Setting updated successfully', 'assistkit-site-optimizer-toolkit' ),
+            );
+
+            if ( 'assistkit_sot_schedule_db' === $option ) {
+                $response['action'] = 'reload';
+            }
+
+            wp_send_json( $response );
+        }
+
+        wp_send_json(
+            array(
+                'status'  => 'error',
+                'message' => esc_html__( 'Please refresh the page and try again', 'assistkit-site-optimizer-toolkit' ),
+            )
+        );
+    }
+
+    /**
+     * Update the WordPress Administration Email Address without the standard confirmation step.
+     *
+     * @return void
+     */
+    public function assistkit_sot_update_admin_email()
+    {
+        if ( ! is_admin() ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Invalid request.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        if ( ! check_ajax_referer( 'assistkit_sot_nonce', 'mcss_nonce', false ) || ! current_user_can( 'manage_options' ) ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Invalid nonce value. Please refresh the page and try again.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        $new_email     = isset( $_POST['admin_email'] ) ? sanitize_email( wp_unslash( $_POST['admin_email'] ) ) : '';
+        $confirm_email = isset( $_POST['admin_email_confirm'] ) ? sanitize_email( wp_unslash( $_POST['admin_email_confirm'] ) ) : '';
+
+        if ( ! $new_email || ! is_email( $new_email ) ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Please enter a valid administration email address.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        if ( $new_email !== $confirm_email ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'The email addresses do not match.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        $old_email = get_option( 'admin_email', '' );
+
+        if ( $old_email === $new_email ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'The new administration email address is the same as the current address.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        add_filter( 'send_site_admin_email_change_email', '__return_false' );
+        update_option( 'admin_email', $new_email );
+        remove_filter( 'send_site_admin_email_change_email', '__return_false' );
+        delete_option( 'new_admin_email' );
+
+        $site_name = wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES );
+        $subject   = sprintf(
+            /* translators: %s: site name. */
+            __( '[%s] Administration Email Address Changed', 'assistkit-site-optimizer-toolkit' ),
+            $site_name
+        );
+        $body      = sprintf(
+            /* translators: 1: site name, 2: old email address, 3: new email address. */
+            __( 'The WordPress Administration Email Address for %1$s was changed from %2$s to %3$s by a site administrator using AssistKit.', 'assistkit-site-optimizer-toolkit' ),
+            $site_name,
+            $old_email,
+            $new_email
+        );
+
+        if ( $old_email && is_email( $old_email ) ) {
+            wp_mail( $old_email, $subject, $body );
+        }
+
+        if ( is_email( $new_email ) && $new_email !== $old_email ) {
+            wp_mail( $new_email, $subject, $body );
+        }
+
+        wp_send_json(
+            array(
+                'status'        => 'success',
+                'message'       => esc_html__( 'Administration email updated successfully.', 'assistkit-site-optimizer-toolkit' ),
+                'current_email' => $new_email,
+            )
+        );
+    }
+
+    /**
+     * Save Maintenance Mode settings.
+     *
+     * @return void
+     */
+    public function assistkit_sot_save_maintenance_mode()
+    {
+        if ( ! is_admin() ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Invalid request.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        if ( ! check_ajax_referer( 'assistkit_sot_nonce', 'mcss_nonce', false ) || ! current_user_can( 'manage_options' ) ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Invalid nonce value. Please refresh the page and try again.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        $enabled          = isset( $_POST['enabled'] ) ? absint( $_POST['enabled'] ) : 0;
+        $headline         = isset( $_POST['headline'] ) ? sanitize_text_field( wp_unslash( $_POST['headline'] ) ) : '';
+        $message          = isset( $_POST['message'] ) ? sanitize_textarea_field( wp_unslash( $_POST['message'] ) ) : '';
+        $background_color = isset( $_POST['background_color'] ) ? sanitize_hex_color( wp_unslash( $_POST['background_color'] ) ) : '';
+        $text_color       = isset( $_POST['text_color'] ) ? sanitize_hex_color( wp_unslash( $_POST['text_color'] ) ) : '';
+
+        if ( '' === $headline ) {
+            $headline = esc_html__( 'Website Under Maintenance', 'assistkit-site-optimizer-toolkit' );
+        }
+
+        if ( '' === $message ) {
+            $message = esc_html__( 'We are currently performing scheduled maintenance. Please check back soon.', 'assistkit-site-optimizer-toolkit' );
+        }
+
+        if ( ! $background_color ) {
+            $background_color = '#f6f7f7';
+        }
+
+        if ( ! $text_color ) {
+            $text_color = '#1d2327';
+        }
+
+        update_option( 'assistkit_sot_maintenance_mode', $enabled ? 1 : 0 );
+        update_option( 'assistkit_sot_maintenance_headline', $headline );
+        update_option( 'assistkit_sot_maintenance_message', $message );
+        update_option( 'assistkit_sot_maintenance_background_color', $background_color );
+        update_option( 'assistkit_sot_maintenance_text_color', $text_color );
+
+        wp_send_json(
+            array(
+                'status'  => 'success',
+                'message' => esc_html__( 'Maintenance Mode settings saved.', 'assistkit-site-optimizer-toolkit' ),
+                'enabled' => $enabled ? 1 : 0,
+            )
+        );
+    }
+
+    /**
+     * Run database optimization manually from the settings screen.
+     *
+     * @since 3.0
+     * @access public
+     */
+    public function assistkit_sot_run_database_optimization_now()
+    {
+        if ( ! is_admin() ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Invalid request.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        if ( ! check_ajax_referer( 'assistkit_sot_nonce', 'mcss_nonce', false ) || ! current_user_can( 'manage_options' ) ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Invalid nonce value. Please refresh the page and try again.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        if ( ! class_exists( 'AssistKit_SOT_Admin' ) ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Database optimization could not be loaded. Please refresh the page and try again.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        $admin  = new AssistKit_SOT_Admin( 'assistkit-site-optimizer-toolkit', ASSISTKIT_SOT_VERSION );
+        $result = $admin->assistkit_sot_run_database_optimization( true );
+
+        if ( empty( $result ) || ! is_array( $result ) ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Database optimization did not return a valid result.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        $deleted_total = absint( $result['post_revisions_deleted'] ?? 0 )
+            + absint( $result['auto_drafts_deleted'] ?? 0 )
+            + absint( $result['trashed_posts_deleted'] ?? 0 )
+            + absint( $result['spam_comments_deleted'] ?? 0 )
+            + absint( $result['orphaned_postmeta_deleted'] ?? 0 )
+            + absint( $result['orphaned_commentmeta_deleted'] ?? 0 )
+            + absint( $result['orphaned_termmeta_deleted'] ?? 0 )
+            + absint( $result['orphaned_term_relationships_deleted'] ?? 0 )
+            + absint( $result['expired_transients_deleted'] ?? 0 );
+
+        $message = sprintf(
+            /* translators: 1: deleted records count, 2: optimized tables count. */
+            esc_html__( 'Database optimization complete. %1$d cleanup item(s) removed and %2$d table(s) optimized.', 'assistkit-site-optimizer-toolkit' ),
+            $deleted_total,
+            absint( $result['tables_optimized'] ?? 0 )
+        );
+
+        wp_send_json(
+            array(
+                'status'   => 'success',
+                'message'  => $message,
+                'summary'  => $result,
+                'last_run' => AssistKit_SOT_Admin::assistkit_sot_format_database_optimization_summary( $result ),
+            )
+        );
+    }
+
+}

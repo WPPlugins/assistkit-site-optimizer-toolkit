@@ -1,0 +1,17 @@
+#contextual-help-link-wrap {
+    display: none !important;
+}
+
+.e-notice--cta,
+.notice-success,
+.postman-not-configured-notice,
+.kicker_skins_notice,
+.qwery_skins_notice,
+.vc_license-activation-notice,
+.wpb-notice,
+#setting-error-tgmpa,
+.sbi_discount_notice,
+.acfwf-cross-sell {
+    display: none !important;
+}
+

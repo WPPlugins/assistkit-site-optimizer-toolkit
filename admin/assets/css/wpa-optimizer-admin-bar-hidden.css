@@ -1,0 +1,11 @@
+#wpadminbar {
+    display: none !important;
+}
+
+html.wp-toolbar {
+    padding-top: 0 !important;
+}
+
+body.admin-bar {
+    padding-top: 0 !important;
+}
