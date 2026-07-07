@@ -20,9 +20,9 @@ $assistkit_sot_sections = array(
                 'id'          => 'assistkit_sot_update_status',
                 'type'        => 'update_status',
                 'title'       => esc_html__('Update Management Status', 'assistkit-site-optimizer-toolkit'),
-                'description' => esc_html__('Review the current automatic update policy. AssistKit reports this information only and does not enable or disable updates.', 'assistkit-site-optimizer-toolkit'),
+                'description' => esc_html__('Review the current automatic update policy and clear stored plugin or theme auto-update selections when needed.', 'assistkit-site-optimizer-toolkit'),
             ),
-array(
+            array(
                 'id'          => 'assistkit_sot_admin_email',
                 'type'        => 'admin_email',
                 'title'       => esc_html__('Administration Email', 'assistkit-site-optimizer-toolkit'),
@@ -437,12 +437,30 @@ $assistkit_sot_render_setting_card = static function ($assistkit_sot_field) use 
             </div>
             <div class="assistkit-sot-update-status-list">
                 <?php foreach ($assistkit_sot_update_status_rows as $assistkit_sot_update_status_row) : ?>
-                    <div class="assistkit-sot-update-status-row assistkit-sot-update-status-row--<?php echo esc_attr($assistkit_sot_update_status_row['state']); ?>">
+                    <?php
+                    $assistkit_sot_update_type       = isset($assistkit_sot_update_status_row['type']) ? $assistkit_sot_update_status_row['type'] : '';
+                    $assistkit_sot_update_manageable = ! empty($assistkit_sot_update_status_row['manageable']);
+                    $assistkit_sot_update_row_classes = array(
+                        'assistkit-sot-update-status-row',
+                        'assistkit-sot-update-status-row--' . $assistkit_sot_update_status_row['state'],
+                    );
+
+                    if ( ! empty($assistkit_sot_update_status_row['full_width']) ) {
+                        $assistkit_sot_update_row_classes[] = 'assistkit-sot-update-status-row--full';
+                    }
+                    ?>
+                    <div class="<?php echo esc_attr(implode(' ', $assistkit_sot_update_row_classes)); ?>" <?php echo $assistkit_sot_update_type ? 'data-wpa-sot-update-row="' . esc_attr($assistkit_sot_update_type) . '"' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Attribute string is escaped above. ?>>
                         <div class="assistkit-sot-update-status-main">
                             <strong><?php echo esc_html($assistkit_sot_update_status_row['label']); ?></strong>
                             <span><?php echo esc_html($assistkit_sot_update_status_row['note']); ?></span>
                         </div>
-                        <span class="assistkit-sot-update-status-value"><?php echo esc_html($assistkit_sot_update_status_row['value']); ?></span>
+                        <?php if ($assistkit_sot_update_manageable && $assistkit_sot_update_type) : ?>
+                            <button type="button" class="assistkit-sot-update-status-value assistkit-sot-update-status-value-button" data-wpa-sot-auto-update-trigger data-type="<?php echo esc_attr($assistkit_sot_update_type); ?>" aria-haspopup="dialog">
+                                <?php echo esc_html($assistkit_sot_update_status_row['value']); ?>
+                            </button>
+                        <?php else : ?>
+                            <span class="assistkit-sot-update-status-value"><?php echo esc_html($assistkit_sot_update_status_row['value']); ?></span>
+                        <?php endif; ?>
                     </div>
                 <?php endforeach; ?>
             </div>

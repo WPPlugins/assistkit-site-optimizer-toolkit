@@ -1038,6 +1038,18 @@ a.delete, a.reload {
     .wpa-sot-role-access-panel .minimalcss-form {
         border-radius: 10px;
     }
+
+    .assistkit-sot-maintenance-color-row {
+        display: contents;
+    }
+
+    .wpa-sot-color-field {
+        min-width: 0;
+    }
+
+    .assistkit-sot-maintenance-color-row .button {
+        width: 100%;
+    }
 }
 
 .wpa-sot-image-control {
@@ -1292,6 +1304,7 @@ a.delete, a.reload {
 
 .assistkit-sot-update-status-list {
     display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
     margin-top: 12px;
 }
@@ -1305,7 +1318,11 @@ a.delete, a.reload {
     border: 1px solid #dcdcde;
     border-left-width: 4px;
     border-radius: 8px;
-    background: #fff;
+    background: #fdfdfd;
+}
+
+.assistkit-sot-update-status-row--full {
+    grid-column: 1 / -1;
 }
 
 .assistkit-sot-update-status-row--ok {
@@ -1338,12 +1355,31 @@ a.delete, a.reload {
 .assistkit-sot-update-status-value {
     flex: 0 0 auto;
     padding: 4px 10px;
+    border: 0;
     border-radius: 999px;
     background: #f0f0f1;
     color: #1d2327;
     font-size: 12px;
     font-weight: 700;
+    line-height: 1.4;
     white-space: nowrap;
+}
+
+.assistkit-sot-update-status-value-button {
+    cursor: pointer;
+    background: #e0f2fe;
+    border: 1px solid #bae6fd;
+    color: #135e96;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.assistkit-sot-update-status-value-button:hover,
+.assistkit-sot-update-status-value-button:focus {
+    background: #bfdbfe;
+    border-color: #93c5fd;
+    color: #0f4f88;
+    outline: 2px solid transparent;
 }
 
 .assistkit-sot-update-status-note {
@@ -1355,7 +1391,229 @@ a.delete, a.reload {
         grid-column: 1 / -1;
     }
 
+    .assistkit-sot-update-status-list {
+        grid-template-columns: 1fr;
+    }
+
     .assistkit-sot-update-status-row {
         flex-direction: column;
+    }
+}
+
+
+/* AssistKit modal overlays */
+.assistkit-sot-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.assistkit-sot-modal.is-open {
+    display: flex;
+}
+
+.assistkit-sot-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.58);
+}
+
+.assistkit-sot-modal-dialog {
+    position: relative;
+    z-index: 1;
+    width: min(640px, 100%);
+    max-height: calc(100vh - 40px);
+    overflow: auto;
+    padding: 24px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+}
+
+.assistkit-sot-modal-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 999px;
+    background: #f0f0f1;
+    color: #1d2327;
+    cursor: pointer;
+    font-size: 22px;
+    line-height: 1;
+}
+
+.assistkit-sot-modal--locked .assistkit-sot-modal-close,
+.assistkit-sot-modal--locked .assistkit-sot-modal-backdrop {
+    pointer-events: none;
+    opacity: 0.6;
+}
+
+.assistkit-sot-modal-content h2 {
+    margin: 0 36px 10px 0;
+    color: #1d2327;
+    font-size: 20px;
+    line-height: 1.3;
+}
+
+.assistkit-sot-modal-content p {
+    margin: 0 0 16px;
+    color: #50575e;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.assistkit-sot-modal-note {
+    padding: 10px 12px;
+    background: #f6f7f7;
+    border-radius: 8px;
+}
+
+.assistkit-sot-progress-list {
+    display: grid;
+    gap: 10px;
+    margin: 18px 0;
+    padding: 0;
+    list-style: none;
+}
+
+.assistkit-sot-progress-step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #646970;
+    font-weight: 600;
+}
+
+.assistkit-sot-progress-step span {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    border: 2px solid #c3c4c7;
+    border-radius: 999px;
+    background: #fff;
+}
+
+.assistkit-sot-progress-step.is-active {
+    color: #135e96;
+}
+
+.assistkit-sot-progress-step.is-active span {
+    border-color: #2271b1;
+    box-shadow: 0 0 0 4px rgba(34, 113, 177, 0.14);
+}
+
+.assistkit-sot-progress-step.is-complete {
+    color: #008a20;
+}
+
+.assistkit-sot-progress-step.is-complete span {
+    border-color: #00a32a;
+    background: #00a32a;
+}
+
+.assistkit-sot-modal-result {
+    display: grid;
+    gap: 4px;
+    margin-top: 16px;
+    padding: 12px;
+    border-radius: 10px;
+}
+
+.assistkit-sot-modal-result.is-success {
+    background: #edfaef;
+    color: #005c12;
+}
+
+.assistkit-sot-modal-result.is-error,
+.assistkit-sot-modal-error {
+    background: #fcf0f1;
+    color: #8a2424;
+}
+
+.assistkit-sot-modal-done {
+    margin-top: 16px !important;
+}
+
+.assistkit-sot-auto-update-select-row {
+    margin: 14px 0 10px;
+    padding: 10px 12px;
+    background: #f6f7f7;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.assistkit-sot-auto-update-list {
+    display: grid;
+    gap: 8px;
+    max-height: 320px;
+    overflow: auto;
+    padding-right: 4px;
+}
+
+.assistkit-sot-auto-update-item {
+    display: flex;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid #dcdcde;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.assistkit-sot-auto-update-item span {
+    display: grid;
+    gap: 2px;
+}
+
+.assistkit-sot-auto-update-item small {
+    color: #646970;
+    word-break: break-all;
+}
+
+.assistkit-sot-modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.assistkit-sot-modal-actions .button,
+.wp-core-ui .assistkit-sot-modal-actions .button-primary {
+    margin-bottom: 0;
+}
+
+.assistkit-sot-empty-state {
+    padding: 14px;
+    background: #f6f7f7;
+    border-radius: 10px;
+}
+
+@media (max-width: 600px) {
+    .assistkit-sot-modal {
+        padding: 12px;
+    }
+
+    .assistkit-sot-modal-dialog {
+        padding: 20px;
+        border-radius: 12px;
+    }
+
+    .assistkit-sot-modal-actions .button {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+/* Mobile maintenance controls need to override the general desktop flex row. */
+@media (max-width: 600px) {
+    .assistkit-sot-maintenance-color-row {
+        display: contents;
     }
 }

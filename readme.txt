@@ -5,7 +5,7 @@ Tags: wordpress performance, core web vitals, wordpress security, wordpress opti
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 3.0.13
+Stable tag: 3.0.14
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -143,14 +143,9 @@ The database tools run only when enabled by an administrator. You can run cleanu
 
 Need help configuring AssistKit – Site Optimizer Toolkit?
 
-Documentation:
-https://www.wpassist.ca/wordpress-plugins/site-optimizer-security-toolkit/
+Documentation: [AssistKit documentation](https://www.wpassist.ca/wordpress-plugins/site-optimizer-security-toolkit/)
 
-Support:
-https://www.wpassist.ca/contact/
-
-Website:
-https://www.wpassist.ca/
+Website: [WPAssist](https://www.wpassist.ca/)
 
 == Installation ==
 
@@ -175,6 +170,14 @@ Save your settings.
 
 
 == Changelog ==
+
+= 3.0.14 - July 7, 2026 =
+* Confirmed uninstall cleanup does not include a survey or external feedback flow.
+* Added a database cleanup progress overlay for manual cleanup runs.
+* Added clickable plugin and theme auto-update status pills with review and disable controls.
+* Updated the Update Management Status card to use a two-column desktop grid and one column on mobile.
+* Fixed the Maintenance Mode colour row layout on mobile.
+* Updated readme support links to point users toward documentation, the website, and WordPress.org support conventions.
 
 = 3.0.13 - July 3, 2026 =
 * Updated stored option names from legacy short-prefix keys to AssistKit-prefixed keys for WordPress.org compliance.

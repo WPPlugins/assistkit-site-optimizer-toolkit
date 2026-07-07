@@ -342,4 +342,134 @@ class AssistKit_SOT_Ajax
         );
     }
 
+
+    /**
+     * Return the plugins or themes currently stored in WordPress auto-updates.
+     *
+     * @return void
+     */
+    public function assistkit_sot_get_auto_update_items()
+    {
+        if ( ! is_admin() ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Invalid request.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        if ( ! check_ajax_referer( 'assistkit_sot_nonce', 'mcss_nonce', false ) || ! current_user_can( 'manage_options' ) ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Invalid nonce value. Please refresh the page and try again.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        if ( ! class_exists( 'AssistKit_SOT_Admin' ) ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Update details could not be loaded. Please refresh the page and try again.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        $type  = isset( $_POST['type'] ) ? sanitize_key( wp_unslash( $_POST['type'] ) ) : 'plugin';
+        $type  = 'theme' === $type ? 'theme' : 'plugin';
+        $items = AssistKit_SOT_Admin::assistkit_sot_get_auto_update_items( $type );
+
+        wp_send_json(
+            array(
+                'status'     => 'success',
+                'type'       => $type,
+                'type_label' => 'theme' === $type ? esc_html__( 'Theme auto-updates', 'assistkit-site-optimizer-toolkit' ) : esc_html__( 'Plugin auto-updates', 'assistkit-site-optimizer-toolkit' ),
+                'items'      => $items,
+                'count'      => count( $items ),
+                'total'      => 'theme' === $type ? count( wp_get_themes() ) : count( get_plugins() ),
+            )
+        );
+    }
+
+    /**
+     * Disable selected plugin or theme auto-update entries.
+     *
+     * @return void
+     */
+    public function assistkit_sot_disable_auto_updates()
+    {
+        if ( ! is_admin() ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Invalid request.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        if ( ! check_ajax_referer( 'assistkit_sot_nonce', 'mcss_nonce', false ) || ! current_user_can( 'manage_options' ) ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Invalid nonce value. Please refresh the page and try again.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        if ( ! class_exists( 'AssistKit_SOT_Admin' ) ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Update details could not be loaded. Please refresh the page and try again.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        $type        = isset( $_POST['type'] ) ? sanitize_key( wp_unslash( $_POST['type'] ) ) : 'plugin';
+        $type        = 'theme' === $type ? 'theme' : 'plugin';
+        $disable_all = ! empty( $_POST['disable_all'] );
+        $raw_items   = isset( $_POST['items'] ) ? (array) wp_unslash( $_POST['items'] ) : array();
+        $items       = array_values( array_unique( array_filter( array_map( 'sanitize_text_field', $raw_items ) ) ) );
+
+        if ( ! $disable_all && empty( $items ) ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Select at least one item to disable.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        $disabled_count = AssistKit_SOT_Admin::assistkit_sot_disable_auto_update_items( $type, $disable_all ? array() : $items );
+        $remaining      = AssistKit_SOT_Admin::assistkit_sot_get_auto_update_items( $type );
+        $total          = 'theme' === $type ? count( wp_get_themes() ) : count( get_plugins() );
+
+        $message = sprintf(
+            /* translators: %d: number of auto-update entries disabled. */
+            esc_html__( '%d auto-update entry disabled.', 'assistkit-site-optimizer-toolkit' ),
+            $disabled_count
+        );
+
+        if ( 1 !== $disabled_count ) {
+            $message = sprintf(
+                /* translators: %d: number of auto-update entries disabled. */
+                esc_html__( '%d auto-update entries disabled.', 'assistkit-site-optimizer-toolkit' ),
+                $disabled_count
+            );
+        }
+
+        wp_send_json(
+            array(
+                'status'  => 'success',
+                'message' => $message,
+                'type'    => $type,
+                'items'   => $remaining,
+                'count'   => count( $remaining ),
+                'total'   => $total,
+            )
+        );
+    }
+
 }

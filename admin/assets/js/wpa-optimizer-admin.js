@@ -253,51 +253,297 @@ jQuery(document).ready(function ($) {
 			}
 		});
 	});
+		function wpaOptimizerEnsureModal() {
+			var modal = $('.assistkit-sot-modal');
+
+			if (modal.length) {
+				return modal;
+			}
+
+			$('body').append(
+				'<div class="assistkit-sot-modal" aria-hidden="true">' +
+					'<div class="assistkit-sot-modal-backdrop" data-assistkit-sot-modal-close></div>' +
+					'<div class="assistkit-sot-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="assistkit-sot-modal-title">' +
+						'<button type="button" class="assistkit-sot-modal-close" data-assistkit-sot-modal-close aria-label="' + __('Close', 'assistkit-site-optimizer-toolkit') + '">×</button>' +
+						'<div class="assistkit-sot-modal-content"></div>' +
+					'</div>' +
+				'</div>'
+			);
+
+			return $('.assistkit-sot-modal');
+		}
+
+		function wpaOptimizerOpenModal(content, extraClass, allowClose) {
+			var modal = wpaOptimizerEnsureModal();
+			modal.removeClass('assistkit-sot-modal--db-progress assistkit-sot-modal--auto-updates').addClass(extraClass || '');
+			modal.toggleClass('assistkit-sot-modal--locked', allowClose === false);
+			modal.find('.assistkit-sot-modal-content').html(content);
+			modal.attr('aria-hidden', 'false').addClass('is-open');
+		}
+
+		function wpaOptimizerCloseModal() {
+			var modal = $('.assistkit-sot-modal');
+			if (!modal.length || modal.hasClass('assistkit-sot-modal--locked')) {
+				return;
+			}
+			modal.attr('aria-hidden', 'true').removeClass('is-open assistkit-sot-modal--db-progress assistkit-sot-modal--auto-updates');
+			modal.find('.assistkit-sot-modal-content').empty();
+		}
+
+		$(document).on('click', '[data-assistkit-sot-modal-close]', function (event) {
+			event.preventDefault();
+			wpaOptimizerCloseModal();
+		});
+
+		function wpaOptimizerEscapeHtml(value) {
+			return $('<div>').text(value || '').html();
+		}
+
+		function wpaOptimizerDbProgressSteps() {
+			return [
+				__('Checking cleanup settings', 'assistkit-site-optimizer-toolkit'),
+				__('Pruning old post revisions', 'assistkit-site-optimizer-toolkit'),
+				__('Removing old auto-drafts', 'assistkit-site-optimizer-toolkit'),
+				__('Clearing eligible trashed posts', 'assistkit-site-optimizer-toolkit'),
+				__('Removing spam comments and orphaned records', 'assistkit-site-optimizer-toolkit'),
+				__('Deleting expired transients', 'assistkit-site-optimizer-toolkit'),
+				__('Optimizing database tables', 'assistkit-site-optimizer-toolkit'),
+				__('Saving cleanup report', 'assistkit-site-optimizer-toolkit')
+			];
+		}
+
+		var assistkitSotDbProgressTimer = null;
+
+		function wpaOptimizerShowDbProgress() {
+			var steps = wpaOptimizerDbProgressSteps();
+			var stepMarkup = steps.map(function (step, index) {
+				return '<li class="assistkit-sot-progress-step' + (index === 0 ? ' is-active' : '') + '"><span></span>' + wpaOptimizerEscapeHtml(step) + '</li>';
+			}).join('');
+
+			wpaOptimizerOpenModal(
+				'<h2 id="assistkit-sot-modal-title">' + __('Database cleanup in progress', 'assistkit-site-optimizer-toolkit') + '</h2>' +
+				'<p>' + __('Please keep this screen open while AssistKit runs the cleanup. Larger databases can take longer to finish.', 'assistkit-site-optimizer-toolkit') + '</p>' +
+				'<ol class="assistkit-sot-progress-list">' + stepMarkup + '</ol>' +
+				'<p class="assistkit-sot-modal-note">' + __('Progress steps are shown so the task does not appear stuck while WordPress completes the cleanup request.', 'assistkit-site-optimizer-toolkit') + '</p>',
+				'assistkit-sot-modal--db-progress',
+				false
+			);
+
+			var current = 0;
+			clearInterval(assistkitSotDbProgressTimer);
+			assistkitSotDbProgressTimer = setInterval(function () {
+				var modal = $('.assistkit-sot-modal--db-progress');
+				var progressSteps = modal.find('.assistkit-sot-progress-step');
+
+				if (!progressSteps.length || current >= progressSteps.length - 1) {
+					return;
+				}
+
+				progressSteps.eq(current).removeClass('is-active').addClass('is-complete');
+				current++;
+				progressSteps.eq(current).addClass('is-active');
+			}, 2500);
+		}
+
+		function wpaOptimizerFinishDbProgress(success, message) {
+			clearInterval(assistkitSotDbProgressTimer);
+			var modal = $('.assistkit-sot-modal--db-progress');
+			var statusClass = success ? 'is-success' : 'is-error';
+			var title = success ? __('Database cleanup complete', 'assistkit-site-optimizer-toolkit') : __('Database cleanup could not complete', 'assistkit-site-optimizer-toolkit');
+
+			modal.removeClass('assistkit-sot-modal--locked');
+			modal.find('.assistkit-sot-progress-step').removeClass('is-active').addClass(success ? 'is-complete' : '');
+			modal.find('.assistkit-sot-modal-content').append(
+				'<div class="assistkit-sot-modal-result ' + statusClass + '">' +
+					'<strong>' + title + '</strong>' +
+					'<span>' + wpaOptimizerEscapeHtml(message) + '</span>' +
+				'</div>' +
+				'<button type="button" class="button button-primary assistkit-sot-modal-done" data-assistkit-sot-modal-close>' + __('Close', 'assistkit-site-optimizer-toolkit') + '</button>'
+			);
+		}
+
 		// Run database optimization immediately from the Database settings card.
-	$('.wpa-sot-run-db-now').on('click', function (event) {
-		event.preventDefault();
-
-		var button = $(this);
-		var nonce = $('input[name=mcss_nonce]').val();
-
-		button.prop('disabled', true).addClass('is-busy');
-
-		$.ajax({
-			url: mcss_params.ajaxurl,
-			type: 'POST',
-			dataType: 'JSON',
-			data: {
-				action: 'assistkit_sot_run_database_optimization_now',
-				mcss_nonce: nonce
-			},
-			error: function (error) {
-				$('.assistkit_sot_optimizer-form-feedback').alertify({
-					type: 'error',
-					content: JSON.stringify(error)
-				});
-			},
-			success: function (data) {
-				if (data.status === 'success') {
-					$('.assistkit_sot_optimizer-form-feedback').alertify({
-						type: 'success',
-						content: data.message
-					});
-
-					if (data.last_run) {
-						$('.wpa-sot-db-last-run').text(data.last_run);
-					}
-				} else {
+		$('.wpa-sot-run-db-now').on('click', function (event) {
+			event.preventDefault();
+	
+			var button = $(this);
+			var nonce = $('input[name=mcss_nonce]').val();
+	
+			button.prop('disabled', true).addClass('is-busy');
+			wpaOptimizerShowDbProgress();
+	
+			$.ajax({
+				url: mcss_params.ajaxurl,
+				type: 'POST',
+				dataType: 'JSON',
+				data: {
+					action: 'assistkit_sot_run_database_optimization_now',
+					mcss_nonce: nonce
+				},
+				error: function (error) {
+					var message = JSON.stringify(error);
+					wpaOptimizerFinishDbProgress(false, message);
 					$('.assistkit_sot_optimizer-form-feedback').alertify({
 						type: 'error',
-						content: data.message
+						content: message
 					});
+				},
+				success: function (data) {
+					if (data.status === 'success') {
+						wpaOptimizerFinishDbProgress(true, data.message);
+						$('.assistkit_sot_optimizer-form-feedback').alertify({
+							type: 'success',
+							content: data.message
+						});
+	
+						if (data.last_run) {
+							$('.wpa-sot-db-last-run').text(data.last_run);
+						}
+					} else {
+						wpaOptimizerFinishDbProgress(false, data.message);
+						$('.assistkit_sot_optimizer-form-feedback').alertify({
+							type: 'error',
+							content: data.message
+						});
+					}
+				},
+				complete: function () {
+					button.prop('disabled', false).removeClass('is-busy');
 				}
-			},
-			complete: function () {
-				button.prop('disabled', false).removeClass('is-busy');
-			}
+			});
 		});
-	});
+
+		function wpaOptimizerAutoUpdateTypeLabel(type) {
+			return type === 'theme' ? __('Theme auto-updates', 'assistkit-site-optimizer-toolkit') : __('Plugin auto-updates', 'assistkit-site-optimizer-toolkit');
+		}
+
+		function wpaOptimizerUpdateAutoStatusRow(type, count, total) {
+			var row = $('[data-wpa-sot-update-row="' + type + '"]');
+			var valueText = count + ' ' + __('of', 'assistkit-site-optimizer-toolkit') + ' ' + total + ' ' + __('enabled', 'assistkit-site-optimizer-toolkit');
+			var value = row.find('.assistkit-sot-update-status-value');
+
+			value.text(valueText);
+			row.toggleClass('assistkit-sot-update-status-row--warning', count > 0).toggleClass('assistkit-sot-update-status-row--neutral', count === 0);
+
+			if (count === 0 && value.is('button')) {
+				value.replaceWith('<span class="assistkit-sot-update-status-value">' + valueText + '</span>');
+				row.find('.assistkit-sot-update-status-main span').text(type === 'theme' ? __('No themes are currently stored in WordPress per-theme auto-updates.', 'assistkit-site-optimizer-toolkit') : __('No plugins are currently stored in WordPress per-plugin auto-updates.', 'assistkit-site-optimizer-toolkit'));
+			}
+		}
+
+		function wpaOptimizerRenderAutoUpdateItems(data) {
+			var items = data.items || [];
+			var type = data.type || 'plugin';
+			var listMarkup = '';
+
+			if (items.length) {
+				listMarkup = '<div class="assistkit-sot-auto-update-select-row"><label><input type="checkbox" class="assistkit-sot-auto-update-select-all" checked> ' + __('Select all', 'assistkit-site-optimizer-toolkit') + '</label></div>';
+				listMarkup += '<div class="assistkit-sot-auto-update-list">';
+				items.forEach(function (item) {
+					listMarkup += '<label class="assistkit-sot-auto-update-item"><input type="checkbox" class="assistkit-sot-auto-update-checkbox" value="' + wpaOptimizerEscapeHtml(item.key) + '" checked><span><strong>' + wpaOptimizerEscapeHtml(item.name) + '</strong><small>' + wpaOptimizerEscapeHtml(item.detail) + '</small></span></label>';
+				});
+				listMarkup += '</div><div class="assistkit-sot-modal-actions"><button type="button" class="button button-primary assistkit-sot-disable-auto-selected" data-type="' + wpaOptimizerEscapeHtml(type) + '">' + __('Disable selected', 'assistkit-site-optimizer-toolkit') + '</button><button type="button" class="button button-secondary assistkit-sot-disable-auto-all" data-type="' + wpaOptimizerEscapeHtml(type) + '">' + __('Disable all', 'assistkit-site-optimizer-toolkit') + '</button></div>';
+			} else {
+				listMarkup = '<p class="assistkit-sot-empty-state">' + __('Nothing is currently stored in WordPress auto-updates for this group.', 'assistkit-site-optimizer-toolkit') + '</p>';
+			}
+
+			wpaOptimizerOpenModal(
+				'<h2 id="assistkit-sot-modal-title">' + wpaOptimizerAutoUpdateTypeLabel(type) + '</h2>' +
+				'<p>' + __('These entries come from the WordPress auto-update option. Disabling them removes the stored selection, but a host, MU-plugin, or filter can still force update behavior outside this setting.', 'assistkit-site-optimizer-toolkit') + '</p>' +
+				listMarkup,
+				'assistkit-sot-modal--auto-updates',
+				true
+			);
+		}
+
+		function wpaOptimizerLoadAutoUpdateItems(type) {
+			var nonce = $('input[name=mcss_nonce]').val();
+			wpaOptimizerOpenModal('<h2 id="assistkit-sot-modal-title">' + wpaOptimizerAutoUpdateTypeLabel(type) + '</h2><p>' + __('Loading auto-update entries…', 'assistkit-site-optimizer-toolkit') + '</p>', 'assistkit-sot-modal--auto-updates', true);
+
+			$.ajax({
+				url: mcss_params.ajaxurl,
+				type: 'POST',
+				dataType: 'JSON',
+				data: {
+					action: 'assistkit_sot_get_auto_update_items',
+					mcss_nonce: nonce,
+					type: type
+				},
+				error: function (error) {
+					$('.assistkit-sot-modal-content').html('<h2 id="assistkit-sot-modal-title">' + wpaOptimizerAutoUpdateTypeLabel(type) + '</h2><p class="assistkit-sot-modal-error">' + wpaOptimizerEscapeHtml(JSON.stringify(error)) + '</p>');
+				},
+				success: function (data) {
+					if (data.status === 'success') {
+						wpaOptimizerRenderAutoUpdateItems(data);
+					} else {
+						$('.assistkit-sot-modal-content').html('<h2 id="assistkit-sot-modal-title">' + wpaOptimizerAutoUpdateTypeLabel(type) + '</h2><p class="assistkit-sot-modal-error">' + wpaOptimizerEscapeHtml(data.message) + '</p>');
+					}
+				}
+			});
+		}
+
+		$(document).on('click', '[data-wpa-sot-auto-update-trigger]', function (event) {
+			event.preventDefault();
+			wpaOptimizerLoadAutoUpdateItems($(this).data('type') || 'plugin');
+		});
+
+		$(document).on('change', '.assistkit-sot-auto-update-select-all', function () {
+			$('.assistkit-sot-auto-update-checkbox').prop('checked', $(this).is(':checked'));
+		});
+
+		$(document).on('click', '.assistkit-sot-disable-auto-selected, .assistkit-sot-disable-auto-all', function (event) {
+			event.preventDefault();
+
+			var button = $(this);
+			var type = button.data('type') || 'plugin';
+			var disableAll = button.hasClass('assistkit-sot-disable-auto-all') ? 1 : 0;
+			var items = [];
+
+			if (!disableAll) {
+				$('.assistkit-sot-auto-update-checkbox:checked').each(function () {
+					items.push($(this).val());
+				});
+			}
+
+			button.prop('disabled', true).addClass('is-busy');
+
+			$.ajax({
+				url: mcss_params.ajaxurl,
+				type: 'POST',
+				dataType: 'JSON',
+				data: {
+					action: 'assistkit_sot_disable_auto_updates',
+					mcss_nonce: $('input[name=mcss_nonce]').val(),
+					type: type,
+					disable_all: disableAll,
+					items: items
+				},
+				error: function (error) {
+					$('.assistkit_sot_optimizer-form-feedback').alertify({
+						type: 'error',
+						content: JSON.stringify(error)
+					});
+				},
+				success: function (data) {
+					if (data.status === 'success') {
+						$('.assistkit_sot_optimizer-form-feedback').alertify({
+							type: 'success',
+							content: data.message
+						});
+						wpaOptimizerUpdateAutoStatusRow(type, data.count || 0, data.total || 0);
+						wpaOptimizerRenderAutoUpdateItems(data);
+					} else {
+						$('.assistkit_sot_optimizer-form-feedback').alertify({
+							type: 'error',
+							content: data.message
+						});
+					}
+				},
+				complete: function () {
+					button.prop('disabled', false).removeClass('is-busy');
+				}
+			});
+		});
 
 	// Media Library selector for the custom login logo setting.
 	$('.wpa-sot-image-select').on('click', function (event) {

@@ -26,13 +26,97 @@ class AssistKit_SOT_Admin
     } 
 
     /**
-     * Return a read-only summary of WordPress automatic update policy.
+     * Return the plugins or themes currently stored in WordPress' auto-update option.
      *
-     * AssistKit intentionally does not enable or disable automatic updates in
-     * the WordPress.org package. This status card only reports the current
-     * policy from WordPress options, constants, and filters.
-     *
+     * @param string $type plugin|theme.
      * @return array<int, array<string, string>>
+     */
+    public static function assistkit_sot_get_auto_update_items( $type )
+    {
+        $type        = 'theme' === $type ? 'theme' : 'plugin';
+        $option_name = 'theme' === $type ? 'auto_update_themes' : 'auto_update_plugins';
+        $enabled     = array_values( array_unique( array_filter( array_map( 'sanitize_text_field', (array) get_site_option( $option_name, array() ) ) ) ) );
+        $items       = array();
+
+        if ( 'plugin' === $type ) {
+            if ( ! function_exists( 'get_plugins' ) ) {
+                require_once ABSPATH . 'wp-admin/includes/plugin.php';
+            }
+
+            $all_plugins = get_plugins();
+
+            foreach ( $enabled as $plugin_file ) {
+                $name = isset( $all_plugins[ $plugin_file ]['Name'] ) && $all_plugins[ $plugin_file ]['Name']
+                    ? $all_plugins[ $plugin_file ]['Name']
+                    : $plugin_file;
+
+                $items[] = array(
+                    'key'    => $plugin_file,
+                    'name'   => sanitize_text_field( wp_strip_all_tags( $name ) ),
+                    'detail' => $plugin_file,
+                );
+            }
+        } else {
+            $all_themes = wp_get_themes();
+
+            foreach ( $enabled as $stylesheet ) {
+                $name = isset( $all_themes[ $stylesheet ] )
+                    ? $all_themes[ $stylesheet ]->get( 'Name' )
+                    : $stylesheet;
+
+                $items[] = array(
+                    'key'    => $stylesheet,
+                    'name'   => sanitize_text_field( wp_strip_all_tags( $name ) ),
+                    'detail' => $stylesheet,
+                );
+            }
+        }
+
+        usort(
+            $items,
+            static function ( $a, $b ) {
+                return strcasecmp( $a['name'], $b['name'] );
+            }
+        );
+
+        return $items;
+    }
+
+    /**
+     * Remove selected plugins or themes from WordPress' auto-update option.
+     *
+     * This only clears WordPress' stored per-item auto-update selections. It does
+     * not override host-level policies or custom filters that force auto-updates.
+     *
+     * @param string              $type plugin|theme.
+     * @param array<int, string>  $items Items to disable. Empty means disable all stored items.
+     * @return int Number of entries removed.
+     */
+    public static function assistkit_sot_disable_auto_update_items( $type, $items = array() )
+    {
+        $type        = 'theme' === $type ? 'theme' : 'plugin';
+        $option_name = 'theme' === $type ? 'auto_update_themes' : 'auto_update_plugins';
+        $current     = array_values( array_unique( array_filter( array_map( 'sanitize_text_field', (array) get_site_option( $option_name, array() ) ) ) ) );
+        $items       = array_values( array_unique( array_filter( array_map( 'sanitize_text_field', (array) $items ) ) ) );
+
+        if ( empty( $items ) ) {
+            $items = $current;
+        }
+
+        $remaining = array_values( array_diff( $current, $items ) );
+        update_site_option( $option_name, $remaining );
+
+        return count( $current ) - count( $remaining );
+    }
+
+    /**
+     * Return a summary of WordPress automatic update policy.
+     *
+     * AssistKit reports WordPress' current update settings and lets administrators
+     * clear stored per-plugin/per-theme auto-update selections from the settings
+     * screen. It does not force auto-updates on or override host-level policy.
+     *
+     * @return array<int, array<string, mixed>>
      */
     public static function assistkit_sot_get_update_status_rows()
     {
@@ -41,26 +125,12 @@ class AssistKit_SOT_Admin
         }
 
         $all_plugins          = get_plugins();
-        $auto_update_plugins  = (array) get_site_option( 'auto_update_plugins', array() );
         $plugin_total         = count( $all_plugins );
-        $plugin_enabled_count = 0;
-
-        foreach ( array_keys( $all_plugins ) as $plugin_file ) {
-            if ( in_array( $plugin_file, $auto_update_plugins, true ) ) {
-                $plugin_enabled_count++;
-            }
-        }
+        $plugin_enabled_count = count( self::assistkit_sot_get_auto_update_items( 'plugin' ) );
 
         $all_themes          = wp_get_themes();
-        $auto_update_themes  = (array) get_site_option( 'auto_update_themes', array() );
         $theme_total         = count( $all_themes );
-        $theme_enabled_count = 0;
-
-        foreach ( array_keys( $all_themes ) as $stylesheet ) {
-            if ( in_array( $stylesheet, $auto_update_themes, true ) ) {
-                $theme_enabled_count++;
-            }
-        }
+        $theme_enabled_count = count( self::assistkit_sot_get_auto_update_items( 'theme' ) );
 
         $global_disabled_default = defined( 'AUTOMATIC_UPDATER_DISABLED' ) && AUTOMATIC_UPDATER_DISABLED;
         $global_disabled         = (bool) apply_filters( 'automatic_updater_disabled', $global_disabled_default );
@@ -71,32 +141,11 @@ class AssistKit_SOT_Admin
 
         return array(
             array(
-                'label' => __( 'Global automatic updater disabled', 'assistkit-site-optimizer-toolkit' ),
-                'value' => $global_disabled ? __( 'Yes', 'assistkit-site-optimizer-toolkit' ) : __( 'No', 'assistkit-site-optimizer-toolkit' ),
-                'state' => $global_disabled ? 'warning' : 'ok',
-                'note'  => __( 'Reports whether another plugin, MU-plugin, constant, or filter has disabled the background updater globally.', 'assistkit-site-optimizer-toolkit' ),
-            ),
-            array(
-                'label' => __( 'Plugin auto-updates', 'assistkit-site-optimizer-toolkit' ),
-                'value' => sprintf(
-                    /* translators: 1: enabled plugin count, 2: total plugin count. */
-                    __( '%1$d of %2$d enabled', 'assistkit-site-optimizer-toolkit' ),
-                    $plugin_enabled_count,
-                    $plugin_total
-                ),
-                'state' => $plugin_enabled_count > 0 ? 'warning' : 'neutral',
-                'note'  => __( 'Counts plugins currently marked for automatic updates in WordPress. AssistKit does not change this setting.', 'assistkit-site-optimizer-toolkit' ),
-            ),
-            array(
-                'label' => __( 'Theme auto-updates', 'assistkit-site-optimizer-toolkit' ),
-                'value' => sprintf(
-                    /* translators: 1: enabled theme count, 2: total theme count. */
-                    __( '%1$d of %2$d enabled', 'assistkit-site-optimizer-toolkit' ),
-                    $theme_enabled_count,
-                    $theme_total
-                ),
-                'state' => $theme_enabled_count > 0 ? 'warning' : 'neutral',
-                'note'  => __( 'Counts themes currently marked for automatic updates in WordPress. AssistKit does not change this setting.', 'assistkit-site-optimizer-toolkit' ),
+                'label'      => __( 'Global automatic updater disabled', 'assistkit-site-optimizer-toolkit' ),
+                'value'      => $global_disabled ? __( 'Yes', 'assistkit-site-optimizer-toolkit' ) : __( 'No', 'assistkit-site-optimizer-toolkit' ),
+                'state'      => $global_disabled ? 'warning' : 'ok',
+                'note'       => __( 'Reports whether another plugin, MU-plugin, constant, or filter has disabled the background updater globally.', 'assistkit-site-optimizer-toolkit' ),
+                'full_width' => true,
             ),
             array(
                 'label' => __( 'Major core auto-updates', 'assistkit-site-optimizer-toolkit' ),
@@ -121,6 +170,40 @@ class AssistKit_SOT_Admin
                 'value' => $translation_enabled ? __( 'Enabled', 'assistkit-site-optimizer-toolkit' ) : __( 'Disabled', 'assistkit-site-optimizer-toolkit' ),
                 'state' => $translation_enabled ? 'ok' : 'neutral',
                 'note'  => __( 'Translation updates are usually low-risk and help keep localized WordPress files current.', 'assistkit-site-optimizer-toolkit' ),
+            ),
+            array(
+                'label'         => __( 'Plugin auto-updates', 'assistkit-site-optimizer-toolkit' ),
+                'value'         => sprintf(
+                    /* translators: 1: enabled plugin count, 2: total plugin count. */
+                    __( '%1$d of %2$d enabled', 'assistkit-site-optimizer-toolkit' ),
+                    $plugin_enabled_count,
+                    $plugin_total
+                ),
+                'state'         => $plugin_enabled_count > 0 ? 'warning' : 'neutral',
+                'note'          => $plugin_enabled_count > 0
+                    ? __( 'Click the status pill to review plugins stored in WordPress auto-updates and disable selected entries.', 'assistkit-site-optimizer-toolkit' )
+                    : __( 'No plugins are currently stored in WordPress per-plugin auto-updates.', 'assistkit-site-optimizer-toolkit' ),
+                'type'          => 'plugin',
+                'enabled_count' => $plugin_enabled_count,
+                'total_count'   => $plugin_total,
+                'manageable'    => $plugin_enabled_count > 0,
+            ),
+            array(
+                'label'         => __( 'Theme auto-updates', 'assistkit-site-optimizer-toolkit' ),
+                'value'         => sprintf(
+                    /* translators: 1: enabled theme count, 2: total theme count. */
+                    __( '%1$d of %2$d enabled', 'assistkit-site-optimizer-toolkit' ),
+                    $theme_enabled_count,
+                    $theme_total
+                ),
+                'state'         => $theme_enabled_count > 0 ? 'warning' : 'neutral',
+                'note'          => $theme_enabled_count > 0
+                    ? __( 'Click the status pill to review themes stored in WordPress auto-updates and disable selected entries.', 'assistkit-site-optimizer-toolkit' )
+                    : __( 'No themes are currently stored in WordPress per-theme auto-updates.', 'assistkit-site-optimizer-toolkit' ),
+                'type'          => 'theme',
+                'enabled_count' => $theme_enabled_count,
+                'total_count'   => $theme_total,
+                'manageable'    => $theme_enabled_count > 0,
             ),
         );
     }

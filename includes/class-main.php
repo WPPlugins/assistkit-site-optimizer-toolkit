@@ -122,6 +122,8 @@ class AssistKit_SOT
         $this->loader->add_action( 'wp_ajax_assistkit_sot_update_admin_email', $plugin_ajax_calls, 'assistkit_sot_update_admin_email' );
         $this->loader->add_action( 'wp_ajax_assistkit_sot_save_maintenance_mode', $plugin_ajax_calls, 'assistkit_sot_save_maintenance_mode' );
         $this->loader->add_action( 'wp_ajax_assistkit_sot_run_database_optimization_now', $plugin_ajax_calls, 'assistkit_sot_run_database_optimization_now' );
+        $this->loader->add_action( 'wp_ajax_assistkit_sot_get_auto_update_items', $plugin_ajax_calls, 'assistkit_sot_get_auto_update_items' );
+        $this->loader->add_action( 'wp_ajax_assistkit_sot_disable_auto_updates', $plugin_ajax_calls, 'assistkit_sot_disable_auto_updates' );
     }
 
     /**
