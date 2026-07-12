@@ -46,6 +46,8 @@ jQuery(document).ready(function ($) {
 			if (updateHash && history.pushState) {
 				history.pushState(null, '', section === 'home' ? window.location.pathname + window.location.search : '#wpa-sot-section-' + section);
 			}
+
+			$(document).trigger('assistkit:sot:section', [section]);
 		}
 
 		links.on('click', function (event) {
@@ -323,8 +325,7 @@ jQuery(document).ready(function ($) {
 			wpaOptimizerOpenModal(
 				'<h2 id="assistkit-sot-modal-title">' + __('Database cleanup in progress', 'assistkit-site-optimizer-toolkit') + '</h2>' +
 				'<p>' + __('Please keep this screen open while AssistKit runs the cleanup. Larger databases can take longer to finish.', 'assistkit-site-optimizer-toolkit') + '</p>' +
-				'<ol class="assistkit-sot-progress-list">' + stepMarkup + '</ol>' +
-				'<p class="assistkit-sot-modal-note">' + __('Progress steps are shown so the task does not appear stuck while WordPress completes the cleanup request.', 'assistkit-site-optimizer-toolkit') + '</p>',
+				'<ol class="assistkit-sot-progress-list">' + stepMarkup + '</ol>',
 				'assistkit-sot-modal--db-progress',
 				false
 			);
@@ -544,6 +545,130 @@ jQuery(document).ready(function ($) {
 				}
 			});
 		});
+
+
+		var assistkitSotDiagnosticsLoaded = false;
+		var assistkitSotDiagnosticsLoading = false;
+
+		function wpaOptimizerDiagnosticStatusLabel(status) {
+			var labels = {
+				good: __('Good', 'assistkit-site-optimizer-toolkit'),
+				informational: __('Informational', 'assistkit-site-optimizer-toolkit'),
+				recommended: __('Recommended', 'assistkit-site-optimizer-toolkit'),
+				critical: __('Critical', 'assistkit-site-optimizer-toolkit'),
+				unavailable: __('Unavailable', 'assistkit-site-optimizer-toolkit')
+			};
+
+			return labels[status] || labels.unavailable;
+		}
+
+		function wpaOptimizerRenderDiagnosticCard(result) {
+			var status = result.status || 'unavailable';
+			var details = result.details ?
+				'<details class="assistkit-sot-diagnostic-details"><summary>' + __('Technical details', 'assistkit-site-optimizer-toolkit') + '</summary><p>' + wpaOptimizerEscapeHtml(result.details) + '</p></details>' : '';
+			var action = result.action_url && result.action_label ?
+				'<a class="assistkit-sot-diagnostic-action" href="' + wpaOptimizerEscapeHtml(result.action_url) + '">' + wpaOptimizerEscapeHtml(result.action_label) + '</a>' : '';
+
+			return '<article class="assistkit-sot-diagnostic-card is-' + wpaOptimizerEscapeHtml(status) + '">' +
+				'<div class="assistkit-sot-diagnostic-card-header">' +
+					'<h4>' + wpaOptimizerEscapeHtml(result.label) + '</h4>' +
+					'<span class="assistkit-sot-diagnostic-status is-' + wpaOptimizerEscapeHtml(status) + '">' + wpaOptimizerDiagnosticStatusLabel(status) + '</span>' +
+				'</div>' +
+				'<p>' + wpaOptimizerEscapeHtml(result.summary) + '</p>' +
+				details + action +
+			'</article>';
+		}
+
+		function wpaOptimizerRenderDiagnostics(payload, cached) {
+			var diagnostics = $('[data-assistkit-sot-diagnostics]');
+			var results = payload.results || [];
+			var counts = payload.counts || {};
+			var groups = diagnostics.find('[data-assistkit-sot-diagnostics-groups]');
+
+			diagnostics.find('[data-diagnostic-results]').empty();
+
+			results.forEach(function (result) {
+				var target = diagnostics.find('[data-diagnostic-results="' + result.group + '"]');
+				if (target.length) {
+					target.append(wpaOptimizerRenderDiagnosticCard(result));
+				}
+			});
+
+			diagnostics.find('[data-diagnostic-count]').each(function () {
+				var status = $(this).data('diagnostic-count');
+				$(this).text(counts[status] || 0);
+			});
+
+			var checkedText = __('Last checked:', 'assistkit-site-optimizer-toolkit') + ' ' + (payload.checked_label || __('just now', 'assistkit-site-optimizer-toolkit'));
+			if (payload.duration !== undefined) {
+				checkedText += ' · ' + __('Completed in', 'assistkit-site-optimizer-toolkit') + ' ' + payload.duration + ' ' + __('seconds', 'assistkit-site-optimizer-toolkit');
+			}
+			if (cached) {
+				checkedText += ' · ' + __('Recent cached results', 'assistkit-site-optimizer-toolkit');
+			}
+
+			diagnostics.find('[data-assistkit-sot-diagnostics-checked]').text(checkedText);
+			diagnostics.find('[data-assistkit-sot-diagnostics-summary]').prop('hidden', false);
+			diagnostics.find('[data-assistkit-sot-diagnostics-loading]').prop('hidden', true);
+			groups.prop('hidden', false);
+			assistkitSotDiagnosticsLoaded = true;
+		}
+
+		function wpaOptimizerRunDiagnostics(force) {
+			var diagnostics = $('[data-assistkit-sot-diagnostics]');
+			if (!diagnostics.length || assistkitSotDiagnosticsLoading || (!force && assistkitSotDiagnosticsLoaded)) {
+				return;
+			}
+
+			var button = diagnostics.find('.assistkit-sot-run-diagnostics');
+			var originalText = button.text();
+			assistkitSotDiagnosticsLoading = true;
+			button.prop('disabled', true).addClass('is-busy').text(__('Running…', 'assistkit-site-optimizer-toolkit'));
+			diagnostics.find('[data-assistkit-sot-diagnostics-error]').prop('hidden', true).empty();
+			diagnostics.find('[data-assistkit-sot-diagnostics-loading]').prop('hidden', false);
+
+			$.ajax({
+				url: mcss_params.ajaxurl,
+				type: 'POST',
+				dataType: 'JSON',
+				data: {
+					action: 'assistkit_sot_run_diagnostics',
+					mcss_nonce: $('input[name=mcss_nonce]').val(),
+					force: force ? 1 : 0
+				},
+				error: function (error) {
+					var message = error && error.responseJSON && error.responseJSON.message ? error.responseJSON.message : __('Diagnostics could not complete. Review the browser or PHP error log and try again.', 'assistkit-site-optimizer-toolkit');
+					diagnostics.find('[data-assistkit-sot-diagnostics-error]').prop('hidden', false).text(message);
+				},
+				success: function (data) {
+					if (data.status === 'success' && data.data) {
+						wpaOptimizerRenderDiagnostics(data.data, !!data.cached);
+					} else {
+						diagnostics.find('[data-assistkit-sot-diagnostics-error]').prop('hidden', false).text(data.message || __('Diagnostics could not complete.', 'assistkit-site-optimizer-toolkit'));
+					}
+				},
+				complete: function () {
+					assistkitSotDiagnosticsLoading = false;
+					button.prop('disabled', false).removeClass('is-busy').text(originalText);
+					diagnostics.find('[data-assistkit-sot-diagnostics-loading]').prop('hidden', true);
+				}
+			});
+		}
+
+		$(document).on('click', '.assistkit-sot-run-diagnostics', function (event) {
+			event.preventDefault();
+			wpaOptimizerRunDiagnostics(true);
+		});
+
+		$(document).on('assistkit:sot:section', function (event, section) {
+			if (section === 'diagnostics') {
+				wpaOptimizerRunDiagnostics(false);
+			}
+		});
+
+		if ($('[data-wpa-sot-panel="diagnostics"]').hasClass('is-active')) {
+			wpaOptimizerRunDiagnostics(false);
+		}
 
 	// Media Library selector for the custom login logo setting.
 	$('.wpa-sot-image-select').on('click', function (event) {

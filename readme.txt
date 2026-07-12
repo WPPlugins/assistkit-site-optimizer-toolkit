@@ -5,7 +5,7 @@ Tags: wordpress performance, core web vitals, wordpress security, wordpress opti
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 3.0.14
+Stable tag: 3.1.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,6 +18,24 @@ AssistKit – Site Optimizer Toolkit is an all-in-one WordPress optimization too
 Unlike plugins that focus on a single area, AssistKit – Site Optimizer Toolkit combines performance enhancements, security hardening, maintenance tools, and administrative controls into one easy-to-use plugin.
 
 Whether you're a website owner, freelancer, agency, or WordPress maintenance provider, AssistKit – Site Optimizer Toolkit helps you build faster, cleaner, and more secure WordPress websites.
+
+
+= Diagnostics Centre =
+
+Run read-only checks that help explain whether important WordPress systems are configured and operating as expected.
+
+WordPress and Site Address configuration
+HTTPS and search engine visibility
+Environment and debug configuration
+REST API and loopback requests
+WordPress.org and outbound HTTP communication
+Background updates and scheduled events
+WP-Cron configuration and recorded update failures
+Page cache and persistent object cache
+PHP and WordPress memory limits
+Database server, upload, and execution limits
+
+AssistKit distinguishes informational configurations from actual problems. Different frontend and WordPress addresses, disabled visitor-triggered WP-Cron, and hidden search visibility are not automatically treated as failures when they may be intentional.
 
 = Performance Optimization =
 
@@ -170,6 +188,13 @@ Save your settings.
 
 
 == Changelog ==
+
+= 3.1.0 - July 11, 2026 =
+* Added a separate Diagnostics Centre with read-only checks grouped into Site Configuration, Connectivity, Updates & Scheduling, and Performance Environment.
+* Added WordPress Site Health-based tests for REST API availability, loopback requests, WordPress.org communication, background updates, scheduled events, page cache, persistent object cache, and database server compatibility.
+* Added AssistKit-specific diagnostics for WordPress/Site Address differences, HTTPS, search visibility, environment type, debug configuration, outbound HTTP restrictions, WP-Cron configuration, recorded update failures, memory limits, upload limits, and execution limits.
+* Added clear Good, Informational, Recommended, Critical, and Unavailable statuses with expandable technical details and cached results.
+* Added WordPress 6.0-compatible fallback detection for page caching and persistent object caching.
 
 = 3.0.14 - July 7, 2026 =
 * Confirmed uninstall cleanup does not include a survey or external feedback flow.

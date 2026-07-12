@@ -75,6 +75,10 @@ class AssistKit_SOT_Admin_Menu
     public static function assistkit_sot_render_settings_sidebar($active = 'system')
     {
         $sections = array(
+            'diagnostics'   => array(
+                'label' => esc_html__('Diagnostics', 'assistkit-site-optimizer-toolkit'),
+                'url'   => admin_url('admin.php?page=assistkit-site-optimizer-toolkit#wpa-sot-section-diagnostics'),
+            ),
             'system'        => array(
                 'label' => esc_html__('System', 'assistkit-site-optimizer-toolkit'),
                 'url'   => admin_url('admin.php?page=assistkit-site-optimizer-toolkit#wpa-sot-section-system'),
@@ -106,6 +110,14 @@ class AssistKit_SOT_Admin_Menu
         );
         ?>
         <nav class="wpa-sot-sidebar" aria-label="<?php echo esc_attr__('Site Optimizer sections', 'assistkit-site-optimizer-toolkit'); ?>">
+            <div class="wpa-sot-sidebar-brand">
+                <span class="wpa-sot-sidebar-brand-icon dashicons dashicons-admin-tools" aria-hidden="true"></span>
+                <span class="wpa-sot-sidebar-brand-copy">
+                    <strong><?php echo esc_html__('AssistKit', 'assistkit-site-optimizer-toolkit'); ?></strong>
+                    <span><?php echo esc_html__('Site Optimizer Toolkit', 'assistkit-site-optimizer-toolkit'); ?></span>
+                </span>
+                <span class="wpa-sot-sidebar-version">v<?php echo esc_html(defined('ASSISTKIT_SOT_VERSION') ? ASSISTKIT_SOT_VERSION : ''); ?></span>
+            </div>
             <?php foreach ($sections as $section_id => $section) : ?>
                 <?php
                 $is_active  = ($active === $section_id);

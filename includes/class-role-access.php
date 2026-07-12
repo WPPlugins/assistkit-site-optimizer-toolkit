@@ -314,10 +314,6 @@ class AssistKit_SOT_Role_Access
 ?>
 
         <div class="wrap">
-            <div class="minimalss-heading">
-                <h1><?php echo  esc_html__('AssistKit – Site Optimizer Toolkit', 'assistkit-site-optimizer-toolkit') ?> <span class="minimalcss-ver"><?php echo  esc_html($this->version) ?></span></h1>
-            </div>
-
             <div class="minimalcss-wrap">
 
                 <div class="wpa-sot-settings-layout">

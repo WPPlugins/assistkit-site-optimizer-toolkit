@@ -12,6 +12,12 @@ $assistkit_sot_nonce = AssistKit_SOT_Admin::assistkit_sot_nonce();
 $assistkit_sot_options             = AssistKit_SOT_Utils::assistkit_sot_get_current_options();
 
 $assistkit_sot_sections = array(
+    'diagnostics'   => array(
+        'label'       => esc_html__('Diagnostics Centre', 'assistkit-site-optimizer-toolkit'),
+        'description' => esc_html__('Run read-only checks across site configuration, connectivity, updates, scheduling, caching, and server resources.', 'assistkit-site-optimizer-toolkit'),
+        'custom'      => 'diagnostics',
+        'fields'      => array(),
+    ),
     'system'        => array(
         'label'       => esc_html__('System', 'assistkit-site-optimizer-toolkit'),
         'description' => esc_html__('Review system status, manage maintenance mode, and update the administration email.', 'assistkit-site-optimizer-toolkit'),
@@ -346,6 +352,13 @@ $assistkit_sot_sections = array(
 
 
 $assistkit_sot_section_overview = array(
+    'diagnostics'   => array(
+        'label'       => esc_html__('Diagnostics Centre', 'assistkit-site-optimizer-toolkit'),
+        'description' => esc_html__('Check connectivity, scheduled tasks, update services, caching, URLs, HTTPS, and server resources.', 'assistkit-site-optimizer-toolkit'),
+        'url'         => admin_url('admin.php?page=assistkit-site-optimizer-toolkit#wpa-sot-section-diagnostics'),
+        'internal'    => true,
+        'action'      => esc_html__('Run diagnostics', 'assistkit-site-optimizer-toolkit'),
+    ),
     'system'        => array(
         'label'       => esc_html__('System', 'assistkit-site-optimizer-toolkit'),
         'description' => esc_html__('Review system status, manage maintenance mode, and update the administration email.', 'assistkit-site-optimizer-toolkit'),
@@ -597,10 +610,6 @@ $assistkit_sot_render_setting_card = static function ($assistkit_sot_field) use 
 ?>
 
 <div class="wrap">
-    <div class="minimalss-heading">
-        <h1><?php echo esc_html__('AssistKit – Site Optimizer Toolkit', 'assistkit-site-optimizer-toolkit'); ?> <span class="minimalcss-ver"><?php echo esc_html($this->version); ?></span></h1>
-    </div>
-
     <div class="minimalcss-wrap">
         <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post" id="assistkit_sot_form" class="minimalcss-form wpa-sot-settings-layout wpa-sot-is-home">
             <input type="hidden" name="mcss_nonce" value="<?php echo esc_attr(sanitize_text_field($assistkit_sot_nonce)); ?>" />
@@ -629,7 +638,7 @@ $assistkit_sot_render_setting_card = static function ($assistkit_sot_field) use 
                                                                                                             ?>>
                                 <span class="wpa-sot-splash-card-title"><?php echo esc_html($assistkit_sot_overview['label']); ?></span>
                                 <span class="wpa-sot-splash-card-description"><?php echo esc_html($assistkit_sot_overview['description']); ?></span>
-                                <span class="wpa-sot-splash-card-action"><?php echo esc_html__('Open settings', 'assistkit-site-optimizer-toolkit'); ?></span>
+                                <span class="wpa-sot-splash-card-action"><?php echo esc_html(isset($assistkit_sot_overview['action']) ? $assistkit_sot_overview['action'] : __('Open settings', 'assistkit-site-optimizer-toolkit')); ?></span>
                             </a>
                         <?php endforeach; ?>
                     </div>
@@ -641,11 +650,85 @@ $assistkit_sot_render_setting_card = static function ($assistkit_sot_field) use 
                             <h2><?php echo esc_html($assistkit_sot_section['label']); ?></h2>
                             <p><?php echo esc_html($assistkit_sot_section['description']); ?></p>
                         </div>
-                        <div class="wpa-sot-card-grid wpa-sot-card-grid--<?php echo esc_attr($assistkit_sot_section_id); ?>">
-                            <?php foreach ($assistkit_sot_section['fields'] as $assistkit_sot_field) : ?>
-                                <?php $assistkit_sot_render_setting_card($assistkit_sot_field); ?>
-                            <?php endforeach; ?>
-                        </div>
+                        <?php if ('diagnostics' === $assistkit_sot_section_id) : ?>
+                            <div class="assistkit-sot-diagnostics" data-assistkit-sot-diagnostics>
+                                <div class="assistkit-sot-diagnostics-toolbar">
+                                    <div class="assistkit-sot-diagnostics-intro">
+                                        <strong><?php echo esc_html__('Read-only website checks', 'assistkit-site-optimizer-toolkit'); ?></strong>
+                                        <span><?php echo esc_html__('AssistKit does not change settings while running diagnostics. Different WordPress and Site Addresses, disabled visitor-triggered WP-Cron, and hidden search visibility are treated as informational when they may be intentional.', 'assistkit-site-optimizer-toolkit'); ?></span>
+                                    </div>
+                                    <div class="assistkit-sot-diagnostics-actions">
+                                        <a class="button button-secondary" href="<?php echo esc_url(admin_url('site-health.php')); ?>">
+                                            <?php echo esc_html__('Open WordPress Site Health', 'assistkit-site-optimizer-toolkit'); ?>
+                                        </a>
+                                        <button type="button" class="button button-primary assistkit-sot-run-diagnostics">
+                                            <?php echo esc_html__('Run Diagnostics', 'assistkit-site-optimizer-toolkit'); ?>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="assistkit-sot-diagnostics-summary" data-assistkit-sot-diagnostics-summary hidden>
+                                    <div class="assistkit-sot-diagnostics-counts" aria-label="<?php echo esc_attr__('Diagnostic result totals', 'assistkit-site-optimizer-toolkit'); ?>">
+                                        <span class="assistkit-sot-diagnostic-count is-good"><strong data-diagnostic-count="good">0</strong> <?php echo esc_html__('Good', 'assistkit-site-optimizer-toolkit'); ?></span>
+                                        <span class="assistkit-sot-diagnostic-count is-informational"><strong data-diagnostic-count="informational">0</strong> <?php echo esc_html__('Informational', 'assistkit-site-optimizer-toolkit'); ?></span>
+                                        <span class="assistkit-sot-diagnostic-count is-recommended"><strong data-diagnostic-count="recommended">0</strong> <?php echo esc_html__('Recommended', 'assistkit-site-optimizer-toolkit'); ?></span>
+                                        <span class="assistkit-sot-diagnostic-count is-critical"><strong data-diagnostic-count="critical">0</strong> <?php echo esc_html__('Critical', 'assistkit-site-optimizer-toolkit'); ?></span>
+                                        <span class="assistkit-sot-diagnostic-count is-unavailable"><strong data-diagnostic-count="unavailable">0</strong> <?php echo esc_html__('Unavailable', 'assistkit-site-optimizer-toolkit'); ?></span>
+                                    </div>
+                                    <p class="assistkit-sot-diagnostics-checked" data-assistkit-sot-diagnostics-checked></p>
+                                </div>
+
+                                <div class="assistkit-sot-diagnostics-loading" data-assistkit-sot-diagnostics-loading hidden aria-live="polite">
+                                    <span class="spinner is-active" aria-hidden="true"></span>
+                                    <div>
+                                        <strong><?php echo esc_html__('Running diagnostics…', 'assistkit-site-optimizer-toolkit'); ?></strong>
+                                        <span><?php echo esc_html__('Connectivity and page-cache checks can take several seconds on some hosts.', 'assistkit-site-optimizer-toolkit'); ?></span>
+                                    </div>
+                                </div>
+
+                                <div class="assistkit-sot-diagnostics-error" data-assistkit-sot-diagnostics-error hidden role="alert"></div>
+
+                                <div class="assistkit-sot-diagnostics-groups" data-assistkit-sot-diagnostics-groups hidden>
+                                    <section class="assistkit-sot-diagnostic-group" data-diagnostic-group="site_configuration">
+                                        <div class="assistkit-sot-diagnostic-group-header">
+                                            <h3><?php echo esc_html__('Site Configuration', 'assistkit-site-optimizer-toolkit'); ?></h3>
+                                            <p><?php echo esc_html__('Addresses, HTTPS, search visibility, environment type, and debug settings.', 'assistkit-site-optimizer-toolkit'); ?></p>
+                                        </div>
+                                        <div class="assistkit-sot-diagnostic-grid" data-diagnostic-results="site_configuration"></div>
+                                    </section>
+
+                                    <section class="assistkit-sot-diagnostic-group" data-diagnostic-group="connectivity">
+                                        <div class="assistkit-sot-diagnostic-group-header">
+                                            <h3><?php echo esc_html__('Connectivity', 'assistkit-site-optimizer-toolkit'); ?></h3>
+                                            <p><?php echo esc_html__('REST API, loopback requests, WordPress.org communication, and outbound HTTP configuration.', 'assistkit-site-optimizer-toolkit'); ?></p>
+                                        </div>
+                                        <div class="assistkit-sot-diagnostic-grid" data-diagnostic-results="connectivity"></div>
+                                    </section>
+
+                                    <section class="assistkit-sot-diagnostic-group" data-diagnostic-group="updates_scheduling">
+                                        <div class="assistkit-sot-diagnostic-group-header">
+                                            <h3><?php echo esc_html__('Updates & Scheduling', 'assistkit-site-optimizer-toolkit'); ?></h3>
+                                            <p><?php echo esc_html__('Background updates, scheduled events, WP-Cron configuration, and recorded update failures.', 'assistkit-site-optimizer-toolkit'); ?></p>
+                                        </div>
+                                        <div class="assistkit-sot-diagnostic-grid" data-diagnostic-results="updates_scheduling"></div>
+                                    </section>
+
+                                    <section class="assistkit-sot-diagnostic-group" data-diagnostic-group="performance_environment">
+                                        <div class="assistkit-sot-diagnostic-group-header">
+                                            <h3><?php echo esc_html__('Performance Environment', 'assistkit-site-optimizer-toolkit'); ?></h3>
+                                            <p><?php echo esc_html__('Page caching, object caching, memory, database version, uploads, and execution limits.', 'assistkit-site-optimizer-toolkit'); ?></p>
+                                        </div>
+                                        <div class="assistkit-sot-diagnostic-grid" data-diagnostic-results="performance_environment"></div>
+                                    </section>
+                                </div>
+                            </div>
+                        <?php else : ?>
+                            <div class="wpa-sot-card-grid wpa-sot-card-grid--<?php echo esc_attr($assistkit_sot_section_id); ?>">
+                                <?php foreach ($assistkit_sot_section['fields'] as $assistkit_sot_field) : ?>
+                                    <?php $assistkit_sot_render_setting_card($assistkit_sot_field); ?>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endif; ?>
                     </section>
                 <?php endforeach; ?>
             </div>

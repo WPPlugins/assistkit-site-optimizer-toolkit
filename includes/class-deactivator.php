@@ -11,5 +11,6 @@ class AssistKit_SOT_Deactivator
     public static function deactivate()
     {
         wp_clear_scheduled_hook( 'assistkit_sot_database_optimization_event' );
+        delete_transient( 'assistkit_sot_diagnostics_results' );
     }
 }

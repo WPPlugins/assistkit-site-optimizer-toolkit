@@ -48,6 +48,7 @@ class AssistKit_SOT
         require_once plugin_dir_path( dirname(__FILE__) ) . 'public/class-public.php';
         require_once plugin_dir_path( dirname(__FILE__) ) . 'includes/class-utils.php';
         require_once plugin_dir_path( dirname(__FILE__) ) . 'includes/class-ajax.php';
+        require_once plugin_dir_path( dirname(__FILE__) ) . 'includes/class-diagnostics.php';
         require_once plugin_dir_path( dirname(__FILE__) ) . 'includes/class-last-updated.php';
         require_once plugin_dir_path(dirname(__FILE__)) . 'includes/class-last-login.php';
         require_once plugin_dir_path(dirname(__FILE__)) . 'includes/class-role-access.php';
@@ -124,6 +125,7 @@ class AssistKit_SOT
         $this->loader->add_action( 'wp_ajax_assistkit_sot_run_database_optimization_now', $plugin_ajax_calls, 'assistkit_sot_run_database_optimization_now' );
         $this->loader->add_action( 'wp_ajax_assistkit_sot_get_auto_update_items', $plugin_ajax_calls, 'assistkit_sot_get_auto_update_items' );
         $this->loader->add_action( 'wp_ajax_assistkit_sot_disable_auto_updates', $plugin_ajax_calls, 'assistkit_sot_disable_auto_updates' );
+        $this->loader->add_action( 'wp_ajax_assistkit_sot_run_diagnostics', $plugin_ajax_calls, 'assistkit_sot_run_diagnostics' );
     }
 
     /**

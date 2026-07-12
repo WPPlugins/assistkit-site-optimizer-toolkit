@@ -472,4 +472,60 @@ class AssistKit_SOT_Ajax
         );
     }
 
+
+    /**
+     * Run or retrieve the read-only Diagnostics Centre checks.
+     *
+     * @return void
+     */
+    public function assistkit_sot_run_diagnostics()
+    {
+        if ( ! is_admin() ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Invalid request.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        if ( ! check_ajax_referer( 'assistkit_sot_nonce', 'mcss_nonce', false ) || ! current_user_can( 'manage_options' ) ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Invalid nonce value. Please refresh the page and try again.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        if ( ! class_exists( 'AssistKit_SOT_Diagnostics' ) ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'The diagnostics service could not be loaded.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        $force   = isset( $_POST['force'] ) ? absint( $_POST['force'] ) : 0;
+        $results = $force ? false : AssistKit_SOT_Diagnostics::get_cached_results();
+        $cached  = is_array( $results );
+
+        if ( ! $cached ) {
+            AssistKit_SOT_Diagnostics::clear_cache();
+            $results = AssistKit_SOT_Diagnostics::run();
+        }
+
+        wp_send_json(
+            array(
+                'status'  => 'success',
+                'cached'  => $cached,
+                'message' => $cached
+                    ? esc_html__( 'Recent diagnostic results loaded.', 'assistkit-site-optimizer-toolkit' )
+                    : esc_html__( 'Diagnostics completed.', 'assistkit-site-optimizer-toolkit' ),
+                'data'    => $results,
+            )
+        );
+    }
+
 }
