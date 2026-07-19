@@ -610,6 +610,7 @@ $assistkit_sot_render_setting_card = static function ($assistkit_sot_field) use 
 ?>
 
 <div class="wrap">
+    <div class="wpa-sot-admin-notices" data-wpa-sot-admin-notices></div>
     <div class="minimalcss-wrap">
         <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post" id="assistkit_sot_form" class="minimalcss-form wpa-sot-settings-layout wpa-sot-is-home">
             <input type="hidden" name="mcss_nonce" value="<?php echo esc_attr(sanitize_text_field($assistkit_sot_nonce)); ?>" />
@@ -716,7 +717,7 @@ $assistkit_sot_render_setting_card = static function ($assistkit_sot_field) use 
                                     <section class="assistkit-sot-diagnostic-group" data-diagnostic-group="performance_environment">
                                         <div class="assistkit-sot-diagnostic-group-header">
                                             <h3><?php echo esc_html__('Performance Environment', 'assistkit-site-optimizer-toolkit'); ?></h3>
-                                            <p><?php echo esc_html__('Page caching, object caching, memory, database version, uploads, and execution limits.', 'assistkit-site-optimizer-toolkit'); ?></p>
+                                            <p><?php echo esc_html__('Page caching, object caching, PHP and WordPress memory, database version, upload limits, and PHP execution and input limits.', 'assistkit-site-optimizer-toolkit'); ?></p>
                                         </div>
                                         <div class="assistkit-sot-diagnostic-grid" data-diagnostic-results="performance_environment"></div>
                                     </section>
@@ -728,6 +729,9 @@ $assistkit_sot_render_setting_card = static function ($assistkit_sot_field) use 
                                     <?php $assistkit_sot_render_setting_card($assistkit_sot_field); ?>
                                 <?php endforeach; ?>
                             </div>
+                            <?php if ('database' === $assistkit_sot_section_id && class_exists('AssistKit_SOT_Autoload_Options')) : ?>
+                                <?php AssistKit_SOT_Autoload_Options::render_loading_shell(); ?>
+                            <?php endif; ?>
                         <?php endif; ?>
                     </section>
                 <?php endforeach; ?>

@@ -474,6 +474,131 @@ class AssistKit_SOT_Ajax
 
 
     /**
+     * Load the autoload manager after the settings screen is visible.
+     *
+     * Source ownership scanning runs in this request so the page can display a
+     * progress animation instead of appearing stalled during filesystem checks.
+     *
+     * @return void
+     */
+    public function assistkit_sot_load_autoload_manager()
+    {
+        if ( ! is_admin() ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Invalid request.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        if ( ! check_ajax_referer( 'assistkit_sot_nonce', 'mcss_nonce', false ) || ! current_user_can( 'manage_options' ) ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Invalid nonce value. Please refresh the page and try again.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        if ( ! class_exists( 'AssistKit_SOT_Autoload_Options' ) ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'The autoload options manager could not be loaded.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        ob_start();
+        AssistKit_SOT_Autoload_Options::render_manager();
+        $html = ob_get_clean();
+
+        wp_send_json(
+            array(
+                'status' => 'success',
+                'html'   => $html,
+            )
+        );
+    }
+
+
+    /**
+     * Disable or restore autoload for a selected option.
+     *
+     * @return void
+     */
+    public function assistkit_sot_set_option_autoload()
+    {
+        if ( ! is_admin() ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Invalid request.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        if ( ! check_ajax_referer( 'assistkit_sot_nonce', 'mcss_nonce', false ) || ! current_user_can( 'manage_options' ) ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Invalid nonce value. Please refresh the page and try again.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        if ( ! class_exists( 'AssistKit_SOT_Autoload_Options' ) ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'The autoload options manager could not be loaded.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        $operation   = isset( $_POST['operation'] ) ? sanitize_key( wp_unslash( $_POST['operation'] ) ) : '';
+        $option_name = isset( $_POST['option_name'] ) ? wp_unslash( $_POST['option_name'] ) : '';
+
+        if ( ! in_array( $operation, array( 'disable', 'restore' ), true ) ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'The requested autoload action is invalid.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        $result = 'restore' === $operation
+            ? AssistKit_SOT_Autoload_Options::restore_autoload( $option_name )
+            : AssistKit_SOT_Autoload_Options::disable_autoload( $option_name );
+
+        if ( is_wp_error( $result ) ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html( $result->get_error_message() ),
+                )
+            );
+        }
+
+        ob_start();
+        AssistKit_SOT_Autoload_Options::render_manager();
+        $html = ob_get_clean();
+
+        wp_send_json(
+            array(
+                'status'  => 'success',
+                'message' => 'restore' === $operation
+                    ? esc_html__( 'Autoload was re-enabled using the option’s previous state.', 'assistkit-site-optimizer-toolkit' )
+                    : esc_html__( 'Autoload was disabled. The option remains stored and can be re-enabled from AssistKit Changes.', 'assistkit-site-optimizer-toolkit' ),
+                'html'    => $html,
+            )
+        );
+    }
+
+
+    /**
      * Run or retrieve the read-only Diagnostics Centre checks.
      *
      * @return void

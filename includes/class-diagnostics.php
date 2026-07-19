@@ -25,7 +25,7 @@ class AssistKit_SOT_Diagnostics {
     /**
      * Cached result schema version.
      */
-    const CACHE_SCHEMA_VERSION = 2;
+    const CACHE_SCHEMA_VERSION = 3;
 
     /**
      * Return cached diagnostics when available.
@@ -118,7 +118,8 @@ class AssistKit_SOT_Diagnostics {
 
         $results[] = self::get_page_cache_result( $site_health );
         $results[] = self::get_object_cache_result( $site_health );
-        $results[] = self::get_memory_result();
+        $results[] = self::get_php_memory_result();
+        $results[] = self::get_wordpress_memory_result();
         $results[] = self::run_site_health_test(
             $site_health,
             'get_test_sql_server',
@@ -127,8 +128,11 @@ class AssistKit_SOT_Diagnostics {
             __( 'Database server version', 'assistkit-site-optimizer-toolkit' ),
             __( 'WordPress could not run the database server test on this installation.', 'assistkit-site-optimizer-toolkit' )
         );
-        $results[] = self::get_upload_limits_result();
-        $results[] = self::get_execution_limits_result();
+        $results[] = self::get_max_upload_size_result();
+        $results[] = self::get_max_post_size_result();
+        $results[] = self::get_max_execution_time_result();
+        $results[] = self::get_max_input_time_result();
+        $results[] = self::get_max_input_vars_result();
 
         $results = array_values(
             array_filter(
@@ -759,175 +763,379 @@ class AssistKit_SOT_Diagnostics {
     }
 
     /**
-     * Report WordPress and PHP memory limits.
+     * Report the PHP memory limit.
      *
      * @return array<string, string>
      */
-    private static function get_memory_result() {
-        $wp_limit       = defined( 'WP_MEMORY_LIMIT' ) ? WP_MEMORY_LIMIT : ini_get( 'memory_limit' );
-        $wp_admin_limit = defined( 'WP_MAX_MEMORY_LIMIT' ) ? WP_MAX_MEMORY_LIMIT : $wp_limit;
-        $php_limit      = ini_get( 'memory_limit' );
-        $effective      = wp_convert_hr_to_bytes( (string) $wp_admin_limit );
-        $status         = 'good';
-        $summary        = __( 'The WordPress administrative memory limit is suitable for typical site management tasks.', 'assistkit-site-optimizer-toolkit' );
+    private static function get_php_memory_result() {
+        $raw   = ini_get( 'memory_limit' );
+        $bytes = self::convert_ini_size_to_bytes( $raw );
 
-        if ( $effective > 0 && $effective < 64 * MB_IN_BYTES ) {
+        if ( -1 === $bytes ) {
+            return self::make_result(
+                'php_memory_limit',
+                'performance_environment',
+                __( 'PHP memory limit', 'assistkit-site-optimizer-toolkit' ),
+                'good',
+                __( 'PHP does not impose a memory limit on WordPress processes.', 'assistkit-site-optimizer-toolkit' ),
+                __( 'PHP memory_limit: Unlimited.', 'assistkit-site-optimizer-toolkit' )
+            );
+        }
+
+        if ( null === $bytes ) {
+            return self::make_result(
+                'php_memory_limit',
+                'performance_environment',
+                __( 'PHP memory limit', 'assistkit-site-optimizer-toolkit' ),
+                'unavailable',
+                __( 'PHP did not report a usable memory limit.', 'assistkit-site-optimizer-toolkit' )
+            );
+        }
+
+        if ( $bytes < 128 * MB_IN_BYTES ) {
             $status  = 'recommended';
-            $summary = __( 'The WordPress administrative memory limit is below 64 MB and may be restrictive for updates or larger plugins.', 'assistkit-site-optimizer-toolkit' );
-        } elseif ( $effective > 0 && $effective < 128 * MB_IN_BYTES ) {
+            $summary = __( 'The PHP memory limit is low and may interrupt updates, imports, backups, or resource-heavy plugins.', 'assistkit-site-optimizer-toolkit' );
+        } elseif ( $bytes < 256 * MB_IN_BYTES ) {
             $status  = 'informational';
-            $summary = __( 'The memory limit is usable, although complex sites may benefit from a higher administrative limit.', 'assistkit-site-optimizer-toolkit' );
+            $summary = __( 'The PHP memory limit is usable, although larger or more complex WordPress sites may benefit from 256 MB or more.', 'assistkit-site-optimizer-toolkit' );
+        } else {
+            $status  = 'good';
+            $summary = __( 'The PHP memory limit is suitable for typical WordPress administration and maintenance tasks.', 'assistkit-site-optimizer-toolkit' );
         }
 
         return self::make_result(
-            'memory_limits',
+            'php_memory_limit',
             'performance_environment',
-            __( 'PHP and WordPress memory limits', 'assistkit-site-optimizer-toolkit' ),
+            __( 'PHP memory limit', 'assistkit-site-optimizer-toolkit' ),
             $status,
             $summary,
             sprintf(
-                /* translators: 1: WP memory limit, 2: WP admin memory limit, 3: PHP memory limit. */
-                __( 'WP_MEMORY_LIMIT: %1$s. WP_MAX_MEMORY_LIMIT: %2$s. PHP memory_limit: %3$s.', 'assistkit-site-optimizer-toolkit' ),
-                $wp_limit ? $wp_limit : __( 'Not defined', 'assistkit-site-optimizer-toolkit' ),
-                $wp_admin_limit ? $wp_admin_limit : __( 'Not defined', 'assistkit-site-optimizer-toolkit' ),
-                $php_limit ? $php_limit : __( 'Not reported', 'assistkit-site-optimizer-toolkit' )
+                /* translators: %s: PHP memory limit. */
+                __( 'PHP memory_limit: %s.', 'assistkit-site-optimizer-toolkit' ),
+                size_format( $bytes )
             )
         );
     }
 
     /**
-     * Report PHP and WordPress upload limits.
+     * Report the WordPress frontend and administrative memory limits.
      *
      * @return array<string, string>
      */
-    private static function get_upload_limits_result() {
-        $effective_upload = wp_max_upload_size();
-        $upload_ini       = (string) ini_get( 'upload_max_filesize' );
-        $post_ini         = (string) ini_get( 'post_max_size' );
-        $uploads_enabled  = filter_var( ini_get( 'file_uploads' ), FILTER_VALIDATE_BOOLEAN );
-        $status           = 'good';
-        $summary          = __( 'The effective upload limit should accommodate typical media, plugin, and theme uploads.', 'assistkit-site-optimizer-toolkit' );
+    private static function get_wordpress_memory_result() {
+        $wp_limit       = defined( 'WP_MEMORY_LIMIT' ) ? (string) WP_MEMORY_LIMIT : (string) ini_get( 'memory_limit' );
+        $wp_admin_limit = defined( 'WP_MAX_MEMORY_LIMIT' ) ? (string) WP_MAX_MEMORY_LIMIT : $wp_limit;
+        $wp_bytes       = self::convert_ini_size_to_bytes( $wp_limit );
+        $admin_bytes    = self::convert_ini_size_to_bytes( $wp_admin_limit );
 
-        if ( ! $uploads_enabled ) {
+        if ( null === $wp_bytes || null === $admin_bytes ) {
+            return self::make_result(
+                'wordpress_memory_limit',
+                'performance_environment',
+                __( 'WordPress memory limit', 'assistkit-site-optimizer-toolkit' ),
+                'unavailable',
+                __( 'WordPress did not report usable frontend and administrative memory limits.', 'assistkit-site-optimizer-toolkit' )
+            );
+        }
+
+        $frontend_low = $wp_bytes > 0 && $wp_bytes < 64 * MB_IN_BYTES;
+        $admin_low    = $admin_bytes > 0 && $admin_bytes < 128 * MB_IN_BYTES;
+        $frontend_mid = $wp_bytes > 0 && $wp_bytes < 128 * MB_IN_BYTES;
+        $admin_mid    = $admin_bytes > 0 && $admin_bytes < 256 * MB_IN_BYTES;
+
+        if ( $frontend_low || $admin_low ) {
             $status  = 'recommended';
-            $summary = __( 'PHP file uploads appear to be disabled, which prevents uploads through WordPress.', 'assistkit-site-optimizer-toolkit' );
-        } elseif ( $effective_upload <= 0 ) {
-            $status  = 'recommended';
-            $summary = __( 'WordPress reports no usable upload capacity. Review the PHP upload configuration.', 'assistkit-site-optimizer-toolkit' );
-        } elseif ( $effective_upload < 32 * MB_IN_BYTES ) {
-            $status  = 'recommended';
-            $summary = __( 'The effective upload limit is below 32 MB and may restrict larger media, plugin, theme, or import files.', 'assistkit-site-optimizer-toolkit' );
-        } elseif ( $effective_upload < 64 * MB_IN_BYTES ) {
+            $summary = __( 'One or more WordPress memory limits are low and may restrict updates, editors, imports, or larger plugins.', 'assistkit-site-optimizer-toolkit' );
+        } elseif ( $frontend_mid || $admin_mid ) {
             $status  = 'informational';
-            $summary = __( 'The upload limit is usable, although larger media, plugin, theme, or import files may exceed it.', 'assistkit-site-optimizer-toolkit' );
+            $summary = __( 'The WordPress memory limits are usable, although complex sites may benefit from higher limits.', 'assistkit-site-optimizer-toolkit' );
+        } else {
+            $status  = 'good';
+            $summary = __( 'The WordPress memory limits are suitable for typical frontend and administrative workloads.', 'assistkit-site-optimizer-toolkit' );
         }
 
         return self::make_result(
-            'upload_limits',
+            'wordpress_memory_limit',
             'performance_environment',
-            __( 'Upload limits', 'assistkit-site-optimizer-toolkit' ),
+            __( 'WordPress memory limit', 'assistkit-site-optimizer-toolkit' ),
             $status,
             $summary,
             sprintf(
-                /* translators: 1: effective upload size, 2: upload_max_filesize, 3: post_max_size, 4: upload status. */
-                __( 'Effective maximum upload: %1$s. upload_max_filesize: %2$s. post_max_size: %3$s. PHP file uploads: %4$s.', 'assistkit-site-optimizer-toolkit' ),
-                $effective_upload > 0 ? size_format( $effective_upload ) : __( 'Unavailable', 'assistkit-site-optimizer-toolkit' ),
-                $upload_ini ? $upload_ini : __( 'Not reported', 'assistkit-site-optimizer-toolkit' ),
-                $post_ini ? $post_ini : __( 'Not reported', 'assistkit-site-optimizer-toolkit' ),
+                /* translators: 1: WordPress frontend memory limit, 2: WordPress administrative memory limit. */
+                __( 'WP_MEMORY_LIMIT: %1$s. WP_MAX_MEMORY_LIMIT: %2$s.', 'assistkit-site-optimizer-toolkit' ),
+                self::format_limit_bytes( $wp_bytes ),
+                self::format_limit_bytes( $admin_bytes )
+            )
+        );
+    }
+
+    /**
+     * Report PHP's maximum individual upload size.
+     *
+     * @return array<string, string>
+     */
+    private static function get_max_upload_size_result() {
+        $raw             = ini_get( 'upload_max_filesize' );
+        $bytes           = self::convert_ini_size_to_bytes( $raw );
+        $effective       = wp_max_upload_size();
+        $uploads_enabled = filter_var( ini_get( 'file_uploads' ), FILTER_VALIDATE_BOOLEAN );
+
+        if ( ! $uploads_enabled ) {
+            $status  = 'recommended';
+            $summary = __( 'PHP file uploads are disabled, so WordPress cannot accept files through the Media Library or plugin and theme upload screens.', 'assistkit-site-optimizer-toolkit' );
+        } elseif ( null === $bytes ) {
+            $status  = 'unavailable';
+            $summary = __( 'PHP did not report a usable maximum upload size.', 'assistkit-site-optimizer-toolkit' );
+        } elseif ( 0 !== $bytes && $bytes < 32 * MB_IN_BYTES ) {
+            $status  = 'recommended';
+            $summary = __( 'The maximum upload size is low and may block larger media, plugin, theme, backup, or import files.', 'assistkit-site-optimizer-toolkit' );
+        } elseif ( 0 !== $bytes && $bytes < 64 * MB_IN_BYTES ) {
+            $status  = 'informational';
+            $summary = __( 'The maximum upload size is usable, although larger files may exceed it.', 'assistkit-site-optimizer-toolkit' );
+        } else {
+            $status  = 'good';
+            $summary = __( 'The maximum upload size is suitable for typical WordPress media, plugin, and theme uploads.', 'assistkit-site-optimizer-toolkit' );
+        }
+
+        return self::make_result(
+            'max_upload_size',
+            'performance_environment',
+            __( 'Max Upload Size', 'assistkit-site-optimizer-toolkit' ),
+            $status,
+            $summary,
+            sprintf(
+                /* translators: 1: PHP upload maximum, 2: effective WordPress upload maximum, 3: upload status. */
+                __( 'upload_max_filesize: %1$s. Effective WordPress maximum: %2$s. PHP file uploads: %3$s.', 'assistkit-site-optimizer-toolkit' ),
+                null === $bytes ? __( 'Not reported', 'assistkit-site-optimizer-toolkit' ) : self::format_limit_bytes( $bytes ),
+                $effective > 0 ? size_format( $effective ) : __( 'Unavailable', 'assistkit-site-optimizer-toolkit' ),
                 $uploads_enabled ? __( 'Enabled', 'assistkit-site-optimizer-toolkit' ) : __( 'Disabled', 'assistkit-site-optimizer-toolkit' )
             )
         );
     }
 
     /**
-     * Report PHP execution and request-processing limits.
+     * Report PHP's maximum POST request size.
      *
      * @return array<string, string>
      */
-    private static function get_execution_limits_result() {
-        $execution_raw  = ini_get( 'max_execution_time' );
-        $input_time_raw = ini_get( 'max_input_time' );
-        $input_vars_raw = ini_get( 'max_input_vars' );
-        $execution      = is_numeric( $execution_raw ) ? (int) $execution_raw : null;
-        $input_time     = is_numeric( $input_time_raw ) ? (int) $input_time_raw : null;
-        $input_vars     = is_numeric( $input_vars_raw ) ? (int) $input_vars_raw : null;
-        $status          = 'good';
-        $has_recommended = false;
-        $has_information = false;
+    private static function get_max_post_size_result() {
+        $post_raw     = ini_get( 'post_max_size' );
+        $upload_raw   = ini_get( 'upload_max_filesize' );
+        $post_bytes   = self::convert_ini_size_to_bytes( $post_raw );
+        $upload_bytes = self::convert_ini_size_to_bytes( $upload_raw );
 
-        if ( null === $execution ) {
-            $has_information = true;
-        } elseif ( $execution > 0 && $execution < 60 ) {
-            $has_recommended = true;
-        } elseif ( $execution > 0 && $execution < 120 ) {
-            $has_information = true;
-        }
-
-        if ( null === $input_time ) {
-            $has_information = true;
-        } elseif ( $input_time > 0 && $input_time < 60 ) {
-            $has_recommended = true;
-        } elseif ( $input_time > 0 && $input_time < 120 ) {
-            $has_information = true;
-        }
-
-        if ( null === $input_vars ) {
-            $has_information = true;
-        } elseif ( $input_vars > 0 && $input_vars < 1000 ) {
-            $has_recommended = true;
-        } elseif ( $input_vars > 0 && $input_vars < 3000 ) {
-            $has_information = true;
-        }
-
-        if ( $has_recommended ) {
+        if ( null === $post_bytes ) {
+            $status  = 'unavailable';
+            $summary = __( 'PHP did not report a usable maximum POST size.', 'assistkit-site-optimizer-toolkit' );
+        } elseif ( $post_bytes > 0 && $upload_bytes > 0 && $post_bytes < $upload_bytes ) {
             $status  = 'recommended';
-            $summary = __( 'One or more PHP execution or input-processing limits are low and may interrupt imports, database cleanup, or large settings submissions.', 'assistkit-site-optimizer-toolkit' );
-        } elseif ( $has_information ) {
+            $summary = __( 'The maximum POST size is lower than the upload limit, so larger uploads may fail before WordPress can process them.', 'assistkit-site-optimizer-toolkit' );
+        } elseif ( 0 !== $post_bytes && $post_bytes < 32 * MB_IN_BYTES ) {
+            $status  = 'recommended';
+            $summary = __( 'The maximum POST size is low and may interrupt larger uploads, imports, or complex form submissions.', 'assistkit-site-optimizer-toolkit' );
+        } elseif ( 0 !== $post_bytes && $post_bytes < 64 * MB_IN_BYTES ) {
             $status  = 'informational';
-            $summary = __( 'These limits are usable, although one or more may be restrictive for larger maintenance, import, or settings tasks.', 'assistkit-site-optimizer-toolkit' );
+            $summary = __( 'The maximum POST size is usable, although larger uploads or imports may exceed it.', 'assistkit-site-optimizer-toolkit' );
         } else {
-            $summary = __( 'PHP execution and input-processing limits are suitable for typical WordPress maintenance tasks.', 'assistkit-site-optimizer-toolkit' );
-        }
-
-        if ( 0 === $execution ) {
-            $execution_display = __( 'Unlimited', 'assistkit-site-optimizer-toolkit' );
-        } elseif ( null === $execution ) {
-            $execution_display = __( 'Not reported', 'assistkit-site-optimizer-toolkit' );
-        } else {
-            $execution_display = sprintf(
-                /* translators: %d: number of seconds. */
-                _n( '%d second', '%d seconds', $execution, 'assistkit-site-optimizer-toolkit' ),
-                $execution
-            );
-        }
-
-        if ( -1 === $input_time ) {
-            $input_time_display = __( 'Uses max_execution_time', 'assistkit-site-optimizer-toolkit' );
-        } elseif ( 0 === $input_time ) {
-            $input_time_display = __( 'Unlimited', 'assistkit-site-optimizer-toolkit' );
-        } elseif ( null === $input_time ) {
-            $input_time_display = __( 'Not reported', 'assistkit-site-optimizer-toolkit' );
-        } else {
-            $input_time_display = sprintf(
-                /* translators: %d: number of seconds. */
-                _n( '%d second', '%d seconds', $input_time, 'assistkit-site-optimizer-toolkit' ),
-                $input_time
-            );
+            $status  = 'good';
+            $summary = __( 'The maximum POST size is suitable for typical WordPress uploads and form submissions.', 'assistkit-site-optimizer-toolkit' );
         }
 
         return self::make_result(
-            'execution_limits',
+            'max_post_size',
             'performance_environment',
-            __( 'Execution limits', 'assistkit-site-optimizer-toolkit' ),
+            __( 'Max Post Size', 'assistkit-site-optimizer-toolkit' ),
             $status,
             $summary,
             sprintf(
-                /* translators: 1: execution time, 2: input time, 3: maximum input variables. */
-                __( 'max_execution_time: %1$s. max_input_time: %2$s. max_input_vars: %3$s.', 'assistkit-site-optimizer-toolkit' ),
-                $execution_display,
-                $input_time_display,
-                null === $input_vars ? __( 'Not reported', 'assistkit-site-optimizer-toolkit' ) : number_format_i18n( $input_vars )
+                /* translators: 1: maximum POST size, 2: maximum upload size. */
+                __( 'post_max_size: %1$s. upload_max_filesize: %2$s.', 'assistkit-site-optimizer-toolkit' ),
+                null === $post_bytes ? __( 'Not reported', 'assistkit-site-optimizer-toolkit' ) : self::format_limit_bytes( $post_bytes ),
+                null === $upload_bytes ? __( 'Not reported', 'assistkit-site-optimizer-toolkit' ) : self::format_limit_bytes( $upload_bytes )
             )
+        );
+    }
+
+    /**
+     * Report PHP's maximum script execution time.
+     *
+     * @return array<string, string>
+     */
+    private static function get_max_execution_time_result() {
+        $raw   = ini_get( 'max_execution_time' );
+        $value = is_numeric( $raw ) ? (int) $raw : null;
+
+        if ( null === $value ) {
+            $status  = 'unavailable';
+            $summary = __( 'PHP did not report a maximum execution time.', 'assistkit-site-optimizer-toolkit' );
+        } elseif ( 0 === $value ) {
+            $status  = 'good';
+            $summary = __( 'PHP does not impose a script execution time limit.', 'assistkit-site-optimizer-toolkit' );
+        } elseif ( $value < 60 ) {
+            $status  = 'recommended';
+            $summary = __( 'The maximum execution time is low and may interrupt updates, imports, backups, scans, or database maintenance.', 'assistkit-site-optimizer-toolkit' );
+        } elseif ( $value < 120 ) {
+            $status  = 'informational';
+            $summary = __( 'The maximum execution time is usable, although longer maintenance or import tasks may exceed it.', 'assistkit-site-optimizer-toolkit' );
+        } else {
+            $status  = 'good';
+            $summary = __( 'The maximum execution time is suitable for typical WordPress maintenance tasks.', 'assistkit-site-optimizer-toolkit' );
+        }
+
+        return self::make_result(
+            'max_execution_time',
+            'performance_environment',
+            __( 'Maximum Execution Time', 'assistkit-site-optimizer-toolkit' ),
+            $status,
+            $summary,
+            sprintf(
+                /* translators: %s: execution time. */
+                __( 'max_execution_time: %s.', 'assistkit-site-optimizer-toolkit' ),
+                self::format_seconds_limit( $value )
+            )
+        );
+    }
+
+    /**
+     * Report PHP's maximum input parsing time.
+     *
+     * @return array<string, string>
+     */
+    private static function get_max_input_time_result() {
+        $raw       = ini_get( 'max_input_time' );
+        $value     = is_numeric( $raw ) ? (int) $raw : null;
+        $exec_raw  = ini_get( 'max_execution_time' );
+        $execution = is_numeric( $exec_raw ) ? (int) $exec_raw : null;
+        $effective = -1 === $value ? $execution : $value;
+
+        if ( null === $value || ( -1 === $value && null === $execution ) ) {
+            $status  = 'unavailable';
+            $summary = __( 'PHP did not report a usable maximum input time.', 'assistkit-site-optimizer-toolkit' );
+        } elseif ( 0 === $effective ) {
+            $status  = 'good';
+            $summary = __( 'PHP does not impose an input parsing time limit.', 'assistkit-site-optimizer-toolkit' );
+        } elseif ( $effective < 60 ) {
+            $status  = 'recommended';
+            $summary = __( 'The maximum input time is low and may interrupt larger uploads, imports, or complex request processing.', 'assistkit-site-optimizer-toolkit' );
+        } elseif ( $effective < 120 ) {
+            $status  = 'informational';
+            $summary = __( 'The maximum input time is usable, although larger imports or request payloads may exceed it.', 'assistkit-site-optimizer-toolkit' );
+        } else {
+            $status  = 'good';
+            $summary = __( 'The maximum input time is suitable for typical WordPress uploads and imports.', 'assistkit-site-optimizer-toolkit' );
+        }
+
+        $display = -1 === $value
+            ? sprintf(
+                /* translators: %s: effective execution time inherited by max_input_time. */
+                __( 'Uses max_execution_time (%s)', 'assistkit-site-optimizer-toolkit' ),
+                self::format_seconds_limit( $execution )
+            )
+            : self::format_seconds_limit( $value );
+
+        return self::make_result(
+            'max_input_time',
+            'performance_environment',
+            __( 'Maximum Input Time', 'assistkit-site-optimizer-toolkit' ),
+            $status,
+            $summary,
+            sprintf(
+                /* translators: %s: maximum input time. */
+                __( 'max_input_time: %s.', 'assistkit-site-optimizer-toolkit' ),
+                $display
+            )
+        );
+    }
+
+    /**
+     * Report PHP's maximum number of input variables.
+     *
+     * @return array<string, string>
+     */
+    private static function get_max_input_vars_result() {
+        $raw   = ini_get( 'max_input_vars' );
+        $value = is_numeric( $raw ) ? (int) $raw : null;
+
+        if ( null === $value ) {
+            $status  = 'unavailable';
+            $summary = __( 'PHP did not report a maximum number of input variables.', 'assistkit-site-optimizer-toolkit' );
+        } elseif ( $value < 1000 ) {
+            $status  = 'recommended';
+            $summary = __( 'The maximum input variable limit is low and may truncate large menus, complex forms, or extensive settings screens.', 'assistkit-site-optimizer-toolkit' );
+        } elseif ( $value < 3000 ) {
+            $status  = 'informational';
+            $summary = __( 'The maximum input variable limit is usable, although large menus or complex forms may exceed it.', 'assistkit-site-optimizer-toolkit' );
+        } else {
+            $status  = 'good';
+            $summary = __( 'The maximum input variable limit is suitable for typical WordPress settings, forms, and menus.', 'assistkit-site-optimizer-toolkit' );
+        }
+
+        return self::make_result(
+            'max_input_vars',
+            'performance_environment',
+            __( 'Maximum Input Vars', 'assistkit-site-optimizer-toolkit' ),
+            $status,
+            $summary,
+            sprintf(
+                /* translators: %s: maximum input variable count. */
+                __( 'max_input_vars: %s.', 'assistkit-site-optimizer-toolkit' ),
+                null === $value ? __( 'Not reported', 'assistkit-site-optimizer-toolkit' ) : number_format_i18n( $value )
+            )
+        );
+    }
+
+    /**
+     * Convert a PHP shorthand size value to bytes.
+     *
+     * @param mixed $raw Raw INI value.
+     * @return int|null -1 for unlimited, bytes for a reported limit, or null when unavailable.
+     */
+    private static function convert_ini_size_to_bytes( $raw ) {
+        if ( false === $raw || null === $raw || '' === trim( (string) $raw ) ) {
+            return null;
+        }
+
+        $raw = trim( (string) $raw );
+        if ( '-1' === $raw ) {
+            return -1;
+        }
+
+        $bytes = wp_convert_hr_to_bytes( $raw );
+        return is_numeric( $bytes ) ? (int) $bytes : null;
+    }
+
+    /**
+     * Format a byte limit for display.
+     *
+     * @param int $bytes Byte limit.
+     * @return string
+     */
+    private static function format_limit_bytes( $bytes ) {
+        if ( -1 === $bytes || 0 === $bytes ) {
+            return __( 'Unlimited', 'assistkit-site-optimizer-toolkit' );
+        }
+
+        return size_format( $bytes );
+    }
+
+    /**
+     * Format a time limit for display.
+     *
+     * @param int|null $seconds Seconds.
+     * @return string
+     */
+    private static function format_seconds_limit( $seconds ) {
+        if ( null === $seconds ) {
+            return __( 'Not reported', 'assistkit-site-optimizer-toolkit' );
+        }
+        if ( 0 === $seconds ) {
+            return __( 'Unlimited', 'assistkit-site-optimizer-toolkit' );
+        }
+
+        return sprintf(
+            /* translators: %d: number of seconds. */
+            _n( '%d second', '%d seconds', $seconds, 'assistkit-site-optimizer-toolkit' ),
+            $seconds
         );
     }
 

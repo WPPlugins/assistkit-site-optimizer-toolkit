@@ -61,6 +61,41 @@ jQuery(document).ready(function ($) {
 
 	wpaOptimizerInitSettingsSections();
 
+	// Keep WordPress and third-party admin notices above the AssistKit dashboard.
+	function wpaOptimizerRelocateAdminNotices() {
+		var container = $('[data-wpa-sot-admin-notices]');
+
+		if (!container.length) {
+			return;
+		}
+
+		var pageWrap = container.closest('.wrap');
+		var noticeSelector = '.notice, .updated, .update-nag, div.error';
+		var nestedNoticeSelector = '.minimalcss-wrap .notice, .minimalcss-wrap .updated, .minimalcss-wrap .update-nag, .minimalcss-wrap div.error';
+		var notices = pageWrap.children(noticeSelector)
+			.add(pageWrap.find(nestedNoticeSelector));
+
+		notices.each(function () {
+			var notice = $(this);
+
+			if (!notice.closest(container).length) {
+				container.append(notice);
+			}
+		});
+	}
+
+	wpaOptimizerRelocateAdminNotices();
+
+	if (window.MutationObserver) {
+		var assistkitNoticeRoot = document.querySelector('.wrap');
+		if (assistkitNoticeRoot) {
+			var assistkitNoticeObserver = new MutationObserver(function () {
+				wpaOptimizerRelocateAdminNotices();
+			});
+			assistkitNoticeObserver.observe(assistkitNoticeRoot, { childList: true, subtree: true });
+		}
+	}
+
 
 	// toggle slide checkboxes on/off
 	$('.mcss_toggle').on('click', function () {
@@ -402,6 +437,157 @@ jQuery(document).ready(function ($) {
 						}
 					} else {
 						wpaOptimizerFinishDbProgress(false, data.message);
+						$('.assistkit_sot_optimizer-form-feedback').alertify({
+							type: 'error',
+							content: data.message
+						});
+					}
+				},
+				complete: function () {
+					button.prop('disabled', false).removeClass('is-busy');
+				}
+			});
+		});
+
+			function wpaOptimizerLoadAutoloadManager() {
+				var loader = $('[data-assistkit-sot-autoload-loader]');
+
+				if (!loader.length || loader.data('loading')) {
+					return;
+				}
+
+				if (!loader.closest('[data-wpa-sot-panel="database"]').hasClass('is-active')) {
+					return;
+				}
+
+				loader.data('loading', true).attr('aria-busy', 'true');
+
+				$.ajax({
+					url: mcss_params.ajaxurl,
+					type: 'POST',
+					dataType: 'JSON',
+					data: {
+						action: 'assistkit_sot_load_autoload_manager',
+						mcss_nonce: $('input[name=mcss_nonce]').val()
+					},
+					error: function () {
+						loader.removeData('loading').attr('aria-busy', 'false');
+						loader.find('.assistkit-sot-autoload-loading').addClass('is-error').html(
+							'<div>' +
+								'<strong>' + __('The autoloaded options scan could not be completed.', 'assistkit-site-optimizer-toolkit') + '</strong>' +
+								'<span>' + __('Refresh the page or try the scan again.', 'assistkit-site-optimizer-toolkit') + '</span>' +
+								'<button type="button" class="button button-secondary assistkit-sot-autoload-retry">' + __('Try again', 'assistkit-site-optimizer-toolkit') + '</button>' +
+							'</div>'
+						);
+					},
+					success: function (data) {
+						if (data && data.status === 'success' && data.html) {
+							loader.replaceWith(data.html);
+							return;
+						}
+
+						loader.removeData('loading').attr('aria-busy', 'false');
+						loader.find('.assistkit-sot-autoload-loading').addClass('is-error').html(
+							'<div>' +
+								'<strong>' + __('The autoloaded options scan could not be completed.', 'assistkit-site-optimizer-toolkit') + '</strong>' +
+								'<span>' + wpaOptimizerEscapeHtml((data && data.message) || __('Refresh the page or try the scan again.', 'assistkit-site-optimizer-toolkit')) + '</span>' +
+								'<button type="button" class="button button-secondary assistkit-sot-autoload-retry">' + __('Try again', 'assistkit-site-optimizer-toolkit') + '</button>' +
+							'</div>'
+						);
+					}
+				});
+			}
+
+			function wpaOptimizerSetAutoloadBusy(manager, message) {
+				manager.attr('aria-busy', 'true').addClass('is-scanning');
+				manager.find('.assistkit-sot-autoload-scan-overlay').remove();
+				manager.append(
+					'<div class="assistkit-sot-autoload-scan-overlay" role="status" aria-live="polite">' +
+						'<span class="spinner is-active" aria-hidden="true"></span>' +
+						'<strong>' + message + '</strong>' +
+					'</div>'
+				);
+			}
+
+			function wpaOptimizerClearAutoloadBusy(manager) {
+				manager.attr('aria-busy', 'false').removeClass('is-scanning');
+				manager.find('.assistkit-sot-autoload-scan-overlay').remove();
+			}
+
+			$(document).on('click', '.assistkit-sot-autoload-retry', function () {
+				var loader = $(this).closest('[data-assistkit-sot-autoload-loader]');
+				loader.find('.assistkit-sot-autoload-loading').removeClass('is-error').html(
+					'<span class="spinner is-active" aria-hidden="true"></span>' +
+					'<div>' +
+						'<strong>' + __('Scanning autoloaded options…', 'assistkit-site-optimizer-toolkit') + '</strong>' +
+						'<span>' + __('AssistKit is checking the largest options against installed plugin and theme code.', 'assistkit-site-optimizer-toolkit') + '</span>' +
+					'</div>'
+				);
+				wpaOptimizerLoadAutoloadManager();
+			});
+
+			$(document).on('assistkit:sot:section', function (event, section) {
+				if (section === 'database') {
+					wpaOptimizerLoadAutoloadManager();
+				}
+			});
+
+			wpaOptimizerLoadAutoloadManager();
+
+			// Change an option's autoload state without changing or exposing its value.
+		$(document).on('click', '.assistkit-sot-autoload-action', function (event) {
+			event.preventDefault();
+
+			var button = $(this);
+			var manager = button.closest('[data-assistkit-sot-autoload-manager]');
+			var operation = button.data('operation');
+			var optionName = button.attr('data-option') || '';
+			var nonce = $('input[name=mcss_nonce]').val();
+
+			if (!optionName || (operation !== 'disable' && operation !== 'restore')) {
+				return;
+			}
+
+			if (operation === 'disable') {
+				var confirmation = __('Disable autoload for this option?', 'assistkit-site-optimizer-toolkit') + '\n\n' + optionName + '\n\n' + __('The option will remain in the database. Test the related plugin or feature after making this change.', 'assistkit-site-optimizer-toolkit');
+
+				if (!window.confirm(confirmation)) {
+					return;
+				}
+			}
+
+			button.prop('disabled', true).addClass('is-busy');
+			wpaOptimizerSetAutoloadBusy(manager, __('Refreshing option ownership…', 'assistkit-site-optimizer-toolkit'));
+
+			$.ajax({
+				url: mcss_params.ajaxurl,
+				type: 'POST',
+				dataType: 'JSON',
+				data: {
+					action: 'assistkit_sot_set_option_autoload',
+					mcss_nonce: nonce,
+					operation: operation,
+					option_name: optionName
+				},
+				error: function () {
+					wpaOptimizerClearAutoloadBusy(manager);
+					$('.assistkit_sot_optimizer-form-feedback').alertify({
+						type: 'error',
+						content: __('The autoload request could not be completed. Please refresh the page and try again.', 'assistkit-site-optimizer-toolkit')
+					});
+				},
+				success: function (data) {
+					if (data.status === 'success') {
+						if (data.html && manager.length) {
+							manager.replaceWith(data.html);
+						}
+
+						$('.assistkit_sot_optimizer-form-feedback').alertify({
+							type: 'success',
+							content: data.message
+						});
+					} else {
+						wpaOptimizerClearAutoloadBusy(manager);
 						$('.assistkit_sot_optimizer-form-feedback').alertify({
 							type: 'error',
 							content: data.message

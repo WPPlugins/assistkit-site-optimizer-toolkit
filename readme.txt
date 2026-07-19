@@ -5,7 +5,7 @@ Tags: wordpress performance, core web vitals, wordpress security, wordpress opti
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 3.1.0
+Stable tag: 3.1.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,15 +32,57 @@ WordPress.org and outbound HTTP communication
 Background updates and scheduled events
 WP-Cron configuration and recorded update failures
 Page cache and persistent object cache
-PHP and WordPress memory limits
-Database server, upload, and execution limits
+PHP memory limit
+WordPress memory limits
+Database server version
+Maximum upload and POST sizes
+Maximum execution time, input time, and input variables
 
 AssistKit distinguishes informational configurations from actual problems. Different frontend and WordPress addresses, disabled visitor-triggered WP-Cron, and hidden search visibility are not automatically treated as failures when they may be intentional.
+
+
+= Database Maintenance & Cleanup =
+
+Keep WordPress running smoothly with built-in maintenance controls.
+
+Configure revision cleanup limits
+Control trash cleanup timing
+Configure old auto-draft cleanup
+Revision cleanup tools
+Trash and auto-draft cleanup controls
+Database optimization tools
+
+
+= Autoloaded Options Manager =
+
+Review the largest non-protected options WordPress loads automatically and identify settings that may be adding unnecessary database overhead.
+
+View total, manageable, and protected autoloaded option sizes
+Review the top 20 manageable autoloaded options by size
+Check up to 50 large options against installed plugin, MU-plugin, and theme code, including safely constructed option prefixes
+Recognize additional option families from WPCode, Divi, The Events Calendar, Event Tickets, GiveWP, WP Ultimate Post Grid, Formidable Forms, GoodLayers, and Slider Revolution
+See the likely source and whether it is active, inactive, or no longer installed
+Identify possible orphaned options using cautious ownership matching
+Disable autoload without deleting the saved option value
+Restore the option's previous autoload state from AssistKit Changes
+Keep option values private and protected WordPress options read-only
+
+= Administration Tools =
+
+Manage WordPress more efficiently with tools designed for website owners and agencies.
+
+Role Access Management
+Restrict plugin installation access
+Restrict theme appearance access
+Hide dashboard widgets
+Hide admin notices
+Last Login tracking
+Last Updated tracking
+
 
 = Performance Optimization =
 
 Improve loading speed and Core Web Vitals with tools designed to reduce unnecessary requests and render-blocking resources.
-
 
 Optimize WooCommerce script loading
 Optimize WordPress Heartbeat API
@@ -83,28 +125,8 @@ Replace the login page WordPress logo with a custom Media Library image
 Remove the WordPress logo from the admin bar
 Clean the default WordPress admin footer text
 
-= Administration Tools =
 
-Manage WordPress more efficiently with tools designed for website owners and agencies.
 
-Role Access Management
-Restrict plugin installation access
-Restrict theme appearance access
-Hide dashboard widgets
-Hide admin notices
-Last Login tracking
-Last Updated tracking
-
-= Maintenance & Cleanup =
-
-Keep WordPress running smoothly with built-in maintenance controls.
-
-Configure revision cleanup limits
-Control trash cleanup timing
-Configure old auto-draft cleanup
-Revision cleanup tools
-Trash and auto-draft cleanup controls
-Database optimization tools
 
 = Perfect For =
 
@@ -153,6 +175,11 @@ It can if a plugin depends on public /wp-json/ requests. AssistKit shows a warni
 AssistKit does not write PHP debug constants or automatic update constants to core configuration files. Selected Apache/LiteSpeed security hardening options may add or remove clearly marked rules in .htaccess only when the related setting is changed by an administrator.
 
 
+
+= Does the Autoloaded Options Manager delete plugin settings? =
+
+No. The manager changes only whether a selected option loads automatically on every request. The option value remains in the database, and AssistKit records the previous autoload state so it can be restored from the AssistKit Changes table. Protected WordPress options are not actionable.
+
 = Does AssistKit – Site Optimizer Toolkit clean the database automatically? =
 
 The database tools run only when enabled by an administrator. You can run cleanup manually or enable scheduled cleanup for revisions, old auto-drafts, trashed posts, and expired transients.
@@ -188,6 +215,44 @@ Save your settings.
 
 
 == Changelog ==
+
+= 3.1.5 - July 18, 2026 =
+* Improved installed-source matching by including plugin and theme display-name identifiers.
+* Added bounded detection for dynamically constructed option names that use distinctive namespace prefixes.
+* Added WPCode ownership recognition, including legacy plugin identifiers.
+* Expanded Divi and Elegant Themes recognition for et_builder_, _et_builder_, et_pb_, and _et_pb_ option families.
+* Updated the ownership scan cache schema so previously unresolved options are analyzed again.
+
+= 3.1.4 - July 18, 2026 =
+* Fixed WordPress and third-party admin notices appearing inside the AssistKit dashboard banner.
+* Split PHP and WordPress memory limits into separate diagnostic cards.
+* Split upload and POST size limits into separate diagnostic cards.
+* Split maximum execution time, maximum input time, and maximum input variables into separate diagnostic cards with individual guidance.
+* Expanded autoload option ownership recognition for The Events Calendar, Event Tickets, GiveWP, WP Ultimate Post Grid, Formidable Forms, GoodLayers Core and Infinite, and Slider Revolution.
+
+= 3.1.3 - July 18, 2026 =
+* Added limited installed-code scanning for up to the 50 largest manageable autoloaded options.
+* Added high-confidence ownership matches from direct option definitions and WordPress Options API references in plugin, MU-plugin, and theme PHP files.
+* Excluded dependency, SDK, test, language, asset, build, and cache directories from ownership scans and added file-size, file-count, and time limits.
+* Added cached, incremental scan results so newly visible table rows can be analyzed without repeating the complete scan.
+* Added an AJAX loading animation while the autoload table and ownership analysis are prepared.
+
+= 3.1.2 - July 18, 2026 =
+* Added a curated ownership registry for exact option names and distinctive plugin prefixes.
+* Added high, medium, and low confidence levels for source ownership matches.
+* Added active, inactive, not-installed, must-use plugin, theme, and shared-framework source checks.
+* Added Possible orphan assessments only when a high-confidence owner is recognized but no matching source is installed.
+* Added Freemius SDK detection so shared fs_accounts data is not treated as orphaned while a Freemius-powered plugin is present.
+* Added initial signatures for common ecommerce, SEO, analytics, caching, security, forms, builder, and utility plugins.
+* Kept ambiguous short prefixes advisory so values such as et_, rg_, acf_, woo_, rocket_, and wpb_ do not create unsupported orphan claims.
+
+= 3.1.1 - July 18, 2026 =
+* Added an Autoloaded Options Manager to the Database tab.
+* Added an autoload summary showing total, manageable, protected/internal, and WordPress Site Health threshold sizes.
+* Added a top-20 table limited to currently autoloaded, non-protected options.
+* Added likely plugin ownership hints and review assessments without exposing option values.
+* Added reversible Disable Autoload and Re-enable Autoload actions with the original state stored in a non-autoloaded AssistKit change log.
+* Added a collapsed informational table for large protected WordPress options with no modification controls.
 
 = 3.1.0 - July 11, 2026 =
 * Added a separate Diagnostics Centre with read-only checks grouped into Site Configuration, Connectivity, Updates & Scheduling, and Performance Environment.
