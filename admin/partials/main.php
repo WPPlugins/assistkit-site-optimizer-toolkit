@@ -44,33 +44,9 @@ $assistkit_sot_sections = array(
     ),
     'database'      => array(
         'label'       => esc_html__('Database', 'assistkit-site-optimizer-toolkit'),
-        'description' => esc_html__('Manage revision cleanup, trash retention, and scheduled database optimization.', 'assistkit-site-optimizer-toolkit'),
-        'fields'      => array(
-            array(
-                'id'          => 'assistkit_sot_post_revisions',
-                'type'        => 'number',
-                'title'       => esc_html__('Limit Post Revisions', 'assistkit-site-optimizer-toolkit'),
-                'description' => esc_html__('Set how many revisions to retain per post during database cleanup. The default is 10, which keeps useful rollback history without allowing revisions to grow endlessly.', 'assistkit-site-optimizer-toolkit'),
-            ),
-            array(
-                'id'          => 'assistkit_sot_empty_trash',
-                'type'        => 'number',
-                'title'       => esc_html__('Empty Trash Days', 'assistkit-site-optimizer-toolkit'),
-                'description' => esc_html__('Set how many days to retain trashed content before scheduled database optimization removes it. The default is 30 days, which matches WordPress behavior and gives users time to recover deleted content.', 'assistkit-site-optimizer-toolkit'),
-            ),
-            array(
-                'id'          => 'assistkit_sot_auto_draft_cleanup_days',
-                'type'        => 'number',
-                'title'       => esc_html__('Auto-Draft Cleanup Days', 'assistkit-site-optimizer-toolkit'),
-                'description' => esc_html__('Set how many days to keep old auto-drafts before scheduled database optimization removes them. Use 0 to keep auto-drafts.', 'assistkit-site-optimizer-toolkit'),
-            ),
-            array(
-                'id'          => 'assistkit_sot_schedule_db',
-                'type'        => 'checkbox',
-                'title'       => esc_html__('Schedule Daily Database Optimization', 'assistkit-site-optimizer-toolkit'),
-                'description' => esc_html__('Schedule a daily WordPress cron event to prune old revisions, remove old auto-drafts, clean orphaned records, delete expired transients, and optimize database tables. Use Run Now to test the cleanup immediately.', 'assistkit-site-optimizer-toolkit'),
-            ),
-        ),
+        'description' => esc_html__('Manage retention settings, WordPress cleanup, WooCommerce records, scheduled actions, and autoloaded options.', 'assistkit-site-optimizer-toolkit'),
+        'custom'      => 'database_optimization',
+        'fields'      => array(),
     ),
     'notifications' => array(
         'label'       => esc_html__('Notifications', 'assistkit-site-optimizer-toolkit'),
@@ -350,6 +326,35 @@ $assistkit_sot_sections = array(
     ),
 );
 
+
+
+$assistkit_sot_dashboard_icon_files = array(
+    'diagnostics'   => 'diagnostic.svg',
+    'system'        => 'system.svg',
+    'database'      => 'database.svg',
+    'notifications' => 'notifications.svg',
+    'design'        => 'design.svg',
+    'security'      => 'security.svg',
+    'performance'   => 'performance.svg',
+    'user-access'   => 'user-access.svg',
+);
+
+$assistkit_sot_dashboard_icons = array();
+$assistkit_sot_dashboard_icon_dir = dirname(__DIR__) . '/assets/icons/';
+
+foreach ($assistkit_sot_dashboard_icon_files as $assistkit_sot_icon_id => $assistkit_sot_icon_file) {
+    $assistkit_sot_icon_path = $assistkit_sot_dashboard_icon_dir . $assistkit_sot_icon_file;
+
+    if (! is_readable($assistkit_sot_icon_path)) {
+        continue;
+    }
+
+    $assistkit_sot_icon_markup = file_get_contents($assistkit_sot_icon_path); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reading a fixed local plugin asset.
+
+    if (false !== $assistkit_sot_icon_markup) {
+        $assistkit_sot_dashboard_icons[$assistkit_sot_icon_id] = $assistkit_sot_icon_markup;
+    }
+}
 
 $assistkit_sot_section_overview = array(
     'diagnostics'   => array(
@@ -637,6 +642,11 @@ $assistkit_sot_render_setting_card = static function ($assistkit_sot_field) use 
                             ?>
                             <a class="wpa-sot-splash-card" href="<?php echo esc_url($assistkit_sot_overview['url']); ?>" <?php echo $assistkit_sot_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Attribute string is escaped above. 
                                                                                                             ?>>
+                                <?php if ( isset( $assistkit_sot_dashboard_icons[ $assistkit_sot_overview_id ] ) ) : ?>
+                                    <span class="wpa-sot-splash-card-icon">
+                                        <?php echo $assistkit_sot_dashboard_icons[ $assistkit_sot_overview_id ]; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Icons are fixed plugin-owned SVG markup. ?>
+                                    </span>
+                                <?php endif; ?>
                                 <span class="wpa-sot-splash-card-title"><?php echo esc_html($assistkit_sot_overview['label']); ?></span>
                                 <span class="wpa-sot-splash-card-description"><?php echo esc_html($assistkit_sot_overview['description']); ?></span>
                                 <span class="wpa-sot-splash-card-action"><?php echo esc_html(isset($assistkit_sot_overview['action']) ? $assistkit_sot_overview['action'] : __('Open settings', 'assistkit-site-optimizer-toolkit')); ?></span>
@@ -723,15 +733,19 @@ $assistkit_sot_render_setting_card = static function ($assistkit_sot_field) use 
                                     </section>
                                 </div>
                             </div>
+                        <?php elseif ('database' === $assistkit_sot_section_id && class_exists('AssistKit_SOT_Database_Optimizer')) : ?>
+                            <div class="wpa-sot-card-grid wpa-sot-card-grid--database">
+                                <?php AssistKit_SOT_Database_Optimizer::render_panel(); ?>
+                            </div>
+                            <?php if (class_exists('AssistKit_SOT_Autoload_Options')) : ?>
+                                <?php AssistKit_SOT_Autoload_Options::render_loading_shell(); ?>
+                            <?php endif; ?>
                         <?php else : ?>
                             <div class="wpa-sot-card-grid wpa-sot-card-grid--<?php echo esc_attr($assistkit_sot_section_id); ?>">
                                 <?php foreach ($assistkit_sot_section['fields'] as $assistkit_sot_field) : ?>
                                     <?php $assistkit_sot_render_setting_card($assistkit_sot_field); ?>
                                 <?php endforeach; ?>
                             </div>
-                            <?php if ('database' === $assistkit_sot_section_id && class_exists('AssistKit_SOT_Autoload_Options')) : ?>
-                                <?php AssistKit_SOT_Autoload_Options::render_loading_shell(); ?>
-                            <?php endif; ?>
                         <?php endif; ?>
                     </section>
                 <?php endforeach; ?>

@@ -54,6 +54,7 @@ class AssistKit_SOT_Activator
 			'disable_comments',
 			'schedule_db',
 			'database_optimization_last_run',
+			'database_cleanup_items',
 			'hide_dashboard_notifications',
 			'site_health_widget',
 			'site_health_menu',

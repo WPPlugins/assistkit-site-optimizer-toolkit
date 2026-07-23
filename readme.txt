@@ -5,7 +5,7 @@ Tags: wordpress performance, core web vitals, wordpress security, wordpress opti
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 3.1.5
+Stable tag: 3.1.8
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,16 +41,20 @@ Maximum execution time, input time, and input variables
 AssistKit distinguishes informational configurations from actual problems. Different frontend and WordPress addresses, disabled visitor-triggered WP-Cron, and hidden search visibility are not automatically treated as failures when they may be intentional.
 
 
-= Database Maintenance & Cleanup =
+= Database Optimization =
 
-Keep WordPress running smoothly with built-in maintenance controls.
+Manage database retention and cleanup from one full-width panel with settings that save automatically.
 
-Configure revision cleanup limits
-Control trash cleanup timing
-Configure old auto-draft cleanup
-Revision cleanup tools
-Trash and auto-draft cleanup controls
-Database optimization tools
+Configure post revision, trash, and auto-draft retention
+Choose which WordPress cleanup tasks run manually or on the daily schedule
+Remove expired transients, spam comments, and orphaned metadata
+Optimize database tables after cleanup
+Clean expired WooCommerce customer sessions and transients when WooCommerce tables are present
+Remove orphaned WooCommerce order items, item metadata, HPOS addresses, and HPOS operational data using conservative parent checks
+Clean completed and canceled Scheduled Actions older than 15 days
+Optionally remove failed Scheduled Actions older than 60 days
+Remove orphaned Scheduled Action logs
+Run the saved cleanup selections immediately or schedule them once per day
 
 
 = Autoloaded Options Manager =
@@ -182,7 +186,7 @@ No. The manager changes only whether a selected option loads automatically on ev
 
 = Does AssistKit – Site Optimizer Toolkit clean the database automatically? =
 
-The database tools run only when enabled by an administrator. You can run cleanup manually or enable scheduled cleanup for revisions, old auto-drafts, trashed posts, and expired transients.
+The database tools run only when initiated or scheduled by an administrator. Retention values and cleanup selections save automatically, and the same saved choices are used for manual and daily optimization. WooCommerce and Scheduled Actions cleanup options appear only when their database tables are detected.
 
 == Feedback or Support ==
 
@@ -215,6 +219,29 @@ Save your settings.
 
 
 == Changelog ==
+
+= 3.1.8 - July 23, 2026 =
+* Changed completed Scheduled Action cleanup from 31 days to 15 days.
+* Changed canceled Scheduled Action cleanup from 31 days to 15 days.
+* Changed optional failed Scheduled Action cleanup from 90 days to 60 days.
+* Added dedicated inline SVG icons to the eight main dashboard cards for faster visual navigation.
+
+= 3.1.7 - July 23, 2026 =
+* Improved cleanup-selection saving so it does not depend on a second WooCommerce or Action Scheduler table-detection query during the AJAX request.
+* Added post-save verification to avoid false save errors when database filters or persistent caches return an unchanged update result.
+* Added an accessible HTML backup confirmation dialog before manual database optimization runs.
+* Added the same backup confirmation before the daily database optimization schedule is enabled.
+* Reverts the schedule switch when saving fails so the interface always reflects the stored setting.
+
+= 3.1.6 - July 20, 2026 =
+* Consolidated the four Database settings cards into one full-width Database Optimization panel.
+* Kept post revision, trash, and auto-draft retention values autosaving when their fields lose focus.
+* Added autosaving cleanup selections shared by manual and daily database optimization.
+* Added conditional WooCommerce cleanup for expired sessions, expired transients, orphaned order items, orphaned item metadata, HPOS addresses, and HPOS operational data.
+* Added conditional Action Scheduler cleanup for old completed and canceled actions, optional old failed actions, and orphaned action logs.
+* Added conservative WooCommerce parent checks against both legacy WordPress order records and HPOS order storage.
+* Added batched cleanup limits and preserved failed Scheduled Actions as disabled by default.
+* Updated the database cleanup progress overlay and last-run summary for the expanded cleanup categories.
 
 = 3.1.5 - July 18, 2026 =
 * Improved installed-source matching by including plugin and theme display-name identifiers.

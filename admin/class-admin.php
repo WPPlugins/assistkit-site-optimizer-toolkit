@@ -333,6 +333,11 @@ class AssistKit_SOT_Admin
         );
         register_setting(
             $this->plugin_name,
+            'assistkit_sot_database_cleanup_items',
+            array( 'type' => 'array', 'sanitize_callback' => array( 'AssistKit_SOT_Utils', 'assistkit_sot_sanitize_array' ), 'default' => array() )
+        );
+        register_setting(
+            $this->plugin_name,
             'assistkit_sot_hide_dashboard_notifications',
             array( 'type' => 'number', 'sanitize_callback' => 'absint', 'default' => 0 )
         );
@@ -667,196 +672,14 @@ class AssistKit_SOT_Admin
     // Define the database optimization tasks.
     public function assistkit_sot_run_database_optimization( $force = false )
     {
-        if ( ! $force && ! get_option( 'assistkit_sot_schedule_db', 0 ) ) {
+        if ( ! class_exists( 'AssistKit_SOT_Database_Optimizer' ) ) {
             return array(
-                'status' => 'skipped',
-                'reason' => 'disabled',
+                'status' => 'error',
+                'reason' => 'optimizer_unavailable',
             );
         }
 
-        global $wpdb;
-
-        $result = array(
-            'status'                              => 'complete',
-            'ran_at'                              => current_time( 'timestamp' ),
-            'post_revisions_deleted'              => 0,
-            'auto_drafts_deleted'                 => 0,
-            'trashed_posts_deleted'               => 0,
-            'spam_comments_deleted'               => 0,
-            'orphaned_postmeta_deleted'           => 0,
-            'orphaned_commentmeta_deleted'        => 0,
-            'orphaned_termmeta_deleted'           => 0,
-            'orphaned_term_relationships_deleted' => 0,
-            'expired_transients_deleted'          => 0,
-            'tables_optimized'                    => 0,
-        );
-
-        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- Database cleanup and table optimization require direct SQL and should not be cached.
-
-        // Prune existing post/page revisions so the database reflects the configured revision limit.
-        $revision_limit = absint( get_option( 'assistkit_sot_post_revisions', 10 ) );
-
-        if ( $revision_limit > 0 ) {
-            $revision_parent_ids = $wpdb->get_col(
-                $wpdb->prepare(
-                    "SELECT DISTINCT post_parent FROM {$wpdb->posts} WHERE post_type = %s AND post_parent > 0 LIMIT %d",
-                    'revision',
-                    5000
-                )
-            );
-
-            if ( ! empty( $revision_parent_ids ) ) {
-                foreach ( $revision_parent_ids as $revision_parent_id ) {
-                    $revision_ids = $wpdb->get_col(
-                        $wpdb->prepare(
-                            "SELECT ID FROM {$wpdb->posts} WHERE post_type = %s AND post_parent = %d ORDER BY post_date DESC, ID DESC",
-                            'revision',
-                            absint( $revision_parent_id )
-                        )
-                    );
-
-                    if ( empty( $revision_ids ) || count( $revision_ids ) <= $revision_limit ) {
-                        continue;
-                    }
-
-                    $revision_ids_to_delete = array_slice( array_map( 'absint', $revision_ids ), $revision_limit );
-
-                    foreach ( $revision_ids_to_delete as $revision_id ) {
-                        if ( wp_delete_post( absint( $revision_id ), true ) ) {
-                            $result['post_revisions_deleted']++;
-                        }
-                    }
-                }
-            }
-        }
-
-        // Cleanup old auto-drafts using the configured retention window.
-        $auto_draft_days = absint( get_option( 'assistkit_sot_auto_draft_cleanup_days', 3 ) );
-
-        if ( $auto_draft_days > 0 ) {
-            $deleted_auto_drafts = $wpdb->query(
-                $wpdb->prepare(
-                    "DELETE FROM {$wpdb->posts} WHERE post_status = %s AND post_date < DATE_SUB( NOW(), INTERVAL %d DAY )",
-                    'auto-draft',
-                    $auto_draft_days
-                )
-            );
-
-            $result['auto_drafts_deleted'] = max( 0, (int) $deleted_auto_drafts );
-        }
-
-        // Delete trashed posts only when they are older than the configured trash retention window.
-        $trash_days = absint( get_option( 'assistkit_sot_empty_trash', 30 ) );
-
-        if ( $trash_days > 0 ) {
-            $trash_cutoff  = time() - ( DAY_IN_SECONDS * $trash_days );
-            $trashed_posts = $wpdb->get_col(
-                $wpdb->prepare(
-                    "SELECT p.ID
-                    FROM {$wpdb->posts} p
-                    LEFT JOIN {$wpdb->postmeta} pm
-                        ON p.ID = pm.post_id AND pm.meta_key = %s
-                    WHERE p.post_status = %s
-                        AND (
-                            ( pm.meta_value REGEXP '^[0-9]+$' AND CAST( pm.meta_value AS UNSIGNED ) < %d )
-                            OR ( pm.meta_id IS NULL AND p.post_modified < DATE_SUB( NOW(), INTERVAL %d DAY ) )
-                        )
-                    LIMIT 500",
-                    '_wp_trash_meta_time',
-                    'trash',
-                    $trash_cutoff,
-                    $trash_days
-                )
-            );
-
-            if ( ! empty( $trashed_posts ) ) {
-                foreach ( $trashed_posts as $trashed_post_id ) {
-                    if ( wp_delete_post( (int) $trashed_post_id, true ) ) {
-                        $result['trashed_posts_deleted']++;
-                    }
-                }
-            }
-        }
-
-        // Count expired transients before cleanup so the result is visible after delete_expired_transients().
-        $expired_transients = $wpdb->get_var(
-            $wpdb->prepare(
-                "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE %s AND option_value < %d",
-                $wpdb->esc_like( '_transient_timeout_' ) . '%',
-                time()
-            )
-        );
-        $result['expired_transients_deleted'] = max( 0, (int) $expired_transients );
-
-        // Delete spam comments.
-        $deleted_spam = $wpdb->query(
-            "DELETE FROM {$wpdb->comments}
-            WHERE comment_approved = 'spam'"
-        );
-        $result['spam_comments_deleted'] = max( 0, (int) $deleted_spam );
-
-        // Delete orphaned post meta.
-        $deleted_orphaned_postmeta = $wpdb->query(
-            "DELETE pm FROM {$wpdb->postmeta} pm
-            LEFT JOIN {$wpdb->posts} p ON p.ID = pm.post_id
-            WHERE p.ID IS NULL"
-        );
-        $result['orphaned_postmeta_deleted'] = max( 0, (int) $deleted_orphaned_postmeta );
-
-        // Delete orphaned comment meta.
-        $deleted_orphaned_commentmeta = $wpdb->query(
-            "DELETE cm FROM {$wpdb->commentmeta} cm
-            LEFT JOIN {$wpdb->comments} c ON c.comment_ID = cm.comment_id
-            WHERE c.comment_ID IS NULL"
-        );
-        $result['orphaned_commentmeta_deleted'] = max( 0, (int) $deleted_orphaned_commentmeta );
-
-        // Delete orphaned term meta.
-        $deleted_orphaned_termmeta = $wpdb->query(
-            "DELETE tm FROM {$wpdb->termmeta} tm
-            LEFT JOIN {$wpdb->terms} t ON t.term_id = tm.term_id
-            WHERE t.term_id IS NULL"
-        );
-        $result['orphaned_termmeta_deleted'] = max( 0, (int) $deleted_orphaned_termmeta );
-
-        // Delete orphaned term relationships.
-        $deleted_orphaned_term_relationships = $wpdb->query(
-            "DELETE tr FROM {$wpdb->term_relationships} tr
-            LEFT JOIN {$wpdb->posts} p ON p.ID = tr.object_id
-            WHERE p.ID IS NULL"
-        );
-        $result['orphaned_term_relationships_deleted'] = max( 0, (int) $deleted_orphaned_term_relationships );
-
-        // Remove expired transients.
-        delete_expired_transients();
-
-        // Optimize database tables.
-        $tables = $wpdb->get_results( 'SHOW TABLES', ARRAY_N );
-
-        foreach ( $tables as $table ) {
-            if ( empty( $table[0] ) ) {
-                continue;
-            }
-
-            $table_name = (string) $table[0];
-
-            if ( ! preg_match( '/^[A-Za-z0-9_]+$/', $table_name ) ) {
-                continue;
-            }
-
-            $table_name = esc_sql( $table_name );
-            $optimized  = $wpdb->query( "OPTIMIZE TABLE `{$table_name}`" );
-
-            if ( false !== $optimized ) {
-                $result['tables_optimized']++;
-            }
-        }
-
-        update_option( 'assistkit_sot_database_optimization_last_run', $result, false );
-
-        // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
-
-        return $result;
+        return AssistKit_SOT_Database_Optimizer::run( $force );
     }
 
     public static function assistkit_sot_format_database_optimization_summary( $result )
@@ -870,14 +693,39 @@ class AssistKit_SOT_Admin
             absint( $result['ran_at'] )
         );
 
+        $wordpress_deleted = absint( $result['post_revisions_deleted'] ?? 0 )
+            + absint( $result['auto_drafts_deleted'] ?? 0 )
+            + absint( $result['trashed_posts_deleted'] ?? 0 )
+            + absint( $result['spam_comments_deleted'] ?? 0 )
+            + absint( $result['orphaned_postmeta_deleted'] ?? 0 )
+            + absint( $result['orphaned_commentmeta_deleted'] ?? 0 )
+            + absint( $result['orphaned_termmeta_deleted'] ?? 0 )
+            + absint( $result['orphaned_term_relationships_deleted'] ?? 0 )
+            + absint( $result['expired_transients_deleted'] ?? 0 );
+
+        $woocommerce_deleted = absint( $result['wc_expired_sessions_deleted'] ?? 0 )
+            + absint( $result['wc_expired_transients_deleted'] ?? 0 )
+            + absint( $result['wc_orphaned_order_itemmeta_deleted'] ?? 0 )
+            + absint( $result['wc_orphaned_order_items_deleted'] ?? 0 )
+            + absint( $result['wc_orphaned_addresses_deleted'] ?? 0 )
+            + absint( $result['wc_orphaned_operational_data_deleted'] ?? 0 );
+
+        $actions_deleted = absint( $result['as_completed_actions_deleted'] ?? 0 )
+            + absint( $result['as_canceled_actions_deleted'] ?? 0 )
+            + absint( $result['as_failed_actions_deleted'] ?? 0 );
+        $logs_deleted = absint( $result['as_completed_action_logs_deleted'] ?? 0 )
+            + absint( $result['as_canceled_action_logs_deleted'] ?? 0 )
+            + absint( $result['as_failed_action_logs_deleted'] ?? 0 )
+            + absint( $result['as_orphaned_logs_deleted'] ?? 0 );
+
         return sprintf(
-            /* translators: 1: date/time, 2: revisions, 3: auto-drafts, 4: trashed posts, 5: expired transients, 6: tables. */
-            esc_html__( 'Last run: %1$s. Deleted %2$d revision(s), %3$d auto-draft(s), %4$d trashed post(s), and %5$d expired transient(s). Optimized %6$d table(s).', 'assistkit-site-optimizer-toolkit' ),
+            /* translators: 1: date/time, 2: WordPress records, 3: WooCommerce records, 4: scheduled actions, 5: action logs, 6: optimized tables. */
+            esc_html__( 'Last run: %1$s. Removed %2$d WordPress record(s), %3$d WooCommerce record(s), %4$d scheduled action(s), and %5$d action log(s). Optimized %6$d table(s).', 'assistkit-site-optimizer-toolkit' ),
             $ran_at,
-            absint( $result['post_revisions_deleted'] ?? 0 ),
-            absint( $result['auto_drafts_deleted'] ?? 0 ),
-            absint( $result['trashed_posts_deleted'] ?? 0 ),
-            absint( $result['expired_transients_deleted'] ?? 0 ),
+            $wordpress_deleted,
+            $woocommerce_deleted,
+            $actions_deleted,
+            $logs_deleted,
             absint( $result['tables_optimized'] ?? 0 )
         );
     }

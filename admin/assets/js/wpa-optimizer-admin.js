@@ -1,7 +1,9 @@
 jQuery(document).ready(function ($) {
 
 	"use strict";
-	var isSending = false
+	var isSending = false;
+	var assistkitDbSettingsSaving = 0;
+	var assistkitDbBackupCallback = null;
 
 	const { __, _x, _n, _nx } = wp.i18n;
 
@@ -97,26 +99,93 @@ jQuery(document).ready(function ($) {
 	}
 
 
-	// toggle slide checkboxes on/off
-	$('.mcss_toggle').on('click', function () {
+	function wpaOptimizerCloseBackupDialog() {
+		var dialog = document.querySelector('[data-wpa-sot-backup-dialog]');
 
-		var id = this.id;
+		assistkitDbBackupCallback = null;
 
-		var checked = $(this).is(":checked"); // Returns true/false.
-
-		if (id === 'assistkit_sot_disable_rest_api' && checked) {
-			var restWarning = __(
-				'Restricting public REST API access can break contact forms, WooCommerce cart or checkout requests, block-based features, mobile apps, analytics, SEO integrations, and other tools that use /wp-json/. AssistKit allows known compatibility endpoints when those plugins are active, but you should still test your site, forms, and checkout after enabling this setting. Continue?',
-				'assistkit-site-optimizer-toolkit'
-			);
-
-			if (!window.confirm(restWarning)) {
-				$(this).prop('checked', false).attr('value', 0);
-				return;
-			}
+		if (dialog && dialog.open) {
+			dialog.close();
 		}
 
-		$('#' + id).attr('value', Number(checked)); // Sets true/false.
+		if ($('.assistkit-sot-modal--backup-confirmation').hasClass('is-open')) {
+			wpaOptimizerCloseModal();
+		}
+	}
+
+	function wpaOptimizerShowBackupDialog(mode, callback) {
+		var dialog = document.querySelector('[data-wpa-sot-backup-dialog]');
+
+		var isSchedule = mode === 'schedule';
+		var message = isSchedule
+			? __('Enabling the daily schedule allows AssistKit to permanently remove the selected WordPress, WooCommerce, and Scheduled Actions records each day. We recommend creating a current database backup before enabling it.', 'assistkit-site-optimizer-toolkit')
+			: __('Database optimization permanently removes the selected WordPress, WooCommerce, and Scheduled Actions records. We recommend creating a current database backup before continuing.', 'assistkit-site-optimizer-toolkit');
+		var confirmLabel = isSchedule
+			? __('Enable Daily Optimization', 'assistkit-site-optimizer-toolkit')
+			: __('Run Optimization Now', 'assistkit-site-optimizer-toolkit');
+
+		assistkitDbBackupCallback = callback;
+
+		if (dialog && typeof dialog.showModal === 'function') {
+			$(dialog).find('[data-wpa-sot-backup-dialog-message]').text(message);
+			$(dialog).find('[data-wpa-sot-backup-confirm]').text(confirmLabel);
+			dialog.showModal();
+			$(dialog).find('[data-wpa-sot-backup-cancel]').first().trigger('focus');
+			return;
+		}
+
+		wpaOptimizerOpenModal(
+			'<h2 id="assistkit-sot-modal-title">' + __('Back up your database first', 'assistkit-site-optimizer-toolkit') + '</h2>' +
+			'<p>' + wpaOptimizerEscapeHtml(message) + '</p>' +
+			'<div class="wpa-sot-backup-dialog__note">' +
+				'<strong>' + __('Before you continue', 'assistkit-site-optimizer-toolkit') + '</strong>' +
+				'<span>' + __('Confirm that you have a recent database backup you can restore if a cleanup causes an unexpected issue.', 'assistkit-site-optimizer-toolkit') + '</span>' +
+			'</div>' +
+			'<div class="wpa-sot-backup-dialog__actions">' +
+				'<button type="button" class="button" data-wpa-sot-backup-cancel>' + __('Cancel', 'assistkit-site-optimizer-toolkit') + '</button>' +
+				'<button type="button" class="button button-primary" data-wpa-sot-backup-confirm>' + wpaOptimizerEscapeHtml(confirmLabel) + '</button>' +
+			'</div>',
+			'assistkit-sot-modal--backup-confirmation',
+			true
+		);
+	}
+
+	$(document).on('click', '[data-wpa-sot-backup-cancel]', function (event) {
+		event.preventDefault();
+		wpaOptimizerCloseBackupDialog();
+	});
+
+	$(document).on('click', '[data-wpa-sot-backup-confirm]', function (event) {
+		event.preventDefault();
+
+		var callback = assistkitDbBackupCallback;
+		var dialog = document.querySelector('[data-wpa-sot-backup-dialog]');
+
+		assistkitDbBackupCallback = null;
+
+		if (dialog && dialog.open) {
+			dialog.close();
+		}
+
+		if ($('.assistkit-sot-modal--backup-confirmation').hasClass('is-open')) {
+			wpaOptimizerCloseModal();
+		}
+
+		if (typeof callback === 'function') {
+			callback();
+		}
+	});
+
+	$('[data-wpa-sot-backup-dialog]').on('cancel', function (event) {
+		event.preventDefault();
+		wpaOptimizerCloseBackupDialog();
+	});
+
+	function wpaOptimizerSaveToggle(control, checked) {
+		var id = control.attr('id');
+		var previousChecked = !checked;
+
+		control.attr('value', Number(checked));
 
 		if (id === 'assistkit_sot_maintenance_mode') {
 			var pill = $('.assistkit-sot-maintenance-card .wpa-sot-status-pill');
@@ -128,8 +197,38 @@ jQuery(document).ready(function ($) {
 		}
 
 		var nonce = $('input[name=mcss_nonce]').val();
-		var ajaxFormData = 'mcss_nonce=' + nonce + '&option=' + id + '&value=' + Number(checked) + '&ajaxrequest=true&action=assistkit_sot_checkbox_toggle';
-		processToggleRequest(ajaxFormData);
+		var ajaxFormData = 'mcss_nonce=' + encodeURIComponent(nonce) + '&option=' + encodeURIComponent(id) + '&value=' + Number(checked) + '&ajaxrequest=true&action=assistkit_sot_checkbox_toggle';
+		processToggleRequest(ajaxFormData, control, previousChecked);
+	}
+
+	// toggle slide checkboxes on/off
+	$('.mcss_toggle').on('click', function () {
+		var control = $(this);
+		var id = this.id;
+		var checked = control.is(':checked');
+
+		if (id === 'assistkit_sot_disable_rest_api' && checked) {
+			var restWarning = __(
+				'Restricting public REST API access can break contact forms, WooCommerce cart or checkout requests, block-based features, mobile apps, analytics, SEO integrations, and other tools that use /wp-json/. AssistKit allows known compatibility endpoints when those plugins are active, but you should still test your site, forms, and checkout after enabling this setting. Continue?',
+				'assistkit-site-optimizer-toolkit'
+			);
+
+			if (!window.confirm(restWarning)) {
+				control.prop('checked', false).attr('value', 0);
+				return;
+			}
+		}
+
+		if (id === 'assistkit_sot_schedule_db' && checked) {
+			control.prop('checked', false).attr('value', 0);
+			wpaOptimizerShowBackupDialog('schedule', function () {
+				control.prop('checked', true).attr('value', 1);
+				wpaOptimizerSaveToggle(control, true);
+			});
+			return;
+		}
+
+		wpaOptimizerSaveToggle(control, checked);
 	});
 
 	// Textarea content update - save on focus out
@@ -139,18 +238,47 @@ jQuery(document).ready(function ($) {
 
 		var nonce = $('input[name=mcss_nonce]').val();
 		var ajaxFormData = 'mcss_nonce=' + nonce + '&option=' + id + '&value=' + $(this).val() + '&ajaxrequest=true&action=assistkit_sot_checkbox_toggle';
-		processToggleRequest(ajaxFormData);
+		processToggleRequest(ajaxFormData, $(this));
 	});
 
 
 	// ajax call to process toggle checkboxes, delete requests
-	function processToggleRequest(data) {
+	function wpaOptimizerSetInlineSaveStatus(control, message, state) {
+		if (!control || !control.length) {
+			return;
+		}
+
+		var option = control.attr('id');
+		var status = $('[data-wpa-sot-save-status="' + option + '"]');
+
+		if (!status.length) {
+			return;
+		}
+
+		status.removeClass('is-saving is-saved is-error').addClass(state || '').text(message || '');
+	}
+
+	function processToggleRequest(data, control, previousChecked) {
+		var isDbSetting = control && control.length && control.closest('[data-wpa-sot-database-optimization]').length;
+
+		wpaOptimizerSetInlineSaveStatus(control, __('Saving…', 'assistkit-site-optimizer-toolkit'), 'is-saving');
+
+		if (isDbSetting) {
+			assistkitDbSettingsSaving++;
+			wpaOptimizerUpdateDbRunButton();
+			control.prop('disabled', true);
+		}
+
 		$.ajax({
 			url: mcss_params.ajaxurl,
 			type: 'POST',
 			dataType: 'JSON',
 			data: data,
 			error: function (error) {
+				if (control && control.length && typeof previousChecked === 'boolean' && control.is(':checkbox')) {
+					control.prop('checked', previousChecked).attr('value', Number(previousChecked));
+				}
+				wpaOptimizerSetInlineSaveStatus(control, __('Could not save', 'assistkit-site-optimizer-toolkit'), 'is-error');
 				$('.assistkit_sot_optimizer-form-feedback').alertify({
 					type: 'error',
 					content: JSON.stringify(error)
@@ -158,21 +286,32 @@ jQuery(document).ready(function ($) {
 			},
 			success: function (data) {
 				if (data.status === 'success') {
+					wpaOptimizerSetInlineSaveStatus(control, __('Saved', 'assistkit-site-optimizer-toolkit'), 'is-saved');
+
+					if (data.next_run) {
+						$('.wpa-sot-db-next-run').text(data.next_run);
+					}
 
 					$('.assistkit_sot_optimizer-form-feedback').alertify({
 						type: 'success',
 						content: data.message
 					});
-
-					if (data.action === 'reload') {
-						location.reload();
-					}
-
 				} else {
+					if (control && control.length && typeof previousChecked === 'boolean' && control.is(':checkbox')) {
+						control.prop('checked', previousChecked).attr('value', Number(previousChecked));
+					}
+					wpaOptimizerSetInlineSaveStatus(control, __('Could not save', 'assistkit-site-optimizer-toolkit'), 'is-error');
 					$('.assistkit_sot_optimizer-form-feedback').alertify({
 						type: 'error',
 						content: data.message
 					});
+				}
+			},
+			complete: function () {
+				if (isDbSetting) {
+					control.prop('disabled', false);
+					assistkitDbSettingsSaving = Math.max(0, assistkitDbSettingsSaving - 1);
+					wpaOptimizerUpdateDbRunButton();
 				}
 			}
 		});
@@ -312,7 +451,7 @@ jQuery(document).ready(function ($) {
 
 		function wpaOptimizerOpenModal(content, extraClass, allowClose) {
 			var modal = wpaOptimizerEnsureModal();
-			modal.removeClass('assistkit-sot-modal--db-progress assistkit-sot-modal--auto-updates').addClass(extraClass || '');
+			modal.removeClass('assistkit-sot-modal--db-progress assistkit-sot-modal--auto-updates assistkit-sot-modal--backup-confirmation').addClass(extraClass || '');
 			modal.toggleClass('assistkit-sot-modal--locked', allowClose === false);
 			modal.find('.assistkit-sot-modal-content').html(content);
 			modal.attr('aria-hidden', 'false').addClass('is-open');
@@ -323,7 +462,12 @@ jQuery(document).ready(function ($) {
 			if (!modal.length || modal.hasClass('assistkit-sot-modal--locked')) {
 				return;
 			}
-			modal.attr('aria-hidden', 'true').removeClass('is-open assistkit-sot-modal--db-progress assistkit-sot-modal--auto-updates');
+
+			if (modal.hasClass('assistkit-sot-modal--backup-confirmation')) {
+				assistkitDbBackupCallback = null;
+			}
+
+			modal.attr('aria-hidden', 'true').removeClass('is-open assistkit-sot-modal--db-progress assistkit-sot-modal--auto-updates assistkit-sot-modal--backup-confirmation');
 			modal.find('.assistkit-sot-modal-content').empty();
 		}
 
@@ -337,16 +481,23 @@ jQuery(document).ready(function ($) {
 		}
 
 		function wpaOptimizerDbProgressSteps() {
-			return [
-				__('Checking cleanup settings', 'assistkit-site-optimizer-toolkit'),
-				__('Pruning old post revisions', 'assistkit-site-optimizer-toolkit'),
-				__('Removing old auto-drafts', 'assistkit-site-optimizer-toolkit'),
-				__('Clearing eligible trashed posts', 'assistkit-site-optimizer-toolkit'),
-				__('Removing spam comments and orphaned records', 'assistkit-site-optimizer-toolkit'),
-				__('Deleting expired transients', 'assistkit-site-optimizer-toolkit'),
-				__('Optimizing database tables', 'assistkit-site-optimizer-toolkit'),
-				__('Saving cleanup report', 'assistkit-site-optimizer-toolkit')
+			var steps = [
+				__('Checking saved cleanup settings', 'assistkit-site-optimizer-toolkit'),
+				__('Cleaning selected WordPress records', 'assistkit-site-optimizer-toolkit')
 			];
+
+			if ($('[data-wpa-sot-cleanup-group="woocommerce"]').length) {
+				steps.push(__('Cleaning selected WooCommerce records', 'assistkit-site-optimizer-toolkit'));
+			}
+
+			if ($('[data-wpa-sot-cleanup-group="scheduled_actions"]').length) {
+				steps.push(__('Cleaning selected scheduled actions', 'assistkit-site-optimizer-toolkit'));
+			}
+
+			steps.push(__('Optimizing selected database tables', 'assistkit-site-optimizer-toolkit'));
+			steps.push(__('Saving cleanup report', 'assistkit-site-optimizer-toolkit'));
+
+			return steps;
 		}
 
 		var assistkitSotDbProgressTimer = null;
@@ -398,16 +549,62 @@ jQuery(document).ready(function ($) {
 			);
 		}
 
-		// Run database optimization immediately from the Database settings card.
-		$('.wpa-sot-run-db-now').on('click', function (event) {
-			event.preventDefault();
-	
-			var button = $(this);
+		function wpaOptimizerUpdateDbRunButton() {
+			$('.wpa-sot-run-db-now').prop('disabled', assistkitDbSettingsSaving > 0);
+		}
+
+		$(document).on('change', '.wpa-sot-db-cleanup-checkbox', function () {
+			var checkbox = $(this);
+			var item = checkbox.data('cleanup-item');
+			var enabled = checkbox.is(':checked');
+			var previous = !enabled;
+			var status = $('[data-wpa-sot-cleanup-status="' + item + '"]');
+
+			assistkitDbSettingsSaving++;
+			wpaOptimizerUpdateDbRunButton();
+			checkbox.prop('disabled', true);
+			status.removeClass('is-saved is-error').addClass('is-saving').text(__('Saving…', 'assistkit-site-optimizer-toolkit'));
+
+			$.ajax({
+				url: mcss_params.ajaxurl,
+				type: 'POST',
+				dataType: 'JSON',
+				data: {
+					action: 'assistkit_sot_save_database_cleanup_item',
+					mcss_nonce: $('input[name=mcss_nonce]').val(),
+					item: item,
+					enabled: enabled ? 1 : 0
+				},
+				error: function () {
+					checkbox.prop('checked', previous);
+					status.removeClass('is-saving is-saved').addClass('is-error').text(__('Could not save', 'assistkit-site-optimizer-toolkit'));
+				},
+				success: function (data) {
+					if (data.status === 'success') {
+						status.removeClass('is-saving is-error').addClass('is-saved').text(__('Saved', 'assistkit-site-optimizer-toolkit'));
+					} else {
+						checkbox.prop('checked', previous);
+						status.removeClass('is-saving is-saved').addClass('is-error').text(data.message || __('Could not save', 'assistkit-site-optimizer-toolkit'));
+					}
+				},
+				complete: function () {
+					checkbox.prop('disabled', false);
+					assistkitDbSettingsSaving = Math.max(0, assistkitDbSettingsSaving - 1);
+					wpaOptimizerUpdateDbRunButton();
+				}
+			});
+		});
+
+		function wpaOptimizerRunDatabaseOptimization(button) {
+			if (assistkitDbSettingsSaving > 0) {
+				return;
+			}
+
 			var nonce = $('input[name=mcss_nonce]').val();
-	
+
 			button.prop('disabled', true).addClass('is-busy');
 			wpaOptimizerShowDbProgress();
-	
+
 			$.ajax({
 				url: mcss_params.ajaxurl,
 				type: 'POST',
@@ -446,6 +643,21 @@ jQuery(document).ready(function ($) {
 				complete: function () {
 					button.prop('disabled', false).removeClass('is-busy');
 				}
+			});
+		}
+
+		// Run database optimization immediately from the Database settings card.
+		$('.wpa-sot-run-db-now').on('click', function (event) {
+			event.preventDefault();
+
+			var button = $(this);
+
+			if (assistkitDbSettingsSaving > 0) {
+				return;
+			}
+
+			wpaOptimizerShowBackupDialog('run', function () {
+				wpaOptimizerRunDatabaseOptimization(button);
 			});
 		});
 

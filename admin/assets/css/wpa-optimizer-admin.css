@@ -900,7 +900,7 @@ a.delete, a.reload {
 .wpa-sot-splash-card {
     display: flex;
     flex-direction: column;
-    min-height: 165px;
+    min-height: 205px;
     padding: 22px;
     background: #fff;
     border: 1px solid #dcdcde;
@@ -917,6 +917,44 @@ a.delete, a.reload {
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
     color: #1d2327;
     outline: 0;
+    transform: translateY(-1px);
+}
+
+.wpa-sot-splash-card-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 16px;
+    border: 1px solid #bfdbfe;
+    border-radius: 13px;
+    color: #1d4ed8;
+    background: #eff6ff;
+    transition: background-color .15s ease, border-color .15s ease, transform .15s ease;
+}
+
+.wpa-sot-splash-card-icon svg {
+    width: 24px;
+    height: 24px;
+    color: inherit;
+    fill: currentColor;
+    stroke: none;
+}
+
+.wpa-sot-splash-card-icon svg [fill="none"] {
+    fill: none;
+}
+
+.wpa-sot-splash-card-icon svg[stroke]:not([stroke="none"]),
+.wpa-sot-splash-card-icon svg [stroke]:not([stroke="none"]) {
+    stroke: currentColor;
+}
+
+.wpa-sot-splash-card:hover .wpa-sot-splash-card-icon,
+.wpa-sot-splash-card:focus .wpa-sot-splash-card-icon {
+    border-color: #93c5fd;
+    background: #dbeafe;
     transform: translateY(-1px);
 }
 
@@ -2444,5 +2482,374 @@ a.delete, a.reload {
     .assistkit-sot-autoload-action {
         width: 100%;
         text-align: center;
+    }
+}
+
+/* Consolidated database optimization panel */
+.wpa-sot-card-grid--database {
+    grid-template-columns: 1fr;
+}
+
+.wpa-sot-database-optimization-card {
+    min-height: 0;
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+.wpa-sot-database-optimization-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 22px 24px;
+    border-bottom: 1px solid #e2e8f0;
+    background: #fff;
+}
+
+.wpa-sot-database-optimization-header h3 {
+    margin-bottom: 7px;
+    font-size: 18px;
+}
+
+.wpa-sot-database-optimization-header p {
+    max-width: 760px;
+}
+
+.wpa-sot-database-optimization-header .button {
+    flex: 0 0 auto;
+}
+
+.wpa-sot-db-settings-section {
+    padding: 22px 24px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.wpa-sot-db-settings-section:last-child {
+    border-bottom: 0;
+}
+
+.wpa-sot-db-section-heading {
+    margin-bottom: 16px;
+}
+
+.wpa-sot-db-section-heading h4,
+.wpa-sot-db-schedule-copy h4 {
+    margin: 0 0 6px;
+    color: #1d2327;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.wpa-sot-db-section-heading p,
+.wpa-sot-db-schedule-copy > p:first-of-type {
+    margin: 0;
+    color: #646970;
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.wpa-sot-db-retention-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.wpa-sot-db-retention-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 15px;
+    border: 1px solid #dcdcde;
+    border-radius: 12px;
+    background: #fbfdff;
+}
+
+.wpa-sot-db-retention-field > strong {
+    color: #1d2327;
+    font-size: 13px;
+}
+
+.wpa-sot-db-retention-field > span:not(.wpa-sot-db-number-control) {
+    color: #646970;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.wpa-sot-db-number-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 7px;
+}
+
+.wpa-sot-db-number-control em {
+    color: #646970;
+    font-size: 12px;
+    font-style: normal;
+}
+
+.wpa-sot-db-schedule-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    background: #f8fafc;
+}
+
+.wpa-sot-db-schedule-copy {
+    min-width: 0;
+}
+
+.wpa-sot-db-schedule-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 0 0 auto;
+}
+
+.wpa-sot-db-cleanup-groups {
+    display: grid;
+    gap: 18px;
+}
+
+.wpa-sot-db-cleanup-group {
+    display: grid;
+    grid-template-columns: minmax(180px, 0.32fr) minmax(0, 1fr);
+    gap: 22px;
+    padding-top: 18px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.wpa-sot-db-cleanup-group:first-child {
+    padding-top: 0;
+    border-top: 0;
+}
+
+.wpa-sot-db-cleanup-group-heading h5 {
+    margin: 0 0 6px;
+    color: #1d2327;
+    font-size: 13px;
+}
+
+.wpa-sot-db-cleanup-group-heading p {
+    margin: 0;
+    color: #646970;
+    font-size: 12px;
+    line-height: 1.55;
+}
+
+.wpa-sot-db-cleanup-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.wpa-sot-db-cleanup-item {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 66px;
+    padding: 13px 14px;
+    border: 1px solid #dcdcde;
+    border-radius: 11px;
+    background: #fff;
+    cursor: pointer;
+}
+
+.wpa-sot-db-cleanup-item:hover {
+    border-color: #8c8f94;
+}
+
+.wpa-sot-db-cleanup-item.is-warning {
+    border-color: #dba617;
+    background: #fcf9e8;
+}
+
+.wpa-sot-db-cleanup-item input[type="checkbox"] {
+    margin: 2px 0 0;
+}
+
+.wpa-sot-db-cleanup-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.wpa-sot-db-cleanup-copy strong {
+    color: #1d2327;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.wpa-sot-db-cleanup-copy span {
+    color: #646970;
+    font-size: 11px;
+    line-height: 1.45;
+}
+
+.wpa-sot-inline-save-status {
+    min-width: 42px;
+    color: #646970;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.wpa-sot-inline-save-status.is-saving {
+    color: #646970;
+}
+
+.wpa-sot-inline-save-status.is-saved {
+    color: #008a20;
+}
+
+.wpa-sot-inline-save-status.is-error {
+    color: #b32d2e;
+}
+
+@media (max-width: 1100px) {
+    .wpa-sot-db-cleanup-group {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+}
+
+@media (max-width: 780px) {
+    .wpa-sot-database-optimization-header,
+    .wpa-sot-db-schedule-section {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .wpa-sot-database-optimization-header .button {
+        width: 100%;
+    }
+
+    .wpa-sot-db-retention-grid,
+    .wpa-sot-db-cleanup-list {
+        grid-template-columns: 1fr;
+    }
+
+    .wpa-sot-db-schedule-control {
+        justify-content: flex-start;
+    }
+}
+
+/* Database optimization backup confirmation. */
+.wpa-sot-backup-dialog {
+    width: min(560px, calc(100vw - 32px));
+    max-width: 560px;
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    box-shadow: 0 24px 70px rgba(16, 24, 40, 0.28);
+    color: #1d2327;
+    background: #fff;
+}
+
+.wpa-sot-backup-dialog::backdrop {
+    background: rgba(16, 24, 40, 0.58);
+    backdrop-filter: blur(2px);
+}
+
+.wpa-sot-backup-dialog__panel {
+    position: relative;
+    padding: 30px;
+}
+
+.wpa-sot-backup-dialog__close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: #475467;
+    background: transparent;
+    font-size: 26px;
+    line-height: 32px;
+    cursor: pointer;
+}
+
+.wpa-sot-backup-dialog__close:hover,
+.wpa-sot-backup-dialog__close:focus {
+    color: #1d2327;
+    background: #f2f4f7;
+}
+
+.wpa-sot-backup-dialog__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    margin-bottom: 16px;
+    border-radius: 13px;
+    color: #1d4ed8;
+    background: #eff6ff;
+    font-size: 24px;
+}
+
+.wpa-sot-backup-dialog h2 {
+    margin: 0 42px 9px 0;
+    font-size: 22px;
+    line-height: 1.25;
+}
+
+.wpa-sot-backup-dialog p {
+    margin: 0;
+    color: #475467;
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+.wpa-sot-backup-dialog__note {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 20px;
+    padding: 14px 15px;
+    border: 1px solid #f0c36d;
+    border-radius: 11px;
+    color: #7a4b00;
+    background: #fff8e5;
+}
+
+.wpa-sot-backup-dialog__note strong {
+    font-size: 13px;
+}
+
+.wpa-sot-backup-dialog__note span {
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.wpa-sot-backup-dialog__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+@media (max-width: 600px) {
+    .wpa-sot-backup-dialog__panel {
+        padding: 24px 20px 20px;
+    }
+
+    .wpa-sot-backup-dialog__actions {
+        flex-direction: column-reverse;
+    }
+
+    .wpa-sot-backup-dialog__actions .button {
+        width: 100%;
+        min-height: 38px;
     }
 }

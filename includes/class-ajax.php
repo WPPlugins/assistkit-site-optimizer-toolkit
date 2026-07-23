@@ -98,8 +98,10 @@ class AssistKit_SOT_Ajax
                 'message' => esc_html__( 'Setting updated successfully', 'assistkit-site-optimizer-toolkit' ),
             );
 
-            if ( 'assistkit_sot_schedule_db' === $option ) {
-                $response['action'] = 'reload';
+            if ( 'assistkit_sot_schedule_db' === $option && class_exists( 'AssistKit_SOT_Database_Optimizer' ) ) {
+                $response['next_run'] = AssistKit_SOT_Database_Optimizer::format_next_run(
+                    wp_next_scheduled( 'assistkit_sot_database_optimization_event' )
+                );
             }
 
             wp_send_json( $response );
@@ -269,6 +271,62 @@ class AssistKit_SOT_Ajax
     }
 
     /**
+     * Save an individual database cleanup selection.
+     *
+     * @return void
+     */
+    public function assistkit_sot_save_database_cleanup_item()
+    {
+        if ( ! is_admin() ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Invalid request.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        if ( ! check_ajax_referer( 'assistkit_sot_nonce', 'mcss_nonce', false ) || ! current_user_can( 'manage_options' ) ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Invalid nonce value. Please refresh the page and try again.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        if ( ! class_exists( 'AssistKit_SOT_Database_Optimizer' ) ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Database optimization settings could not be loaded.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        $item    = isset( $_POST['item'] ) ? sanitize_key( wp_unslash( $_POST['item'] ) ) : '';
+        $enabled = isset( $_POST['enabled'] ) && '1' === sanitize_text_field( wp_unslash( $_POST['enabled'] ) );
+
+        if ( ! AssistKit_SOT_Database_Optimizer::save_cleanup_item( $item, $enabled ) ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'The cleanup selection could not be saved.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        wp_send_json(
+            array(
+                'status'  => 'success',
+                'message' => esc_html__( 'Cleanup selection saved.', 'assistkit-site-optimizer-toolkit' ),
+                'item'    => $item,
+                'enabled' => $enabled ? 1 : 0,
+            )
+        );
+    }
+
+    /**
      * Run database optimization manually from the settings screen.
      *
      * @since 3.0
@@ -323,7 +381,20 @@ class AssistKit_SOT_Ajax
             + absint( $result['orphaned_commentmeta_deleted'] ?? 0 )
             + absint( $result['orphaned_termmeta_deleted'] ?? 0 )
             + absint( $result['orphaned_term_relationships_deleted'] ?? 0 )
-            + absint( $result['expired_transients_deleted'] ?? 0 );
+            + absint( $result['expired_transients_deleted'] ?? 0 )
+            + absint( $result['wc_expired_sessions_deleted'] ?? 0 )
+            + absint( $result['wc_expired_transients_deleted'] ?? 0 )
+            + absint( $result['wc_orphaned_order_itemmeta_deleted'] ?? 0 )
+            + absint( $result['wc_orphaned_order_items_deleted'] ?? 0 )
+            + absint( $result['wc_orphaned_addresses_deleted'] ?? 0 )
+            + absint( $result['wc_orphaned_operational_data_deleted'] ?? 0 )
+            + absint( $result['as_completed_actions_deleted'] ?? 0 )
+            + absint( $result['as_completed_action_logs_deleted'] ?? 0 )
+            + absint( $result['as_canceled_actions_deleted'] ?? 0 )
+            + absint( $result['as_canceled_action_logs_deleted'] ?? 0 )
+            + absint( $result['as_failed_actions_deleted'] ?? 0 )
+            + absint( $result['as_failed_action_logs_deleted'] ?? 0 )
+            + absint( $result['as_orphaned_logs_deleted'] ?? 0 );
 
         $message = sprintf(
             /* translators: 1: deleted records count, 2: optimized tables count. */
