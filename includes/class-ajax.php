@@ -724,4 +724,104 @@ class AssistKit_SOT_Ajax
         );
     }
 
+    /**
+     * Load the focused Scheduled Task Health report.
+     *
+     * @return void
+     */
+    public function assistkit_sot_load_scheduled_task_health()
+    {
+        if ( ! is_admin() ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Invalid request.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        if ( ! check_ajax_referer( 'assistkit_sot_nonce', 'mcss_nonce', false ) || ! current_user_can( 'manage_options' ) ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Invalid nonce value. Please refresh the page and try again.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        if ( ! class_exists( 'AssistKit_SOT_Scheduled_Task_Health' ) ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Scheduled task health could not be loaded.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        $report = AssistKit_SOT_Scheduled_Task_Health::get_report( false );
+
+        wp_send_json(
+            array(
+                'status' => 'success',
+                'html'   => AssistKit_SOT_Scheduled_Task_Health::render_report( $report ),
+            )
+        );
+    }
+
+    /**
+     * Apply one issue-specific Scheduled Task Health action.
+     *
+     * @return void
+     */
+    public function assistkit_sot_scheduled_task_action()
+    {
+        if ( ! is_admin() ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Invalid request.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        if ( ! check_ajax_referer( 'assistkit_sot_nonce', 'mcss_nonce', false ) || ! current_user_can( 'manage_options' ) ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Invalid nonce value. Please refresh the page and try again.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        if ( ! class_exists( 'AssistKit_SOT_Scheduled_Task_Health' ) ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Scheduled task health could not be loaded.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        $issue_id = isset( $_POST['issue_id'] ) ? sanitize_text_field( wp_unslash( $_POST['issue_id'] ) ) : '';
+        $action   = isset( $_POST['task_action'] ) ? sanitize_key( wp_unslash( $_POST['task_action'] ) ) : '';
+        $result   = AssistKit_SOT_Scheduled_Task_Health::perform_action( $issue_id, $action );
+
+        if ( is_wp_error( $result ) ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => $result->get_error_message(),
+                )
+            );
+        }
+
+        wp_send_json(
+            array(
+                'status'  => 'success',
+                'message' => $result['message'],
+                'html'    => AssistKit_SOT_Scheduled_Task_Health::render_report( $result['report'] ),
+            )
+        );
+    }
+
 }

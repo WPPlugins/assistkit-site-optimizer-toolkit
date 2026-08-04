@@ -25,7 +25,7 @@ class AssistKit_SOT_Diagnostics {
     /**
      * Cached result schema version.
      */
-    const CACHE_SCHEMA_VERSION = 3;
+    const CACHE_SCHEMA_VERSION = 4;
 
     /**
      * Return cached diagnostics when available.
@@ -114,6 +114,9 @@ class AssistKit_SOT_Diagnostics {
             __( 'WordPress could not run the scheduled events test on this installation.', 'assistkit-site-optimizer-toolkit' )
         );
         $results[] = self::get_cron_configuration_result();
+        if ( class_exists( 'AssistKit_SOT_Scheduled_Task_Health' ) ) {
+            $results[] = AssistKit_SOT_Scheduled_Task_Health::get_diagnostic_result();
+        }
         $results[] = self::get_update_failure_result();
 
         $results[] = self::get_page_cache_result( $site_health );

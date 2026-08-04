@@ -34,14 +34,17 @@ class AssistKit_SOT_Admin_Menu
             [ $this, 'assistkit_sot_admin_plugin_page' ],
             'dashicons-fullscreen-exit-alt'
         );
-        add_submenu_page(
-            self::$menu_slug,
-            esc_html__('Settings', 'assistkit-site-optimizer-toolkit'),
-            esc_html__('Settings', 'assistkit-site-optimizer-toolkit'),
-            'manage_options',
-            self::$menu_slug,
-            [$this, 'assistkit_sot_admin_plugin_page']
-        );        
+    }
+
+    /**
+     * Keep AssistKit as a single top-level menu item. The Role Access screen
+     * remains registered and reachable from the dashboard/sidebar.
+     *
+     * @return void
+     */
+    public function assistkit_sot_remove_admin_submenus()
+    {
+        remove_submenu_page(self::$menu_slug, self::$menu_slug);
     }
 
         /**
@@ -75,6 +78,10 @@ class AssistKit_SOT_Admin_Menu
     public static function assistkit_sot_render_settings_sidebar($active = 'system')
     {
         $sections = array(
+            'home'          => array(
+                'label' => esc_html__('Dashboard', 'assistkit-site-optimizer-toolkit'),
+                'url'   => admin_url('admin.php?page=assistkit-site-optimizer-toolkit'),
+            ),
             'diagnostics'   => array(
                 'label' => esc_html__('Diagnostics', 'assistkit-site-optimizer-toolkit'),
                 'url'   => admin_url('admin.php?page=assistkit-site-optimizer-toolkit#wpa-sot-section-diagnostics'),
@@ -82,6 +89,10 @@ class AssistKit_SOT_Admin_Menu
             'system'        => array(
                 'label' => esc_html__('System', 'assistkit-site-optimizer-toolkit'),
                 'url'   => admin_url('admin.php?page=assistkit-site-optimizer-toolkit#wpa-sot-section-system'),
+            ),
+            'cron'          => array(
+                'label' => esc_html__('CRON', 'assistkit-site-optimizer-toolkit'),
+                'url'   => admin_url('admin.php?page=assistkit-site-optimizer-toolkit#wpa-sot-section-cron'),
             ),
             'database'      => array(
                 'label' => esc_html__('Database', 'assistkit-site-optimizer-toolkit'),

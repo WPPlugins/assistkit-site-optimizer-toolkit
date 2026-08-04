@@ -33,7 +33,7 @@ class AssistKit_SOT_Role_Access
     public function register_role_access_page()
     {
         add_submenu_page(
-            'assistkit-site-optimizer-toolkit',
+            'options.php',
             'Role Access - AssistKit – Site Optimizer Toolkit',
             'Role Access',
             'manage_options',

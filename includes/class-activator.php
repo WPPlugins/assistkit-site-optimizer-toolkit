@@ -14,6 +14,10 @@ class AssistKit_SOT_Activator
 	public static function activate()
 	{
 		self::migrate_legacy_options();
+
+		if ( ! wp_next_scheduled( 'assistkit_sot_scheduled_task_health_event' ) ) {
+			wp_schedule_event( time() + 15 * MINUTE_IN_SECONDS, 'daily', 'assistkit_sot_scheduled_task_health_event' );
+		}
 	}
 
 	/**
@@ -124,6 +128,19 @@ class AssistKit_SOT_Activator
 			if ( false !== $assistkit_sot_legacy_role_value ) {
 				update_option( $assistkit_sot_new_role_option, $assistkit_sot_legacy_role_value, false );
 			}
+		}
+
+		// Cron hooks cannot be renamed in place. Remove the former AssistKit
+		// database event; the current hook is recreated on init when scheduled
+		// database optimization is enabled.
+		$assistkit_sot_legacy_database_hook = 'wpa' . '_database_optimization_event';
+
+		if (
+			function_exists( 'wp_next_scheduled' )
+			&& function_exists( 'wp_clear_scheduled_hook' )
+			&& wp_next_scheduled( $assistkit_sot_legacy_database_hook )
+		) {
+			wp_clear_scheduled_hook( $assistkit_sot_legacy_database_hook );
 		}
 
 		update_option( 'assistkit_sot_option_migration_version', ASSISTKIT_SOT_VERSION, false );

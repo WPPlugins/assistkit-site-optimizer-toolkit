@@ -5,7 +5,7 @@ Tags: wordpress performance, core web vitals, wordpress security, wordpress opti
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 3.1.8
+Stable tag: 3.2.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,7 @@ REST API and loopback requests
 WordPress.org and outbound HTTP communication
 Background updates and scheduled events
 WP-Cron configuration and recorded update failures
+Focused Scheduled Task Health summary
 Page cache and persistent object cache
 PHP memory limit
 WordPress memory limits
@@ -41,6 +42,27 @@ Maximum execution time, input time, and input variables
 AssistKit distinguishes informational configurations from actual problems. Different frontend and WordPress addresses, disabled visitor-triggered WP-Cron, and hidden search visibility are not automatically treated as failures when they may be intentional.
 
 
+= CRON and Scheduled Task Health =
+
+Monitor WP-Cron events and Action Scheduler queues from a dedicated CRON screen without sorting through a raw list of technical hooks.
+
+Detect when the site-wide WP-Cron runner appears stalled, including sites that use an external server cron
+Identify overdue recurring events and distinguish a runner-wide problem from individual task concerns
+Detect repeated Scheduled Action failures from the last seven days
+Detect stalled and substantially overdue Scheduled Actions
+Identify high-confidence duplicate WP-Cron schedules and Scheduled Actions
+Show task ownership evidence for WordPress core, installed plugins, shared frameworks, and other identifiable sources
+Allow for valid plugins that register some cron callbacks only when work is required
+Run a lightweight callback and schedule health observation automatically once per day
+Observe callback-free events across three separate automatic checks before identifying them as likely leftovers
+Continue monitoring every day after the initial three checks so newly abandoned tasks can still be discovered
+Offer guarded leftover-event removal with best-effort undo when the available evidence meets the required confidence threshold
+Delete selected failed Action Scheduler history or cancel selected stalled, overdue, and duplicate actions
+Keep WordPress core tasks and active conditional plugin tasks protected from inappropriate removal
+Hide healthy tasks by default while providing a collapsed read-only reference table of existing tasks
+Reflect detected Scheduled Task Health problems in the Diagnostics Centre summary
+
+
 = Database Optimization =
 
 Manage database retention and cleanup from one full-width panel with settings that save automatically.
@@ -48,6 +70,7 @@ Manage database retention and cleanup from one full-width panel with settings th
 Configure post revision, trash, and auto-draft retention
 Choose which WordPress cleanup tasks run manually or on the daily schedule
 Remove expired transients, spam comments, and orphaned metadata
+Clear a stale pre-WordPress 6.4 directory-size transient when it has no valid expiration
 Optimize database tables after cleanup
 Clean expired WooCommerce customer sessions and transients when WooCommerce tables are present
 Remove orphaned WooCommerce order items, item metadata, HPOS addresses, and HPOS operational data using conservative parent checks
@@ -200,7 +223,7 @@ Website: [WPAssist](https://www.wpassist.ca/)
 
 Upload the plugin through Plugins → Add New.
 Activate the plugin.
-Visit Settings → AssistKit – Site Optimizer Toolkit.
+Select AssistKit – Site Optimizer Toolkit from the WordPress admin menu.
 Enable the optimization, security, and maintenance features you wish to use.
 Save your settings.
 
@@ -208,17 +231,40 @@ Save your settings.
 
 1. Main dashboard overview
 2. System settings
-3. Database settings
-4. Notification settings
-5. Design settings
-6. Security Hardening settings
-7. Performance Optimization settings
-8. Role access management
+3. Scheduled Task Health
+4. Database settings
+5. Notification settings
+6. Design settings
+7. Security Hardening settings
+8. Performance Optimization settings
+9. Role access management
 
 == Upgrade Notice ==
 
 
 == Changelog ==
+
+= 3.2.1 - July 31, 2026 =
+* Moved Scheduled Task Health from System into its own CRON dashboard card and sidebar section with a dedicated clock icon.
+* Added a daily automatic scheduled-task health observation while retaining on-demand checks from the CRON page.
+* Added a collapsed read-only reference table for existing WP-Cron events and active Scheduled Actions, capped at 500 displayed rows for large queues.
+* Moved likely task ownership below each issue heading and changed unknown ownership to the clearer "Owner: Unknown" label.
+* Added ownership recognition for `updraftplus_` and `flamingo_` hooks.
+* Added Dashboard as the first internal sidebar link.
+* Removed the Settings and Role Access submenu links while keeping both screens available from the AssistKit dashboard and sidebar.
+* Generalized abandoned WP-Cron detection so recurring events with no callable callback across three separate daily checks are flagged even when the owning plugin is unknown.
+* Distinguished missing callbacks from registered-but-not-callable callbacks using the WordPress hook registry and `is_callable()`.
+* Migrated the legacy `wpa_database_optimization_event` to the current AssistKit database optimization hook.
+* Corrected the hidden Role Access screen registration so the dashboard and sidebar links remain accessible without restoring WordPress submenu entries.
+
+= 3.2.0 - July 31, 2026 =
+* Added a focused Scheduled Task Health manager that hides healthy tasks and reports only meaningful WP-Cron and Action Scheduler problems.
+* Added detection for repeated Scheduled Action failures, stalled and long-overdue actions, high-confidence duplicate schedules, queue overload, and strong possibly abandoned WP-Cron candidates.
+* Added issue-specific cleanup controls for duplicate or abandoned WP-Cron events, failed action history, and selected stalled, overdue, or duplicate Scheduled Actions.
+* Added best-effort undo for recent WP-Cron removals and kept WordPress core duplicate schedules read-only.
+* Added a read-only Scheduled Task Health summary to Diagnostics Centre.
+* Expanded autoload option ownership recognition for Really Simple Security, Brainstorm Force plugins, Divi Google Fonts, All-in-One WP Migration, Google Site Kit, ShortPixel, and additional Slider Revolution options.
+* Added cleanup of a stale legacy `_transient_dirsize_cache` row without a valid expiration on WordPress 6.4 or newer.
 
 = 3.1.8 - July 23, 2026 =
 * Changed completed Scheduled Action cleanup from 31 days to 15 days.

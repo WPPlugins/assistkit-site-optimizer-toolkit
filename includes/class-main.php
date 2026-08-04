@@ -50,6 +50,7 @@ class AssistKit_SOT
         require_once plugin_dir_path( dirname(__FILE__) ) . 'includes/class-ajax.php';
         require_once plugin_dir_path( dirname(__FILE__) ) . 'includes/class-autoload-options.php';
         require_once plugin_dir_path( dirname(__FILE__) ) . 'includes/class-database-optimizer.php';
+        require_once plugin_dir_path( dirname(__FILE__) ) . 'includes/class-scheduled-task-health.php';
         require_once plugin_dir_path( dirname(__FILE__) ) . 'includes/class-diagnostics.php';
         require_once plugin_dir_path( dirname(__FILE__) ) . 'includes/class-last-updated.php';
         require_once plugin_dir_path(dirname(__FILE__)) . 'includes/class-last-login.php';
@@ -88,6 +89,8 @@ class AssistKit_SOT
         $this->loader->add_action( 'admin_footer', $plugin_admin, 'assistkit_sot_feedback_form' );
         $this->loader->add_action( 'init', $plugin_admin, 'assistkit_sot_set_feature_options' );
         $this->loader->add_action( 'plugins_loaded', $plugin_admin, 'assistkit_sot_set_standard_defines' );
+        $this->loader->add_action( 'init', 'AssistKit_SOT_Scheduled_Task_Health', 'maybe_schedule' );
+        $this->loader->add_action( AssistKit_SOT_Scheduled_Task_Health::CRON_HOOK, 'AssistKit_SOT_Scheduled_Task_Health', 'run_scheduled_scan' );
     }
 
     private function define_role_access_hooks()
@@ -105,6 +108,7 @@ class AssistKit_SOT
     {
         $plugin_admin_menu = new AssistKit_SOT_Admin_Menu( $this->get_plugin_name(), $this->get_version() );
         $this->loader->add_action( 'admin_menu', $plugin_admin_menu, 'assistkit_sot_admin_menus' );
+        $this->loader->add_action( 'admin_menu', $plugin_admin_menu, 'assistkit_sot_remove_admin_submenus', 999 );
     }
 
     private function define_admin_custom_columns_hooks()
@@ -131,6 +135,8 @@ class AssistKit_SOT
         $this->loader->add_action( 'wp_ajax_assistkit_sot_get_auto_update_items', $plugin_ajax_calls, 'assistkit_sot_get_auto_update_items' );
         $this->loader->add_action( 'wp_ajax_assistkit_sot_disable_auto_updates', $plugin_ajax_calls, 'assistkit_sot_disable_auto_updates' );
         $this->loader->add_action( 'wp_ajax_assistkit_sot_run_diagnostics', $plugin_ajax_calls, 'assistkit_sot_run_diagnostics' );
+        $this->loader->add_action( 'wp_ajax_assistkit_sot_load_scheduled_task_health', $plugin_ajax_calls, 'assistkit_sot_load_scheduled_task_health' );
+        $this->loader->add_action( 'wp_ajax_assistkit_sot_scheduled_task_action', $plugin_ajax_calls, 'assistkit_sot_scheduled_task_action' );
     }
 
     /**

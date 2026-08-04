@@ -1230,6 +1230,7 @@ class AssistKit_SOT_Admin
         $allowed_pages = [
             'toplevel_page_assistkit-site-optimizer-toolkit',
             'assistkit-site-optimizer-toolkit_page_assistkit-sot-role-access',
+            'admin_page_assistkit-sot-role-access',
                     ];
 
         if (! in_array($hook, $allowed_pages, true)) {

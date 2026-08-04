@@ -10,7 +10,7 @@
  * Plugin Name:       	AssistKit – Site Optimizer Toolkit
  * Plugin URI:        	https://www.wpassist.ca/wordpress-plugins/site-optimizer-security-toolkit/
  * Description:       	A lightweight toolkit to improve WordPress performance, security, maintenance, and admin cleanup.
- * Version:           	3.1.8
+ * Version:           	3.2.1
  * Requires at least:   6.0
  * Requires PHP:        7.4
  * Author:            	WPAssist
@@ -25,7 +25,7 @@
 			define('ASSISTKIT_SOT_PLUGIN_BASENAME', plugin_basename(__FILE__));
 
 
-		define('ASSISTKIT_SOT_VERSION', '3.1.8');
+		define('ASSISTKIT_SOT_VERSION', '3.2.1');
 		define('ASSISTKIT_SOT_PLUGIN_BASE', plugin_basename(__FILE__));
 
 

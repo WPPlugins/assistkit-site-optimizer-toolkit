@@ -52,7 +52,7 @@ class AssistKit_SOT_Database_Optimizer {
                     ),
                     'expired_transients' => array(
                         'label'       => __( 'Expired WordPress transients', 'assistkit-site-optimizer-toolkit' ),
-                        'description' => __( 'Removes expired temporary cache records. WooCommerce transients are handled separately when available.', 'assistkit-site-optimizer-toolkit' ),
+                        'description' => __( 'Removes expired temporary cache records and clears a stale legacy directory-size cache after WordPress 6.4. WooCommerce transients are handled separately when available.', 'assistkit-site-optimizer-toolkit' ),
                         'default'     => true,
                     ),
                     'spam_comments' => array(
@@ -646,7 +646,7 @@ class AssistKit_SOT_Database_Optimizer {
     private static function cleanup_expired_transients( $mode = 'all' ) {
         global $wpdb;
 
-        $deleted = 0;
+        $deleted = in_array( $mode, array( 'all', 'non_woocommerce' ), true ) ? self::cleanup_legacy_dirsize_cache() : 0;
         $rows    = $wpdb->get_col(
             $wpdb->prepare(
                 "SELECT option_name FROM {$wpdb->options}
@@ -682,6 +682,56 @@ class AssistKit_SOT_Database_Optimizer {
         }
 
         return $deleted;
+    }
+
+    /**
+     * Remove a pre-WordPress 6.4 directory-size transient that has no valid
+     * expiration. WordPress 6.4 corrected future cache writes, but did not
+     * retroactively replace an existing unbounded wp_options row.
+     *
+     * @return int One logical transient removed, or zero.
+     */
+    private static function cleanup_legacy_dirsize_cache() {
+        global $wpdb, $wp_version;
+
+        if ( ! isset( $wp_version ) || version_compare( $wp_version, '6.4', '<' ) ) {
+            return 0;
+        }
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A stale transient without a timeout cannot be found through the normal expired-transient query.
+        $cache_exists = $wpdb->get_var(
+            $wpdb->prepare(
+                "SELECT option_id FROM {$wpdb->options} WHERE option_name = %s LIMIT 1",
+                '_transient_dirsize_cache'
+            )
+        );
+
+        if ( ! $cache_exists ) {
+            return 0;
+        }
+
+        $timeout = (int) get_option( '_transient_timeout_dirsize_cache', 0 );
+
+        if ( $timeout > time() ) {
+            return 0;
+        }
+
+        $removed = delete_transient( 'dirsize_cache' );
+
+        // An external object cache can make delete_transient() bypass legacy
+        // wp_options rows. Remove those fixed internal keys as a final cleanup.
+        $removed_value   = delete_option( '_transient_dirsize_cache' );
+        $removed_timeout = delete_option( '_transient_timeout_dirsize_cache' );
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Confirm that the legacy database row was actually removed.
+        $remaining = $wpdb->get_var(
+            $wpdb->prepare(
+                "SELECT option_id FROM {$wpdb->options} WHERE option_name = %s LIMIT 1",
+                '_transient_dirsize_cache'
+            )
+        );
+
+        return ( ( $removed || $removed_value || $removed_timeout ) && ! $remaining ) ? 1 : 0;
     }
 
     private static function run_woocommerce_cleanup( $enabled, &$result, $started ) {

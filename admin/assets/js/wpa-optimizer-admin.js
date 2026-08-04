@@ -1068,6 +1068,114 @@ jQuery(document).ready(function ($) {
 			wpaOptimizerRunDiagnostics(false);
 		}
 
+	// Load only interpreted Scheduled Task Health problems, never a raw task list.
+	var assistkitTaskHealthLoaded = false;
+	var assistkitTaskHealthLoading = false;
+
+	function wpaOptimizerLoadTaskHealth(force) {
+		var health = $('[data-assistkit-sot-task-health]');
+
+		if (!health.length || assistkitTaskHealthLoading || (!force && assistkitTaskHealthLoaded)) {
+			return;
+		}
+
+		var button = health.find('.assistkit-sot-task-health-refresh');
+		var originalText = button.text();
+		assistkitTaskHealthLoading = true;
+		button.prop('disabled', true).addClass('is-busy').text(__('Checking…', 'assistkit-site-optimizer-toolkit'));
+		health.find('[data-assistkit-sot-task-health-error]').prop('hidden', true).empty();
+		health.find('[data-assistkit-sot-task-health-loading]').prop('hidden', false);
+
+		$.ajax({
+			url: mcss_params.ajaxurl,
+			type: 'POST',
+			dataType: 'JSON',
+			data: {
+				action: 'assistkit_sot_load_scheduled_task_health',
+				mcss_nonce: $('input[name=mcss_nonce]').val()
+			},
+			error: function (error) {
+				var message = error && error.responseJSON && error.responseJSON.message ? error.responseJSON.message : __('Scheduled task health could not be checked. Review the PHP error log and try again.', 'assistkit-site-optimizer-toolkit');
+				health.find('[data-assistkit-sot-task-health-error]').prop('hidden', false).text(message);
+			},
+			success: function (data) {
+				if (data.status === 'success' && data.html) {
+					health.find('[data-assistkit-sot-task-health-results]').html(data.html);
+					assistkitTaskHealthLoaded = true;
+				} else {
+					health.find('[data-assistkit-sot-task-health-error]').prop('hidden', false).text(data.message || __('Scheduled task health could not be checked.', 'assistkit-site-optimizer-toolkit'));
+				}
+			},
+			complete: function () {
+				assistkitTaskHealthLoading = false;
+				button.prop('disabled', false).removeClass('is-busy').text(originalText);
+				health.find('[data-assistkit-sot-task-health-loading]').prop('hidden', true);
+			}
+		});
+	}
+
+	$(document).on('click', '.assistkit-sot-task-health-refresh', function (event) {
+		event.preventDefault();
+		wpaOptimizerLoadTaskHealth(true);
+	});
+
+	$(document).on('click', '.assistkit-sot-task-health-action', function (event) {
+		event.preventDefault();
+
+		var button = $(this);
+		var health = button.closest('[data-assistkit-sot-task-health]');
+		var confirmation = button.data('confirm');
+
+		if (confirmation && !window.confirm(confirmation)) {
+			return;
+		}
+
+		health.find('.assistkit-sot-task-health-action, .assistkit-sot-task-health-refresh').prop('disabled', true);
+		button.addClass('is-busy');
+		health.find('[data-assistkit-sot-task-health-error]').prop('hidden', true).empty();
+
+		$.ajax({
+			url: mcss_params.ajaxurl,
+			type: 'POST',
+			dataType: 'JSON',
+			data: {
+				action: 'assistkit_sot_scheduled_task_action',
+				mcss_nonce: $('input[name=mcss_nonce]').val(),
+				issue_id: button.data('task-issue'),
+				task_action: button.data('task-action')
+			},
+			error: function (error) {
+				var message = error && error.responseJSON && error.responseJSON.message ? error.responseJSON.message : __('The scheduled task action could not be completed.', 'assistkit-site-optimizer-toolkit');
+				health.find('[data-assistkit-sot-task-health-error]').prop('hidden', false).text(message);
+			},
+			success: function (data) {
+				if (data.status === 'success' && data.html) {
+					health.find('[data-assistkit-sot-task-health-results]').html(data.html);
+					$('.assistkit_sot_optimizer-form-feedback').alertify({
+						type: 'success',
+						content: data.message
+					});
+				} else {
+					health.find('[data-assistkit-sot-task-health-error]').prop('hidden', false).text(data.message || __('The scheduled task action could not be completed.', 'assistkit-site-optimizer-toolkit'));
+				}
+			},
+			complete: function () {
+				button.removeClass('is-busy');
+				health.find('.assistkit-sot-task-health-action, .assistkit-sot-task-health-refresh').prop('disabled', false);
+			}
+		});
+	});
+
+	$(document).on('assistkit:sot:section', function (event, section) {
+		if (section === 'cron') {
+			wpaOptimizerLoadTaskHealth(false);
+		}
+	});
+
+	if ($('[data-wpa-sot-panel="cron"]').hasClass('is-active')) {
+		wpaOptimizerLoadTaskHealth(false);
+	}
+
 	// Media Library selector for the custom login logo setting.
 	$('.wpa-sot-image-select').on('click', function (event) {
 		event.preventDefault();
@@ -1181,4 +1289,3 @@ jQuery(document).ready(function ($) {
 		};
 	}(jQuery));
 })
-

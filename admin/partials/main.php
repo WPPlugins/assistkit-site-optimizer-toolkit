@@ -20,7 +20,7 @@ $assistkit_sot_sections = array(
     ),
     'system'        => array(
         'label'       => esc_html__('System', 'assistkit-site-optimizer-toolkit'),
-        'description' => esc_html__('Review system status, manage maintenance mode, and update the administration email.', 'assistkit-site-optimizer-toolkit'),
+        'description' => esc_html__('Review update management, manage maintenance mode, and update the administration email.', 'assistkit-site-optimizer-toolkit'),
         'fields'      => array(
             array(
                 'id'          => 'assistkit_sot_update_status',
@@ -39,6 +39,18 @@ $assistkit_sot_sections = array(
                 'type'        => 'maintenance_mode',
                 'title'       => esc_html__('Maintenance Mode', 'assistkit-site-optimizer-toolkit'),
                 'description' => esc_html__('Temporarily show visitors a maintenance message while administrators can continue working on the site.', 'assistkit-site-optimizer-toolkit'),
+            ),
+        ),
+    ),
+    'cron'          => array(
+        'label'       => esc_html__('Scheduled Task Health', 'assistkit-site-optimizer-toolkit'),
+        'description' => esc_html__('Find meaningful WP-Cron and Scheduled Action problems, then optionally expand the technical reference list.', 'assistkit-site-optimizer-toolkit'),
+        'fields'      => array(
+            array(
+                'id'          => 'assistkit_sot_scheduled_task_health',
+                'type'        => 'scheduled_task_health',
+                'title'       => esc_html__('Scheduled Task Health', 'assistkit-site-optimizer-toolkit'),
+                'description' => esc_html__('AssistKit checks scheduled tasks daily and highlights only repeated failures, stalled work, overdue tasks, probable duplicates, callback concerns that need review, and likely leftovers.', 'assistkit-site-optimizer-toolkit'),
             ),
         ),
     ),
@@ -331,6 +343,7 @@ $assistkit_sot_sections = array(
 $assistkit_sot_dashboard_icon_files = array(
     'diagnostics'   => 'diagnostic.svg',
     'system'        => 'system.svg',
+    'cron'          => 'cron.svg',
     'database'      => 'database.svg',
     'notifications' => 'notifications.svg',
     'design'        => 'design.svg',
@@ -366,9 +379,16 @@ $assistkit_sot_section_overview = array(
     ),
     'system'        => array(
         'label'       => esc_html__('System', 'assistkit-site-optimizer-toolkit'),
-        'description' => esc_html__('Review system status, manage maintenance mode, and update the administration email.', 'assistkit-site-optimizer-toolkit'),
+        'description' => esc_html__('Review updates, manage maintenance mode, and update the administration email.', 'assistkit-site-optimizer-toolkit'),
         'url'         => admin_url('admin.php?page=assistkit-site-optimizer-toolkit#wpa-sot-section-system'),
         'internal'    => true,
+    ),
+    'cron'          => array(
+        'label'       => esc_html__('CRON', 'assistkit-site-optimizer-toolkit'),
+        'description' => esc_html__('Detect problematic scheduled tasks, repeated failures, overdue work, and probable duplicate schedules.', 'assistkit-site-optimizer-toolkit'),
+        'url'         => admin_url('admin.php?page=assistkit-site-optimizer-toolkit#wpa-sot-section-cron'),
+        'internal'    => true,
+        'action'      => esc_html__('Review scheduled tasks', 'assistkit-site-optimizer-toolkit'),
     ),
     'database'      => array(
         'label'       => esc_html__('Database', 'assistkit-site-optimizer-toolkit'),
@@ -407,6 +427,25 @@ $assistkit_sot_section_overview = array(
         'internal'    => false,
     ),
 );
+
+$assistkit_sot_cron_runner_status = class_exists('AssistKit_SOT_Scheduled_Task_Health')
+    ? AssistKit_SOT_Scheduled_Task_Health::get_wp_cron_runner_status()
+    : array();
+
+if (! empty($assistkit_sot_cron_runner_status['stalled'])) {
+    $assistkit_sot_overdue_hooks = absint($assistkit_sot_cron_runner_status['overdue_hooks'] ?? 0);
+    $assistkit_sot_owner_count   = absint($assistkit_sot_cron_runner_status['affected_owners'] ?? 0);
+
+    $assistkit_sot_section_overview['cron']['description'] = sprintf(
+        /* translators: 1: overdue recurring hook count, 2: affected owner count. */
+        esc_html__('%1$d active recurring tasks from %2$d owners are overdue. Review the likely site-wide WP-Cron runner problem.', 'assistkit-site-optimizer-toolkit'),
+        $assistkit_sot_overdue_hooks,
+        $assistkit_sot_owner_count
+    );
+    $assistkit_sot_section_overview['cron']['status']       = esc_html__('WP-Cron runner appears stalled', 'assistkit-site-optimizer-toolkit');
+    $assistkit_sot_section_overview['cron']['status_class'] = 'is-critical';
+    $assistkit_sot_section_overview['cron']['action']       = esc_html__('Review WP-Cron warning', 'assistkit-site-optimizer-toolkit');
+}
 
 $assistkit_sot_render_setting_card = static function ($assistkit_sot_field) use ($assistkit_sot_options) {
     $id    = $assistkit_sot_field['id'];
@@ -540,6 +579,11 @@ $assistkit_sot_render_setting_card = static function ($assistkit_sot_field) use 
     <?php
         return;
     endif;
+
+    if ('scheduled_task_health' === $type && class_exists('AssistKit_SOT_Scheduled_Task_Health')) :
+        AssistKit_SOT_Scheduled_Task_Health::render_panel();
+        return;
+    endif;
     ?>
     <article class="wpa-sot-setting-card">
         <div class="wpa-sot-setting-card-body">
@@ -639,8 +683,13 @@ $assistkit_sot_render_setting_card = static function ($assistkit_sot_field) use 
                         <?php foreach ($assistkit_sot_section_overview as $assistkit_sot_overview_id => $assistkit_sot_overview) : ?>
                             <?php
                             $assistkit_sot_attrs = ! empty($assistkit_sot_overview['internal']) ? ' data-wpa-sot-section-target="' . esc_attr($assistkit_sot_overview_id) . '"' : '';
+                            $assistkit_sot_card_classes = 'wpa-sot-splash-card';
+
+                            if (! empty($assistkit_sot_overview['status_class'])) {
+                                $assistkit_sot_card_classes .= ' ' . sanitize_html_class($assistkit_sot_overview['status_class']);
+                            }
                             ?>
-                            <a class="wpa-sot-splash-card" href="<?php echo esc_url($assistkit_sot_overview['url']); ?>" <?php echo $assistkit_sot_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Attribute string is escaped above. 
+                            <a class="<?php echo esc_attr($assistkit_sot_card_classes); ?>" href="<?php echo esc_url($assistkit_sot_overview['url']); ?>" <?php echo $assistkit_sot_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Attribute string is escaped above. 
                                                                                                             ?>>
                                 <?php if ( isset( $assistkit_sot_dashboard_icons[ $assistkit_sot_overview_id ] ) ) : ?>
                                     <span class="wpa-sot-splash-card-icon">
@@ -649,6 +698,9 @@ $assistkit_sot_render_setting_card = static function ($assistkit_sot_field) use 
                                 <?php endif; ?>
                                 <span class="wpa-sot-splash-card-title"><?php echo esc_html($assistkit_sot_overview['label']); ?></span>
                                 <span class="wpa-sot-splash-card-description"><?php echo esc_html($assistkit_sot_overview['description']); ?></span>
+                                <?php if (! empty($assistkit_sot_overview['status'])) : ?>
+                                    <span class="wpa-sot-splash-card-status"><?php echo esc_html($assistkit_sot_overview['status']); ?></span>
+                                <?php endif; ?>
                                 <span class="wpa-sot-splash-card-action"><?php echo esc_html(isset($assistkit_sot_overview['action']) ? $assistkit_sot_overview['action'] : __('Open settings', 'assistkit-site-optimizer-toolkit')); ?></span>
                             </a>
                         <?php endforeach; ?>

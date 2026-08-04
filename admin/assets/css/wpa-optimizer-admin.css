@@ -971,6 +971,29 @@ a.delete, a.reload {
     line-height: 1.55;
 }
 
+.wpa-sot-splash-card.is-critical {
+    border-color: #f0b8b8;
+    box-shadow: 0 1px 2px rgba(185, 28, 28, 0.08);
+}
+
+.wpa-sot-splash-card.is-critical .wpa-sot-splash-card-icon {
+    border-color: #fecaca;
+    color: #b91c1c;
+    background: #fef2f2;
+}
+
+.wpa-sot-splash-card-status {
+    align-self: flex-start;
+    margin-top: 12px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    color: #991b1b;
+    background: #fee2e2;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
 .wpa-sot-splash-card-action {
     margin-top: auto;
     padding-top: 18px;
@@ -1331,6 +1354,410 @@ a.delete, a.reload {
     .wpa-sot-setting-card--span-2,
     .wpa-sot-setting-card--span-4 {
         grid-column: 1 / -1;
+    }
+}
+
+/* Focused Scheduled Task Health manager. */
+.assistkit-sot-task-health {
+    min-height: 0;
+    gap: 18px;
+}
+
+.assistkit-sot-task-health [hidden] {
+    display: none !important;
+}
+
+.assistkit-sot-task-health-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.assistkit-sot-task-health-header h3 {
+    margin: 0 0 7px;
+    color: #1d2327;
+    font-size: 18px;
+}
+
+.assistkit-sot-task-health-header p {
+    max-width: 800px;
+    margin: 0;
+    color: #646970;
+    line-height: 1.55;
+}
+
+.assistkit-sot-task-health-header .assistkit-sot-task-health-schedule {
+    margin-top: 8px;
+    font-size: 12px;
+}
+
+.assistkit-sot-task-health-header .button {
+    flex: 0 0 auto;
+}
+
+.assistkit-sot-task-health-refresh.is-busy,
+.assistkit-sot-task-health-action.is-busy {
+    cursor: wait;
+    opacity: 0.7;
+}
+
+.assistkit-sot-task-health-loading {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-height: 70px;
+    padding: 15px 17px;
+    border: 1px solid #c3c4c7;
+    border-radius: 12px;
+    background: #f8fafc;
+}
+
+.assistkit-sot-task-health-loading .spinner {
+    float: none;
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+.assistkit-sot-task-health-loading div {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.assistkit-sot-task-health-loading span:not(.spinner) {
+    color: #646970;
+    font-size: 12px;
+}
+
+.assistkit-sot-task-health-error {
+    padding: 12px 14px;
+    border-left: 4px solid #d63638;
+    border-radius: 5px;
+    color: #8a2424;
+    background: #fcf0f1;
+}
+
+.assistkit-sot-task-health-placeholder,
+.assistkit-sot-task-health-note {
+    margin: 0;
+    padding: 14px 16px;
+    border: 1px dashed #c3c4c7;
+    border-radius: 10px;
+    color: #646970;
+    background: #fbfdff;
+    line-height: 1.55;
+}
+
+.assistkit-sot-task-health-summary + .assistkit-sot-task-health-note {
+    margin-top: 14px;
+}
+
+.assistkit-sot-task-health-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 16px 18px;
+    border: 1px solid #a7d7b1;
+    border-radius: 12px;
+    background: #f0fff4;
+}
+
+.assistkit-sot-task-health-summary.has-issues {
+    border-color: #e7c75f;
+    background: #fffbea;
+}
+
+.assistkit-sot-task-health-summary > div {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.assistkit-sot-task-health-summary strong {
+    color: #1d2327;
+    font-size: 14px;
+}
+
+.assistkit-sot-task-health-summary span {
+    color: #3c434a;
+    font-size: 12px;
+}
+
+.assistkit-sot-task-health-summary small {
+    color: #646970;
+    font-size: 11px;
+}
+
+.assistkit-sot-task-monitoring {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    margin-top: 14px;
+    padding: 14px 16px;
+    border: 1px solid #9ec5ea;
+    border-radius: 10px;
+    background: #f0f7ff;
+    color: #2c3338;
+}
+
+.assistkit-sot-task-monitoring.is-active {
+    border-color: #a7d7b1;
+    background: #f0fff4;
+}
+
+.assistkit-sot-task-monitoring.is-progress {
+    display: flex;
+    padding: 10px;
+    border: 1px dashed #ff0000;
+    margin: 10px auto;
+    border-radius: 10px;
+    gap: 10px;
+}
+
+.assistkit-sot-task-monitoring.is-progress .dashicons-clock,
+.assistkit-sot-task-monitoring.is-progress strong {
+    color: #ff0000;
+}
+
+.assistkit-sot-task-monitoring > .dashicons {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+    color: #2271b1;
+    font-size: 20px;
+}
+
+.assistkit-sot-task-monitoring.is-active > .dashicons {
+    color: #16833b;
+}
+
+.assistkit-sot-task-monitoring > div {
+    min-width: 0;
+}
+
+.assistkit-sot-task-monitoring strong {
+    color: #1d2327;
+}
+
+.assistkit-sot-task-monitoring p {
+    margin: 4px 0 0;
+    color: #3c434a;
+    font-size: 12px;
+    line-height: 1.55;
+}
+
+.assistkit-sot-task-monitoring small {
+    display: block;
+    margin-top: 6px;
+    color: #50575e;
+    font-size: 11px;
+}
+
+.assistkit-sot-task-health-issues {
+    display: grid;
+    gap: 13px;
+    margin-top: 14px;
+}
+
+.assistkit-sot-task-health-issue {
+    padding: 17px 18px;
+    border: 1px solid #dcdcde;
+    border-left: 5px solid #dba617;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.assistkit-sot-task-health-issue.is-critical {
+    border-left-color: #d63638;
+    background: #fffafa;
+}
+
+.assistkit-sot-task-health-issue.is-notice {
+    border-left-color: #2271b1;
+}
+
+.assistkit-sot-task-health-issue-heading {
+    display: block;
+}
+
+.assistkit-sot-task-health-system {
+    display: block;
+    margin-bottom: 3px;
+    color: #646970;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.assistkit-sot-task-health-issue h4 {
+    margin: 0;
+    color: #1d2327;
+    font-size: 15px;
+    line-height: 1.4;
+}
+
+.assistkit-sot-task-health-owner {
+    margin-top: 5px;
+    color: #50575e;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.assistkit-sot-task-health-owner strong {
+    color: #2c3338;
+}
+
+.assistkit-sot-task-health-issue > p {
+    margin: 10px 0 0;
+    color: #3c434a;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.assistkit-sot-task-health-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+    margin: 14px 0 0;
+}
+
+.assistkit-sot-task-health-facts > div {
+    min-width: 0;
+    padding: 10px 11px;
+    border-radius: 8px;
+    background: #f6f7f7;
+}
+
+.assistkit-sot-task-health-facts dt {
+    margin: 0 0 3px;
+    color: #646970;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+.assistkit-sot-task-health-facts dd {
+    overflow-wrap: anywhere;
+    margin: 0;
+    color: #1d2327;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+.assistkit-sot-task-health-issue-footer {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 18px;
+    margin-top: 14px;
+}
+
+.assistkit-sot-task-health-issue-footer details {
+    min-width: 0;
+    color: #646970;
+    font-size: 12px;
+}
+
+.assistkit-sot-task-health-issue-footer summary {
+    color: #2271b1;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.assistkit-sot-task-health-issue-footer details p {
+    margin: 7px 0 0;
+    overflow-wrap: anywhere;
+}
+
+.assistkit-sot-task-health-issue-footer code {
+    white-space: normal;
+    word-break: break-all;
+}
+
+.assistkit-sot-task-health-action {
+    flex: 0 0 auto;
+}
+
+.assistkit-sot-task-inventory {
+    margin-top: 16px;
+    border: 1px solid #dcdcde;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.assistkit-sot-task-inventory > summary {
+    padding: 14px 16px;
+    color: #2271b1;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.assistkit-sot-task-inventory[open] > summary {
+    border-bottom: 1px solid #dcdcde;
+}
+
+.assistkit-sot-task-inventory-body {
+    padding: 15px 16px 16px;
+}
+
+.assistkit-sot-task-inventory-body > p {
+    margin: 0 0 12px;
+    color: #646970;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.assistkit-sot-task-inventory-body > .assistkit-sot-task-inventory-limit {
+    color: #8a6116;
+    font-weight: 600;
+}
+
+.assistkit-sot-task-inventory-table-wrap {
+    overflow-x: auto;
+}
+
+.assistkit-sot-task-inventory-table {
+    min-width: 820px;
+}
+
+.assistkit-sot-task-inventory-table th,
+.assistkit-sot-task-inventory-table td {
+    padding: 9px 10px;
+    vertical-align: top;
+    font-size: 12px;
+}
+
+.assistkit-sot-task-inventory-table code {
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+@media (max-width: 900px) {
+    .assistkit-sot-task-health-header,
+    .assistkit-sot-task-health-summary,
+    .assistkit-sot-task-health-issue-footer {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .assistkit-sot-task-health-header .button,
+    .assistkit-sot-task-health-summary .button,
+    .assistkit-sot-task-health-action {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+@media (max-width: 680px) {
+    .assistkit-sot-task-health-facts {
+        grid-template-columns: 1fr;
     }
 }
 

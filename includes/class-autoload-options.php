@@ -13,7 +13,7 @@ class AssistKit_SOT_Autoload_Options {
 	const TABLE_LIMIT         = 20;
 	const SCAN_LIMIT          = 50;
 	const SCAN_CACHE_KEY      = 'assistkit_sot_autoload_source_scan';
-	const SCAN_SCHEMA_VERSION = '2';
+	const SCAN_SCHEMA_VERSION = '3';
 	const MAX_SCAN_FILE_SIZE  = 524288;
 	const MAX_FILES_PER_SOURCE = 300;
 	const MAX_SCAN_FILES_TOTAL = 5000;
@@ -2006,6 +2006,30 @@ class AssistKit_SOT_Autoload_Options {
 				'framework'   => 'freemius',
 				'confidence'  => 'high',
 			),
+			'brainstrom_products' => array(
+				'name'         => 'Brainstorm Force plugin family',
+				'source_type'  => 'plugin',
+				'plugin_slugs' => array( 'astra-addon', 'ultimate-addons-for-gutenberg', 'ultimate-elementor', 'convertpro', 'wp-schema-pro', 'cartflows', 'cartflows-pro' ),
+				'confidence'   => 'high',
+			),
+			'rs-addons' => array(
+				'name'         => 'Slider Revolution',
+				'source_type'  => 'plugin',
+				'plugin_slugs' => array( 'revslider' ),
+				'confidence'   => 'high',
+			),
+			'sr-options' => array(
+				'name'         => 'Slider Revolution',
+				'source_type'  => 'plugin',
+				'plugin_slugs' => array( 'revslider' ),
+				'confidence'   => 'high',
+			),
+			'bsr_data' => array(
+				'name'         => 'Slider Revolution',
+				'source_type'  => 'plugin',
+				'plugin_slugs' => array( 'revslider' ),
+				'confidence'   => 'high',
+			),
 			'cleantalk_settings' => array(
 				'name'         => 'CleanTalk Anti-Spam',
 				'source_type'  => 'plugin',
@@ -2063,6 +2087,7 @@ class AssistKit_SOT_Autoload_Options {
 			array( 'match' => 'w3tc_', 'name' => 'W3 Total Cache', 'plugin_slugs' => array( 'w3-total-cache' ), 'confidence' => 'high' ),
 			array( 'match' => 'autoptimize_', 'name' => 'Autoptimize', 'plugin_slugs' => array( 'autoptimize' ), 'confidence' => 'high' ),
 			array( 'match' => 'wordfence_', 'name' => 'Wordfence', 'plugin_slugs' => array( 'wordfence' ), 'confidence' => 'high' ),
+			array( 'match' => 'rsssl_', 'name' => 'Really Simple Security', 'plugin_slugs' => array( 'really-simple-ssl', 'really-simple-ssl-pro' ), 'confidence' => 'high' ),
 			array( 'match' => 'wfls_', 'name' => 'Wordfence Login Security', 'plugin_slugs' => array( 'wordfence-login-security', 'wordfence' ), 'confidence' => 'high' ),
 			array( 'match' => 'itsec_', 'name' => 'Solid Security / iThemes Security', 'plugin_slugs' => array( 'better-wp-security', 'ithemes-security-pro', 'solid-security', 'solid-security-pro' ), 'confidence' => 'high' ),
 			array( 'match' => 'itsec-', 'name' => 'Solid Security / iThemes Security', 'plugin_slugs' => array( 'better-wp-security', 'ithemes-security-pro', 'solid-security', 'solid-security-pro' ), 'confidence' => 'high' ),
@@ -2073,6 +2098,7 @@ class AssistKit_SOT_Autoload_Options {
 			array( 'match' => 'wpcf7_', 'name' => 'Contact Form 7', 'plugin_slugs' => array( 'contact-form-7' ), 'confidence' => 'high' ),
 			array( 'match' => 'wpcf7', 'name' => 'Contact Form 7', 'plugin_slugs' => array( 'contact-form-7' ), 'confidence' => 'high' ),
 			array( 'match' => 'elementor_', 'name' => 'Elementor', 'plugin_slugs' => array( 'elementor', 'elementor-pro' ), 'confidence' => 'high' ),
+			array( 'match' => 'et_google_fonts_', 'name' => 'Divi / Elegant Themes', 'source_type' => 'theme_or_plugin', 'plugin_slugs' => array( 'divi-builder' ), 'theme_slugs' => array( 'divi', 'extra' ), 'confidence' => 'high' ),
 			array( 'match' => 'jetpack_', 'name' => 'Jetpack', 'plugin_slugs' => array( 'jetpack' ), 'confidence' => 'high' ),
 			array( 'match' => 'sb_instagram_', 'name' => 'Smash Balloon Instagram Feed', 'plugin_slugs' => array( 'instagram-feed', 'instagram-feed-pro' ), 'confidence' => 'high' ),
 			array( 'match' => 'cleantalk_', 'name' => 'CleanTalk Anti-Spam', 'plugin_slugs' => array( 'cleantalk-spam-protect' ), 'confidence' => 'high' ),
@@ -2088,6 +2114,13 @@ class AssistKit_SOT_Autoload_Options {
 			array( 'match' => 'gdlr_', 'name' => 'GoodLayers Core / Infinite', 'source_type' => 'theme_or_plugin', 'plugin_slugs' => array( 'goodlayers-core' ), 'theme_slugs' => array( 'infinite' ), 'confidence' => 'high' ),
 			array( 'match' => 'revslider-', 'name' => 'Slider Revolution', 'plugin_slugs' => array( 'revslider' ), 'confidence' => 'high' ),
 			array( 'match' => 'revslider_', 'name' => 'Slider Revolution', 'plugin_slugs' => array( 'revslider' ), 'confidence' => 'high' ),
+			array( 'match' => 'rs-addons', 'name' => 'Slider Revolution', 'plugin_slugs' => array( 'revslider' ), 'confidence' => 'high' ),
+			array( 'match' => 'sr-options', 'name' => 'Slider Revolution', 'plugin_slugs' => array( 'revslider' ), 'confidence' => 'high' ),
+			array( 'match' => 'bsr_data', 'name' => 'Slider Revolution', 'plugin_slugs' => array( 'revslider' ), 'confidence' => 'high' ),
+			array( 'match' => 'ai1wm_', 'name' => 'All-in-One WP Migration', 'plugin_slugs' => array( 'all-in-one-wp-migration', 'all-in-one-wp-migration-unlimited-extension' ), 'confidence' => 'high' ),
+			array( 'match' => 'googlesitekit', 'name' => 'Google Site Kit', 'plugin_slugs' => array( 'google-site-kit' ), 'confidence' => 'high' ),
+			array( 'match' => 'spio_', 'name' => 'ShortPixel', 'plugin_slugs' => array( 'shortpixel-image-optimiser', 'shortpixel-adaptive-images' ), 'confidence' => 'high' ),
+			array( 'match' => 'shortqwp_', 'name' => 'ShortPixel', 'plugin_slugs' => array( 'shortpixel-image-optimiser', 'shortpixel-adaptive-images' ), 'confidence' => 'high' ),
 			array( 'match' => 'wp-force-ssl-', 'name' => 'WP Force SSL', 'plugin_slugs' => array( 'wp-force-ssl' ), 'confidence' => 'high' ),
 			array( 'match' => 'ss_stop_sp_', 'name' => 'Stop Spammers', 'plugin_slugs' => array( 'stop-spammer-registrations-plugin', 'stop-spammers' ), 'confidence' => 'high' ),
 			array( 'match' => 'seopress_', 'name' => 'SEOPress', 'plugin_slugs' => array( 'wp-seopress', 'wp-seopress-pro' ), 'confidence' => 'high' ),
