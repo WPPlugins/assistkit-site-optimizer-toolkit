@@ -28,6 +28,20 @@ class AssistKit_SOT_Scheduled_Task_Health {
 	const MAX_REPORTED_ISSUES       = 20;
 	const MAX_CATEGORY_ISSUES       = 30;
 	const MAX_INVENTORY_ROWS        = 500;
+	const SOURCE_SCAN_CACHE_KEY     = 'assistkit_sot_cron_source_scan';
+	const SOURCE_SCAN_SCHEMA        = '1';
+	const SOURCE_SCAN_TTL           = 43200;
+	const MAX_SOURCE_SCAN_FILE_SIZE = 524288;
+	const MAX_SOURCE_FILES          = 300;
+	const MAX_SOURCE_SCAN_FILES     = 5000;
+	const MAX_SOURCE_SCAN_SECONDS   = 8;
+
+	/**
+	 * Active-source ownership evidence found during the current request.
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	private static $source_owner_cache = array();
 
 	/**
 	 * Render the dedicated CRON health panel.
@@ -598,17 +612,47 @@ class AssistKit_SOT_Scheduled_Task_Health {
 			return new WP_Error( 'assistkit_sot_task_issue_changed', __( 'This scheduled task problem has changed or is no longer present. Run the check again.', 'assistkit-site-optimizer-toolkit' ) );
 		}
 
-		$count = 0;
+		$count         = 0;
+		$resolved      = 0;
+		$action_errors = array();
 
 		switch ( $action ) {
 			case 'remove_wp_duplicates':
 			case 'remove_wp_abandoned':
-				$count = self::remove_wp_cron_events( $issue['targets'], $issue['title'] );
-				$message = sprintf(
-					/* translators: %d: removed WP-Cron event count. */
-					__( '%d WP-Cron event(s) removed. The owning plugin may create them again if they are still required.', 'assistkit-site-optimizer-toolkit' ),
-					$count
-				);
+				$removal       = self::remove_wp_cron_events( $issue['targets'], $issue['title'], 'remove_wp_abandoned' === $action );
+				$count         = absint( $removal['removed'] ?? 0 );
+				$resolved      = absint( $removal['already_gone'] ?? 0 );
+				$action_errors = isset( $removal['errors'] ) && is_array( $removal['errors'] ) ? $removal['errors'] : array();
+
+				if ( $count ) {
+					$message = sprintf(
+						/* translators: %d: removed WP-Cron event count. */
+						__( '%d WP-Cron event(s) removed. The owning plugin may create them again if they are still required.', 'assistkit-site-optimizer-toolkit' ),
+						$count
+					);
+
+					if ( $resolved ) {
+						$message .= ' ' . sprintf(
+							/* translators: %d: number of targets that disappeared before removal. */
+							_n( '%d additional target was already no longer scheduled.', '%d additional targets were already no longer scheduled.', $resolved, 'assistkit-site-optimizer-toolkit' ),
+							$resolved
+						);
+					}
+				} else {
+					$message = sprintf(
+						/* translators: %d: number of targets that disappeared before removal. */
+						_n( '%d selected WP-Cron event was already no longer scheduled. The health report has been refreshed.', '%d selected WP-Cron events were already no longer scheduled. The health report has been refreshed.', $resolved, 'assistkit-site-optimizer-toolkit' ),
+						$resolved
+					);
+				}
+
+				if ( $action_errors ) {
+					$message .= ' ' . sprintf(
+						/* translators: %s: first WordPress event-removal error message. */
+						__( 'Removal warning: %s', 'assistkit-site-optimizer-toolkit' ),
+						sanitize_text_field( (string) reset( $action_errors ) )
+					);
+				}
 				break;
 
 			case 'delete_failed_actions':
@@ -634,8 +678,14 @@ class AssistKit_SOT_Scheduled_Task_Health {
 				return new WP_Error( 'assistkit_sot_task_action_invalid', __( 'The requested scheduled task action is not available.', 'assistkit-site-optimizer-toolkit' ) );
 		}
 
-		if ( $count < 1 ) {
-			return new WP_Error( 'assistkit_sot_task_action_failed', __( 'No scheduled tasks were changed. They may already have run or been changed by another process.', 'assistkit-site-optimizer-toolkit' ) );
+		if ( $count + $resolved < 1 ) {
+			$failure_message = __( 'No scheduled tasks were changed. WordPress or another plugin may have blocked the request.', 'assistkit-site-optimizer-toolkit' );
+
+			if ( $action_errors ) {
+				$failure_message .= ' ' . sanitize_text_field( (string) reset( $action_errors ) );
+			}
+
+			return new WP_Error( 'assistkit_sot_task_action_failed', $failure_message );
 		}
 
 		self::clear_diagnostic_cache();
@@ -788,6 +838,8 @@ class AssistKit_SOT_Scheduled_Task_Health {
 			$duplicate_groups[ $key ][] = $event;
 		}
 
+		$owner_cache = self::resolve_active_source_owners( $owner_cache );
+
 		$runner_status = self::assess_wp_cron_runner( $events, $owner_cache, $now );
 
 		$duplicate_keys = array();
@@ -868,7 +920,8 @@ class AssistKit_SOT_Scheduled_Task_Health {
 
 			$event        = $group[0];
 			$owner        = $owner_cache[ $event['hook'] ];
-			$has_callable = ! empty( $owner['callable_callback_count'] );
+			$has_callable  = ! empty( $owner['callable_callback_count'] );
+			$owner_active  = self::is_active_conditional_owner( $owner );
 			$is_overdue    = $event['timestamp'] <= $now - self::WP_CRON_GRACE;
 
 			if ( $is_overdue ) {
@@ -892,7 +945,7 @@ class AssistKit_SOT_Scheduled_Task_Health {
 				'oldest_event'                  => $event['timestamp'],
 			);
 
-			if ( ! $has_callable ) {
+			if ( ! $has_callable && ! $owner_active ) {
 				if ( ! $entry['missing_first_seen'] ) {
 					$entry['missing_first_seen'] = $now;
 				}
@@ -955,7 +1008,7 @@ class AssistKit_SOT_Scheduled_Task_Health {
 			$is_recurring = '' !== $event['schedule'];
 			$owner_state             = isset( $owner['state'] ) ? (string) $owner['state'] : 'unknown';
 			$is_retired              = 'retired' === ( $owner['cleanup_evidence'] ?? '' );
-			$owner_absent            = 'plugin' === ( $owner['kind'] ?? '' ) && 'absent' === $owner_state;
+			$owner_absent            = in_array( $owner['kind'] ?? '', array( 'plugin', 'theme', 'component' ), true ) && 'absent' === $owner_state;
 			$owner_unknown           = 'unknown' === ( $owner['kind'] ?? '' );
 			$likely_unowned_leftover = $owner_unknown && ! $registered;
 			$can_remove              = $is_retired || $owner_absent || $likely_unowned_leftover;
@@ -967,7 +1020,7 @@ class AssistKit_SOT_Scheduled_Task_Health {
 			// Some active plugins and frameworks attach cron callbacks only when a
 			// feature currently has work to perform. An absent callback during an
 			// inspection request is therefore not a leftover signal on its own.
-			if ( ! $registered && in_array( $owner['kind'] ?? '', array( 'plugin', 'framework' ), true ) && 'active' === $owner_state && ! $is_retired ) {
+			if ( self::is_active_conditional_owner( $owner ) ) {
 				continue;
 			}
 
@@ -1006,7 +1059,7 @@ class AssistKit_SOT_Scheduled_Task_Health {
 			} elseif ( $owner_absent ) {
 				$summary = sprintf(
 					/* translators: %d: number of separate daily health checks. */
-					__( 'No callable callback was observed during %d separate daily health checks, and the matching owning plugin is not installed. This is a high-confidence leftover.', 'assistkit-site-optimizer-toolkit' ),
+					__( 'No callable callback was observed during %d separate daily health checks, and the matching owning plugin or theme is not installed. This is a high-confidence leftover.', 'assistkit-site-optimizer-toolkit' ),
 					$observations
 				);
 			} elseif ( $likely_unowned_leftover ) {
@@ -1749,6 +1802,604 @@ class AssistKit_SOT_Scheduled_Task_Health {
 	}
 
 	/**
+	 * Whether an active component is known to own a hook whose callback is
+	 * intentionally registered only when the related feature has work to do.
+	 *
+	 * @param array<string, mixed> $owner Owner evidence.
+	 * @return bool
+	 */
+	private static function is_active_conditional_owner( $owner ) {
+		$registered = absint( $owner['registered_callback_count'] ?? $owner['callback_count'] ?? 0 );
+
+		return 0 === $registered
+			&& 'active' === ( $owner['state'] ?? '' )
+			&& 'retired' !== ( $owner['cleanup_evidence'] ?? '' )
+			&& in_array( $owner['kind'] ?? '', array( 'plugin', 'theme', 'component', 'mu-plugin', 'framework' ), true );
+	}
+
+	/**
+	 * Improve callback-free hook ownership by checking active plugin, MU-plugin,
+	 * and active theme source code for exact scheduling or registration calls.
+	 *
+	 * @param array<string, array<string, mixed>> $owners Owners keyed by hook.
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function resolve_active_source_owners( $owners ) {
+		$hooks = array();
+
+		foreach ( $owners as $hook => $owner ) {
+			$registered = absint( $owner['registered_callback_count'] ?? $owner['callback_count'] ?? 0 );
+
+			if ( $registered || ! empty( $owner['callable_callback_count'] ) || 'retired' === ( $owner['cleanup_evidence'] ?? '' ) || 'active' === ( $owner['state'] ?? '' ) ) {
+				continue;
+			}
+
+			$hooks[] = (string) $hook;
+		}
+
+		if ( ! $hooks ) {
+			return $owners;
+		}
+
+		foreach ( self::scan_active_sources_for_hooks( $hooks ) as $hook => $source_owner ) {
+			if ( ! isset( $owners[ $hook ] ) ) {
+				continue;
+			}
+
+			$source_owner['callback_count']            = absint( $owners[ $hook ]['callback_count'] ?? 0 );
+			$source_owner['registered_callback_count'] = absint( $owners[ $hook ]['registered_callback_count'] ?? $owners[ $hook ]['callback_count'] ?? 0 );
+			$source_owner['callable_callback_count']   = absint( $owners[ $hook ]['callable_callback_count'] ?? 0 );
+			$owners[ $hook ]                           = $source_owner;
+			self::$source_owner_cache[ $hook ]         = $source_owner;
+		}
+
+		return $owners;
+	}
+
+	/**
+	 * Return active-source matches for the supplied hooks. Results and completed
+	 * negative checks are cached against the installed component fingerprint so
+	 * normal CRON page loads do not repeatedly scan source files.
+	 *
+	 * @param string[] $hooks Hook names.
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function scan_active_sources_for_hooks( $hooks ) {
+		$hooks = array_values(
+			array_unique(
+				array_filter(
+					array_map( 'strval', (array) $hooks ),
+					static function ( $hook ) {
+						return '' !== $hook && strlen( $hook ) <= 191;
+					}
+				)
+			)
+		);
+
+		if ( ! $hooks ) {
+			return array();
+		}
+
+		$sources     = self::get_active_source_components();
+		$fingerprint = self::get_source_scan_fingerprint( $sources );
+		$cached      = get_transient( self::SOURCE_SCAN_CACHE_KEY );
+		$owners      = array();
+		$checked     = array();
+
+		if ( is_array( $cached ) && hash_equals( (string) ( $cached['fingerprint'] ?? '' ), $fingerprint ) ) {
+			$owners  = isset( $cached['owners'] ) && is_array( $cached['owners'] ) ? $cached['owners'] : array();
+			$checked = isset( $cached['checked'] ) && is_array( $cached['checked'] ) ? array_fill_keys( array_map( 'strval', $cached['checked'] ), true ) : array();
+		}
+
+		$pending = array_values(
+			array_filter(
+				$hooks,
+				static function ( $hook ) use ( $owners, $checked ) {
+					return ! isset( $owners[ $hook ] ) && ! isset( $checked[ $hook ] );
+				}
+			)
+		);
+
+		if ( $pending && $sources ) {
+			$scan = self::perform_active_source_scan( $pending, $sources );
+
+			foreach ( $scan['owners'] as $hook => $owner ) {
+				$owners[ $hook ]  = $owner;
+				$checked[ $hook ] = true;
+			}
+
+			// Cache both positive and negative outcomes. An incomplete bounded scan
+			// gets a shorter lifetime so it can retry without adding an eight-second
+			// delay to every report request in the meantime.
+			foreach ( $pending as $hook ) {
+				$checked[ $hook ] = true;
+			}
+
+			set_transient(
+				self::SOURCE_SCAN_CACHE_KEY,
+				array(
+					'fingerprint' => $fingerprint,
+					'owners'      => $owners,
+					'checked'     => array_slice( array_keys( $checked ), -500 ),
+				),
+				! empty( $scan['complete'] ) ? self::SOURCE_SCAN_TTL : 3600
+			);
+		}
+
+		$matches = array();
+		foreach ( $hooks as $hook ) {
+			if ( isset( $owners[ $hook ] ) && is_array( $owners[ $hook ] ) ) {
+				$matches[ $hook ] = $owners[ $hook ];
+			}
+		}
+
+		return $matches;
+	}
+
+	/**
+	 * Perform one bounded active-source scan for exact hook references.
+	 *
+	 * @param string[]                         $hooks   Hook names.
+	 * @param array<int, array<string, mixed>> $sources Active source records.
+	 * @return array{owners:array<string, array<string, mixed>>,complete:bool}
+	 */
+	private static function perform_active_source_scan( $hooks, $sources ) {
+		$remaining  = array_fill_keys( $hooks, true );
+		$owners     = array();
+		$scores     = array();
+		$file_count = 0;
+		$complete   = true;
+		$started_at = microtime( true );
+
+		usort(
+			$sources,
+			static function ( $left, $right ) use ( $hooks ) {
+				$left_score  = self::source_scan_affinity( $left, $hooks );
+				$right_score = self::source_scan_affinity( $right, $hooks );
+
+				return $right_score <=> $left_score;
+			}
+		);
+
+		foreach ( $sources as $source ) {
+			foreach ( self::get_source_php_files( $source ) as $file ) {
+				++$file_count;
+				if ( $file_count > self::MAX_SOURCE_SCAN_FILES || microtime( true ) - $started_at > self::MAX_SOURCE_SCAN_SECONDS ) {
+					$complete = false;
+					break 2;
+				}
+
+				$content = self::read_source_scan_file( $file );
+				if ( '' === $content ) {
+					continue;
+				}
+
+				$possible = array();
+				foreach ( array_keys( $remaining ) as $hook ) {
+					if ( false !== strpos( $content, "'" . $hook . "'" ) || false !== strpos( $content, '"' . $hook . '"' ) ) {
+						$possible[] = $hook;
+					}
+				}
+
+				if ( ! $possible ) {
+					continue;
+				}
+
+				foreach ( self::find_hook_references_in_php( $content, $possible ) as $hook => $score ) {
+					if ( $score < 100 ) {
+						continue;
+					}
+
+					if ( isset( $scores[ $hook ] ) && $scores[ $hook ] >= $score ) {
+						continue;
+					}
+
+					$type_label = 'theme' === ( $source['kind'] ?? '' )
+						? __( 'theme', 'assistkit-site-optimizer-toolkit' )
+						: ( 'mu-plugin' === ( $source['kind'] ?? '' ) ? __( 'must-use plugin', 'assistkit-site-optimizer-toolkit' ) : __( 'plugin', 'assistkit-site-optimizer-toolkit' ) );
+
+					$scores[ $hook ] = $score;
+					$owners[ $hook ] = array(
+						'label'           => (string) ( $source['name'] ?? __( 'Active component', 'assistkit-site-optimizer-toolkit' ) ),
+						'kind'            => (string) ( $source['kind'] ?? 'plugin' ),
+						'state'           => 'active',
+						'detail'          => sprintf(
+							/* translators: 1: plugin or theme type, 2: component name. */
+							__( 'The exact hook is registered, scheduled, or dispatched in active %1$s source code for %2$s. Its callback may be loaded only when the related feature is needed.', 'assistkit-site-optimizer-toolkit' ),
+							$type_label,
+							(string) ( $source['name'] ?? '' )
+						),
+						'source_evidence' => 'active_code',
+					);
+
+					if ( $score >= 120 ) {
+						unset( $remaining[ $hook ] );
+					}
+				}
+
+				if ( ! $remaining ) {
+					break 2;
+				}
+			}
+		}
+
+		return array(
+			'owners'   => $owners,
+			'complete' => $complete,
+		);
+	}
+
+	/**
+	 * Return active standard plugins, MU-plugins, the active theme, and its
+	 * parent theme as bounded source-scan records.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function get_active_source_components() {
+		if ( ! function_exists( 'get_plugins' ) || ! function_exists( 'is_plugin_active' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+
+		$sources = array();
+		$sets    = array(
+			array(
+				'items' => get_plugins(),
+				'kind'  => 'plugin',
+				'base'  => defined( 'WP_PLUGIN_DIR' ) ? WP_PLUGIN_DIR : WP_CONTENT_DIR . '/plugins',
+			),
+		);
+
+		if ( function_exists( 'get_mu_plugins' ) ) {
+			$sets[] = array(
+				'items' => get_mu_plugins(),
+				'kind'  => 'mu-plugin',
+				'base'  => defined( 'WPMU_PLUGIN_DIR' ) ? WPMU_PLUGIN_DIR : WP_CONTENT_DIR . '/mu-plugins',
+			);
+		}
+
+		foreach ( $sets as $set ) {
+			foreach ( (array) $set['items'] as $plugin_file => $headers ) {
+				$is_mu  = 'mu-plugin' === $set['kind'];
+				$active = $is_mu || is_plugin_active( $plugin_file ) || ( function_exists( 'is_plugin_active_for_network' ) && is_plugin_active_for_network( $plugin_file ) );
+
+				if ( ! $active ) {
+					continue;
+				}
+
+				$directory = '.' === dirname( $plugin_file ) ? '' : dirname( $plugin_file );
+				$main_path = trailingslashit( (string) $set['base'] ) . $plugin_file;
+				$root_path = $directory ? trailingslashit( (string) $set['base'] ) . $directory : $main_path;
+				$name      = ! empty( $headers['Name'] ) ? wp_strip_all_tags( $headers['Name'] ) : $plugin_file;
+				$slug      = $directory ? $directory : basename( $plugin_file, '.php' );
+
+				$sources[] = array(
+					'name'        => $name,
+					'kind'        => (string) $set['kind'],
+					'slug'        => $slug,
+					'version'     => (string) ( $headers['Version'] ?? '' ),
+					'main_path'   => $main_path,
+					'root_path'   => $root_path,
+					'modified'    => is_file( $main_path ) ? (int) filemtime( $main_path ) : 0,
+					'identifiers' => array_filter( array( $slug, basename( $plugin_file, '.php' ), $headers['TextDomain'] ?? '', $name ) ),
+				);
+			}
+		}
+
+		$active_stylesheet = (string) get_option( 'stylesheet', '' );
+		$active_template   = (string) get_option( 'template', '' );
+
+		if ( function_exists( 'wp_get_themes' ) ) {
+			foreach ( wp_get_themes() as $stylesheet => $theme ) {
+				$template = is_object( $theme ) && method_exists( $theme, 'get_template' ) ? (string) $theme->get_template() : (string) $stylesheet;
+
+				if ( ! in_array( (string) $stylesheet, array( $active_stylesheet, $active_template ), true ) && $template !== $active_template ) {
+					continue;
+				}
+
+				$name      = is_object( $theme ) && method_exists( $theme, 'get' ) ? (string) $theme->get( 'Name' ) : (string) $stylesheet;
+				$root_path = is_object( $theme ) && method_exists( $theme, 'get_stylesheet_directory' ) ? (string) $theme->get_stylesheet_directory() : '';
+
+				$sources[] = array(
+					'name'        => $name ? wp_strip_all_tags( $name ) : (string) $stylesheet,
+					'kind'        => 'theme',
+					'slug'        => (string) $stylesheet,
+					'version'     => is_object( $theme ) && method_exists( $theme, 'get' ) ? (string) $theme->get( 'Version' ) : '',
+					'main_path'   => $root_path ? trailingslashit( $root_path ) . 'functions.php' : '',
+					'root_path'   => $root_path,
+					'modified'    => $root_path && is_file( trailingslashit( $root_path ) . 'style.css' ) ? (int) filemtime( trailingslashit( $root_path ) . 'style.css' ) : 0,
+					'identifiers' => array_filter( array( (string) $stylesheet, $template, is_object( $theme ) && method_exists( $theme, 'get' ) ? $theme->get( 'TextDomain' ) : '', $name ) ),
+				);
+			}
+		}
+
+		return $sources;
+	}
+
+	/**
+	 * Fingerprint active sources so cached ownership evidence expires when the
+	 * active plugin/theme set or version changes.
+	 *
+	 * @param array<int, array<string, mixed>> $sources Sources.
+	 * @return string
+	 */
+	private static function get_source_scan_fingerprint( $sources ) {
+		$parts = array( 'schema:' . self::SOURCE_SCAN_SCHEMA );
+
+		foreach ( $sources as $source ) {
+			$parts[] = implode(
+				'|',
+				array(
+					(string) ( $source['kind'] ?? '' ),
+					(string) ( $source['slug'] ?? '' ),
+					(string) ( $source['version'] ?? '' ),
+					(string) ( $source['modified'] ?? 0 ),
+				)
+			);
+		}
+
+		sort( $parts, SORT_STRING );
+
+		return hash( 'sha256', implode( "\n", $parts ) );
+	}
+
+	/**
+	 * Prioritize sources whose identifiers resemble one of the unresolved hooks.
+	 * Affinity controls scan order only and never proves ownership by itself.
+	 *
+	 * @param array<string, mixed> $source Source record.
+	 * @param string[]             $hooks  Hook names.
+	 * @return int
+	 */
+	private static function source_scan_affinity( $source, $hooks ) {
+		$score = 0;
+
+		foreach ( (array) ( $source['identifiers'] ?? array() ) as $identifier ) {
+			$identifier = strtolower( preg_replace( '/[^a-z0-9]+/i', '_', (string) $identifier ) );
+			$fragments  = array_filter( array_merge( array( $identifier ), preg_split( '/_+/', $identifier ) ) );
+
+			foreach ( $fragments as $fragment ) {
+				if ( strlen( $fragment ) < 4 ) {
+					continue;
+				}
+
+				foreach ( $hooks as $hook ) {
+					$normalized_hook = strtolower( preg_replace( '/[^a-z0-9]+/i', '_', $hook ) );
+					if ( false !== strpos( $normalized_hook, $fragment ) ) {
+						$score = max( $score, strlen( $fragment ) );
+					}
+				}
+			}
+		}
+
+		return $score;
+	}
+
+	/**
+	 * Return bounded PHP files for one active component.
+	 *
+	 * @param array<string, mixed> $source Source record.
+	 * @return string[]
+	 */
+	private static function get_source_php_files( $source ) {
+		$root = (string) ( $source['root_path'] ?? '' );
+		$main = (string) ( $source['main_path'] ?? '' );
+
+		if ( is_file( $root ) ) {
+			return 'php' === strtolower( pathinfo( $root, PATHINFO_EXTENSION ) ) ? array( $root ) : array();
+		}
+
+		if ( ! is_dir( $root ) || ! class_exists( 'RecursiveCallbackFilterIterator' ) ) {
+			return $main && is_file( $main ) ? array( $main ) : array();
+		}
+
+		$files = array();
+		if ( $main && is_file( $main ) && 'php' === strtolower( pathinfo( $main, PATHINFO_EXTENSION ) ) ) {
+			$files[] = $main;
+		}
+
+		foreach ( (array) glob( trailingslashit( $root ) . '*.php' ) as $root_file ) {
+			if ( count( $files ) >= self::MAX_SOURCE_FILES ) {
+				break;
+			}
+			if ( is_file( $root_file ) && ! in_array( $root_file, $files, true ) ) {
+				$files[] = $root_file;
+			}
+		}
+
+		$skip = array( 'vendor', 'node_modules', 'freemius', 'sdk', 'libraries', 'library', 'tests', 'test', 'phpunit', '.git', '.svn', 'languages', 'assets', 'dist', 'build', 'cache', 'tmp', 'logs' );
+
+		try {
+			$directory = new RecursiveDirectoryIterator( $root, FilesystemIterator::SKIP_DOTS );
+			$filter    = new RecursiveCallbackFilterIterator(
+				$directory,
+				static function ( $current ) use ( $skip ) {
+					if ( $current->isDir() ) {
+						return ! in_array( strtolower( $current->getFilename() ), $skip, true );
+					}
+
+					return 'php' === strtolower( $current->getExtension() );
+				}
+			);
+			$iterator = new RecursiveIteratorIterator( $filter, RecursiveIteratorIterator::LEAVES_ONLY );
+
+			foreach ( $iterator as $item ) {
+				if ( count( $files ) >= self::MAX_SOURCE_FILES ) {
+					break;
+				}
+
+				if ( ! $item->isFile() || $item->isLink() || $item->getSize() > self::MAX_SOURCE_SCAN_FILE_SIZE ) {
+					continue;
+				}
+
+				$path = $item->getPathname();
+				if ( ! in_array( $path, $files, true ) ) {
+					$files[] = $path;
+				}
+			}
+		} catch ( Exception $exception ) {
+			return $files;
+		}
+
+		return $files;
+	}
+
+	/**
+	 * Read one bounded PHP source file.
+	 *
+	 * @param string $file File path.
+	 * @return string
+	 */
+	private static function read_source_scan_file( $file ) {
+		if ( ! is_file( $file ) || ! is_readable( $file ) ) {
+			return '';
+		}
+
+		$size = filesize( $file );
+		if ( false === $size || $size < 1 || $size > self::MAX_SOURCE_SCAN_FILE_SIZE ) {
+			return '';
+		}
+
+		$content = file_get_contents( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Bounded local source ownership scan.
+
+		return is_string( $content ) ? $content : '';
+	}
+
+	/**
+	 * Find exact literal hook arguments in scheduling and callback registration
+	 * calls. Cleanup-only references receive a lower score than registration.
+	 *
+	 * @param string   $content PHP source.
+	 * @param string[] $hooks   Candidate hooks.
+	 * @return array<string, int>
+	 */
+	private static function find_hook_references_in_php( $content, $hooks ) {
+		$lookup = array_fill_keys( $hooks, true );
+		$found  = array();
+		$map    = array(
+			'add_action'               => array( 0, 120 ),
+			'has_action'               => array( 0, 95 ),
+			'wp_schedule_event'         => array( 2, 110 ),
+			'wp_schedule_single_event'  => array( 2, 110 ),
+			'wp_reschedule_event'       => array( 2, 105 ),
+			'do_action'                 => array( 0, 100 ),
+			'wp_next_scheduled'         => array( 0, 90 ),
+			'wp_get_scheduled_event'    => array( 0, 90 ),
+			'wp_clear_scheduled_hook'   => array( 0, 60 ),
+			'wp_unschedule_event'       => array( 1, 60 ),
+		);
+		$tokens = token_get_all( $content );
+		$clean  = array();
+
+		foreach ( $tokens as $token ) {
+			if ( is_array( $token ) && in_array( $token[0], array( T_WHITESPACE, T_COMMENT, T_DOC_COMMENT ), true ) ) {
+				continue;
+			}
+			$clean[] = $token;
+		}
+
+		$count = count( $clean );
+		for ( $index = 0; $index < $count - 1; ++$index ) {
+			$token = $clean[ $index ];
+			if ( ! is_array( $token ) ) {
+				continue;
+			}
+
+			$name_parts = explode( '\\', ltrim( (string) $token[1], '\\' ) );
+			$name       = strtolower( (string) end( $name_parts ) );
+			if ( ! isset( $map[ $name ] ) || '(' !== $clean[ $index + 1 ] ) {
+				continue;
+			}
+
+			$arguments = self::extract_function_arguments( $clean, $index + 1 );
+			$arg_index = $map[ $name ][0];
+
+			if ( ! isset( $arguments[ $arg_index ] ) ) {
+				continue;
+			}
+
+			$hook = self::literal_argument_value( $arguments[ $arg_index ] );
+			if ( '' === $hook || ! isset( $lookup[ $hook ] ) ) {
+				continue;
+			}
+
+			$score = absint( $map[ $name ][1] );
+			if ( ! isset( $found[ $hook ] ) || $score > $found[ $hook ] ) {
+				$found[ $hook ] = $score;
+			}
+		}
+
+		return $found;
+	}
+
+	/**
+	 * Split a tokenized function call into its top-level argument token lists.
+	 *
+	 * @param array<int, mixed> $tokens     Significant tokens.
+	 * @param int               $open_index Opening parenthesis index.
+	 * @return array<int, array<int, mixed>>
+	 */
+	private static function extract_function_arguments( $tokens, $open_index ) {
+		$arguments     = array( array() );
+		$paren_depth   = 1;
+		$bracket_depth = 0;
+		$brace_depth   = 0;
+		$count          = count( $tokens );
+
+		for ( $index = $open_index + 1; $index < $count; ++$index ) {
+			$token = $tokens[ $index ];
+
+			if ( '(' === $token ) {
+				++$paren_depth;
+			} elseif ( ')' === $token ) {
+				--$paren_depth;
+				if ( 0 === $paren_depth ) {
+					break;
+				}
+			} elseif ( '[' === $token ) {
+				++$bracket_depth;
+			} elseif ( ']' === $token ) {
+				$bracket_depth = max( 0, $bracket_depth - 1 );
+			} elseif ( '{' === $token ) {
+				++$brace_depth;
+			} elseif ( '}' === $token ) {
+				$brace_depth = max( 0, $brace_depth - 1 );
+			}
+
+			if ( ',' === $token && 1 === $paren_depth && 0 === $bracket_depth && 0 === $brace_depth ) {
+				$arguments[] = array();
+				continue;
+			}
+
+			$arguments[ count( $arguments ) - 1 ][] = $token;
+		}
+
+		return $arguments;
+	}
+
+	/**
+	 * Return the value of a single quoted PHP string argument.
+	 *
+	 * @param array<int, mixed> $tokens Argument tokens.
+	 * @return string
+	 */
+	private static function literal_argument_value( $tokens ) {
+		if ( 1 !== count( $tokens ) || ! is_array( $tokens[0] ) || T_CONSTANT_ENCAPSED_STRING !== $tokens[0][0] ) {
+			return '';
+		}
+
+		$raw = (string) $tokens[0][1];
+		if ( strlen( $raw ) < 2 ) {
+			return '';
+		}
+
+		$value = substr( $raw, 1, -1 );
+
+		return "'" === $raw[0]
+			? str_replace( array( "\\'", '\\\\' ), array( "'", '\\' ), $value )
+			: stripcslashes( $value );
+	}
+
+	/**
 	 * Identify a likely owner from registered callbacks first, then cautious
 	 * hook-name signatures.
 	 *
@@ -1830,6 +2481,16 @@ class AssistKit_SOT_Scheduled_Task_Health {
 			unset( $source['priority'] );
 
 			return $source;
+		}
+
+		// Exact active-source evidence is stronger than a prefix inference. This
+		// also lets a current component correct a coincidental or stale signature.
+		if ( isset( self::$source_owner_cache[ $hook ] ) ) {
+			$source_owner                                  = self::$source_owner_cache[ $hook ];
+			$source_owner['callback_count']                 = $registered_callback_count;
+			$source_owner['registered_callback_count']      = $registered_callback_count;
+			$source_owner['callable_callback_count']        = $callable_callback_count;
+			return $source_owner;
 		}
 
 		if ( ! $signature ) {
@@ -2046,13 +2707,43 @@ class AssistKit_SOT_Scheduled_Task_Health {
 		// general cleanup decision still depends on callback history and whether
 		// the owning plugin is installed.
 		$known_hooks = array(
+			'cmplz_every_five_minutes_hook' => array(
+				'label'            => 'Complianz',
+				'slugs'            => array( 'complianz-gdpr', 'complianz-gdpr-premium' ),
+				'cleanup_evidence' => 'retired',
+			),
+			'membership_perform_cron_processes_hourly' => array(
+				'label'                 => 'MemberPress (possible legacy hook)',
+				'slugs'                 => array( 'memberpress' ),
+				'verification_required' => true,
+			),
+			'memberpress_check_license_status_event' => array(
+				'label'                 => 'MemberPress (possible legacy hook)',
+				'slugs'                 => array( 'memberpress' ),
+				'verification_required' => true,
+			),
 			'ds_database_collation_fix' => array(
 				'label' => 'Database Collation Fix',
 				'slugs' => array( 'database-collation-fix' ),
 			),
+			'aioseop_cron_check_remote_notices' => array(
+				'label'            => 'All in One SEO',
+				'slugs'            => array( 'all-in-one-seo-pack', 'all-in-one-seo-pack-pro' ),
+				'cleanup_evidence' => 'retired',
+			),
 			'seopress_xml_sitemaps_ping_cron' => array(
 				'label'            => 'SEOPress',
 				'slugs'            => array( 'wp-seopress', 'wp-seopress-pro' ),
+				'cleanup_evidence' => 'retired',
+			),
+			'wpseo-reindex-links' => array(
+				'label'            => 'Yoast SEO',
+				'slugs'            => array( 'wordpress-seo', 'wordpress-seo-premium' ),
+				'cleanup_evidence' => 'retired',
+			),
+			'wpseo-premium-prominent-words-recalculate' => array(
+				'label'            => 'Yoast SEO Premium',
+				'slugs'            => array( 'wordpress-seo-premium' ),
 				'cleanup_evidence' => 'retired',
 			),
 		);
@@ -2064,6 +2755,9 @@ class AssistKit_SOT_Scheduled_Task_Health {
 
 			if ( 'retired' === ( $known['cleanup_evidence'] ?? '' ) ) {
 				$detail .= ' ' . __( 'This exact hook is in AssistKit\'s conservative retired-hook registry.', 'assistkit-site-optimizer-toolkit' );
+			} elseif ( ! empty( $known['verification_required'] ) && 'active' === $state ) {
+				$state   = 'unverified';
+				$detail .= ' ' . __( 'A matching plugin is active, but this hook is not in its current published task list. AssistKit will verify the exact hook against active source code before deciding whether it is current.', 'assistkit-site-optimizer-toolkit' );
 			} elseif ( 'inactive' === $state ) {
 				$detail .= ' ' . __( 'A matching plugin is installed but inactive.', 'assistkit-site-optimizer-toolkit' );
 			} elseif ( 'absent' === $state ) {
@@ -2094,6 +2788,21 @@ class AssistKit_SOT_Scheduled_Task_Health {
 			);
 		}
 
+		// Several widely used updater libraries derive a scheduled hook from the
+		// owning plugin slug. Resolve the suffix through the installed plugin
+		// catalog rather than keeping a product-by-product list.
+		if ( preg_match( '/^(?:check_plugin_updates-|puc_cron_check_updates[-_])([a-z0-9_-]+)$/', $hook, $matches ) ) {
+			$slug     = sanitize_key( $matches[1] );
+			$identity = self::plugin_identity( array( $slug ), $slug );
+
+			return array(
+				'label'  => $identity['label'],
+				'kind'   => 'plugin',
+				'state'  => $identity['state'],
+				'detail' => __( 'Recognized as a plugin update-check hook whose suffix was matched to the installed plugin catalog.', 'assistkit-site-optimizer-toolkit' ),
+			);
+		}
+
 		$signatures = array(
 			array( 'prefix' => 'assistkit_sot_', 'label' => 'AssistKit – Site Optimizer Toolkit', 'slugs' => array(), 'kind' => 'assistkit' ),
 			array( 'prefix' => 'action_scheduler_', 'label' => 'Action Scheduler', 'slugs' => array(), 'kind' => 'framework' ),
@@ -2109,6 +2818,7 @@ class AssistKit_SOT_Scheduled_Task_Health {
 			array( 'prefix' => 'edd_', 'label' => 'Easy Digital Downloads', 'slugs' => array( 'easy-digital-downloads' ) ),
 			array( 'prefix' => 'rank_math_', 'label' => 'Rank Math', 'slugs' => array( 'seo-by-rank-math', 'seo-by-rank-math-pro' ) ),
 			array( 'prefix' => 'wpseo_', 'label' => 'Yoast SEO', 'slugs' => array( 'wordpress-seo', 'wordpress-seo-premium' ) ),
+			array( 'prefix' => 'wpseo-', 'label' => 'Yoast SEO', 'slugs' => array( 'wordpress-seo', 'wordpress-seo-premium' ) ),
 			array( 'prefix' => 'aioseo_', 'label' => 'All in One SEO', 'slugs' => array( 'all-in-one-seo-pack', 'all-in-one-seo-pack-pro' ) ),
 			array( 'prefix' => 'seopress_', 'label' => 'SEOPress', 'slugs' => array( 'wp-seopress', 'wp-seopress-pro' ) ),
 			array( 'prefix' => 'litespeed_', 'label' => 'LiteSpeed Cache', 'slugs' => array( 'litespeed-cache' ) ),
@@ -2121,6 +2831,13 @@ class AssistKit_SOT_Scheduled_Task_Health {
 			array( 'prefix' => 'updraftplus_', 'label' => 'UpdraftPlus', 'slugs' => array( 'updraftplus' ) ),
 			array( 'prefix' => 'flamingo_', 'label' => 'Flamingo', 'slugs' => array( 'flamingo' ) ),
 			array( 'prefix' => 'jetpack_', 'label' => 'Jetpack', 'slugs' => array( 'jetpack' ) ),
+			array( 'prefix' => 'cmplz_', 'label' => 'Complianz', 'slugs' => array( 'complianz-gdpr', 'complianz-gdpr-premium' ) ),
+			array( 'prefix' => 'mepr_', 'label' => 'MemberPress', 'slugs' => array( 'memberpress' ) ),
+			array( 'prefix' => 'flying_press_', 'label' => 'FlyingPress', 'slugs' => array( 'flying-press' ) ),
+			array( 'prefix' => 'popup_maker_', 'label' => 'Popup Maker', 'slugs' => array( 'popup-maker' ) ),
+			array( 'prefix' => 'pum_', 'label' => 'Popup Maker', 'slugs' => array( 'popup-maker' ) ),
+			array( 'prefix' => 'astra_', 'label' => 'Astra', 'slugs' => array( 'astra-addon' ), 'theme_slugs' => array( 'astra' ), 'kind' => 'component' ),
+			array( 'prefix' => 'et_core_', 'label' => 'Divi / Elegant Themes', 'slugs' => array( 'divi-builder' ), 'theme_slugs' => array( 'Divi', 'Extra' ), 'kind' => 'component' ),
 		);
 
 		foreach ( $signatures as $signature ) {
@@ -2128,13 +2845,19 @@ class AssistKit_SOT_Scheduled_Task_Health {
 				continue;
 			}
 
-			$kind  = isset( $signature['kind'] ) ? $signature['kind'] : 'plugin';
-			$state = 'active';
+			$kind       = isset( $signature['kind'] ) ? $signature['kind'] : 'plugin';
+			$state      = 'active';
+			$owner_noun = __( 'plugin', 'assistkit-site-optimizer-toolkit' );
 
 			if ( 'plugin' === $kind ) {
 				$state = self::plugin_state( $signature['slugs'] );
 			} elseif ( 'framework' === $kind ) {
 				$state = class_exists( 'ActionScheduler' ) ? 'active' : 'unknown';
+			} elseif ( 'component' === $kind ) {
+				$component = self::component_state( $signature['slugs'] ?? array(), $signature['theme_slugs'] ?? array() );
+				$state     = $component['state'];
+				$kind      = $component['kind'];
+				$owner_noun = __( 'plugin or theme', 'assistkit-site-optimizer-toolkit' );
 			}
 
 			$detail = sprintf(
@@ -2144,9 +2867,17 @@ class AssistKit_SOT_Scheduled_Task_Health {
 			);
 
 			if ( 'inactive' === $state ) {
-				$detail .= ' ' . __( 'A matching plugin is installed but inactive.', 'assistkit-site-optimizer-toolkit' );
+				$detail .= ' ' . sprintf(
+					/* translators: %s: component type such as plugin or plugin or theme. */
+					__( 'A matching %s is installed but inactive.', 'assistkit-site-optimizer-toolkit' ),
+					$owner_noun
+				);
 			} elseif ( 'absent' === $state ) {
-				$detail .= ' ' . __( 'A matching plugin is not currently installed.', 'assistkit-site-optimizer-toolkit' );
+				$detail .= ' ' . sprintf(
+					/* translators: %s: component type such as plugin or plugin or theme. */
+					__( 'A matching %s is not currently installed.', 'assistkit-site-optimizer-toolkit' ),
+					$owner_noun
+				);
 			}
 
 			return array(
@@ -2286,6 +3017,74 @@ class AssistKit_SOT_Scheduled_Task_Health {
 	}
 
 	/**
+	 * Resolve a product family that can be supplied by either a plugin or theme.
+	 *
+	 * @param string[] $plugin_slugs Plugin slugs.
+	 * @param string[] $theme_slugs  Theme stylesheet or template slugs.
+	 * @return array{state:string,kind:string}
+	 */
+	private static function component_state( $plugin_slugs, $theme_slugs ) {
+		$plugin_state = $plugin_slugs ? self::plugin_state( $plugin_slugs ) : 'absent';
+		$theme_state  = $theme_slugs ? self::theme_state( $theme_slugs ) : 'absent';
+
+		if ( 'active' === $plugin_state ) {
+			return array( 'state' => 'active', 'kind' => 'plugin' );
+		}
+
+		if ( 'active' === $theme_state ) {
+			return array( 'state' => 'active', 'kind' => 'theme' );
+		}
+
+		if ( 'inactive' === $plugin_state ) {
+			return array( 'state' => 'inactive', 'kind' => 'plugin' );
+		}
+
+		if ( 'inactive' === $theme_state ) {
+			return array( 'state' => 'inactive', 'kind' => 'theme' );
+		}
+
+		return array(
+			'state' => 'unknown' === $plugin_state || 'unknown' === $theme_state ? 'unknown' : 'absent',
+			'kind'  => 'component',
+		);
+	}
+
+	/**
+	 * Return active, inactive, or absent for matching theme stylesheet/template
+	 * slugs. An active child theme also marks its matching parent as active.
+	 *
+	 * @param string[] $slugs Theme slugs.
+	 * @return string
+	 */
+	private static function theme_state( $slugs ) {
+		if ( ! function_exists( 'wp_get_themes' ) ) {
+			return 'unknown';
+		}
+
+		$candidates       = array_map( 'strtolower', array_map( 'strval', (array) $slugs ) );
+		$active_stylesheet = strtolower( (string) get_option( 'stylesheet', '' ) );
+		$active_template   = strtolower( (string) get_option( 'template', '' ) );
+		$installed         = false;
+
+		foreach ( wp_get_themes() as $stylesheet => $theme ) {
+			$stylesheet = strtolower( (string) $stylesheet );
+			$template    = is_object( $theme ) && method_exists( $theme, 'get_template' ) ? strtolower( (string) $theme->get_template() ) : $stylesheet;
+
+			if ( ! in_array( $stylesheet, $candidates, true ) && ! in_array( $template, $candidates, true ) ) {
+				continue;
+			}
+
+			$installed = true;
+
+			if ( in_array( $stylesheet, array( $active_stylesheet, $active_template ), true ) || $template === $active_template ) {
+				return 'active';
+			}
+		}
+
+		return $installed ? 'inactive' : 'absent';
+	}
+
+	/**
 	 * Return active, inactive, or absent for matching plugin slugs.
 	 *
 	 * @param string[] $slugs Plugin slugs.
@@ -2318,23 +3117,73 @@ class AssistKit_SOT_Scheduled_Task_Health {
 	/**
 	 * Remove selected WP-Cron events and retain a bounded undo record.
 	 *
-	 * @param array<int, array<string, mixed>> $events Events.
-	 * @param string                           $reason Undo reason.
-	 * @return int
+	 * @param array<int, array<string, mixed>> $events       Events.
+	 * @param string                           $reason       Undo reason.
+	 * @param bool                             $follow_moved Whether a recurring leftover can be followed to a freshly rescheduled timestamp.
+	 * @return array{removed:int,already_gone:int,errors:string[]}
 	 */
-	private static function remove_wp_cron_events( $events, $reason ) {
-		$removed = array();
+	private static function remove_wp_cron_events( $events, $reason, $follow_moved = false ) {
+		$removed      = array();
+		$already_gone = 0;
+		$errors       = array();
 
 		foreach ( array_slice( (array) $events, 0, self::MAX_ACTION_TARGETS ) as $event ) {
 			if ( empty( $event['timestamp'] ) || empty( $event['hook'] ) ) {
 				continue;
 			}
 
-			$args   = isset( $event['args'] ) && is_array( $event['args'] ) ? $event['args'] : array();
-			$result = wp_unschedule_event( absint( $event['timestamp'] ), (string) $event['hook'], $args, true );
+			$args      = isset( $event['args'] ) && is_array( $event['args'] ) ? $event['args'] : array();
+			$timestamp = absint( $event['timestamp'] );
+			$hook      = (string) $event['hook'];
+			$result    = wp_unschedule_event( $timestamp, $hook, $args, true );
 
 			if ( true === $result ) {
 				$removed[] = $event;
+				continue;
+			}
+
+			$current     = self::matching_current_wp_cron_events( $event );
+			$exact_still = false;
+
+			foreach ( $current as $candidate ) {
+				if ( absint( $candidate['timestamp'] ?? 0 ) === $timestamp ) {
+					$exact_still = true;
+					break;
+				}
+			}
+
+			if ( ! $exact_still && ! $current ) {
+				++$already_gone;
+				continue;
+			}
+
+			// A due recurring event can run and receive a new timestamp between the
+			// report and the click. Follow only abandoned recurring events; duplicate
+			// cleanup must never risk removing the event selected to be retained.
+			if ( ! $exact_still && $follow_moved && ! empty( $event['schedule'] ) ) {
+				$fresh        = reset( $current );
+				$fresh_args   = isset( $fresh['args'] ) && is_array( $fresh['args'] ) ? $fresh['args'] : array();
+				$fresh_result = wp_unschedule_event( absint( $fresh['timestamp'] ), (string) $fresh['hook'], $fresh_args, true );
+
+				if ( true === $fresh_result ) {
+					$removed[] = $fresh;
+					continue;
+				}
+
+				$result = $fresh_result;
+			} elseif ( ! $exact_still ) {
+				++$already_gone;
+				continue;
+			}
+
+			if ( is_wp_error( $result ) ) {
+				$errors[] = $result->get_error_message();
+			} else {
+				$errors[] = sprintf(
+					/* translators: %s: WP-Cron hook name. */
+					__( 'The event %s is still scheduled but could not be removed.', 'assistkit-site-optimizer-toolkit' ),
+					$hook
+				);
 			}
 		}
 
@@ -2349,7 +3198,47 @@ class AssistKit_SOT_Scheduled_Task_Health {
 			update_option( self::UNDO_OPTION, $history, false );
 		}
 
-		return count( $removed );
+		return array(
+			'removed'      => count( $removed ),
+			'already_gone' => $already_gone,
+			'errors'       => array_values( array_unique( array_filter( $errors ) ) ),
+		);
+	}
+
+	/**
+	 * Return current events with the same hook, arguments, recurrence, and
+	 * interval as a previously reported target, regardless of timestamp.
+	 *
+	 * @param array<string, mixed> $target Reported event.
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function matching_current_wp_cron_events( $target ) {
+		$matches         = array();
+		$target_hook     = (string) ( $target['hook'] ?? '' );
+		$target_args     = isset( $target['args'] ) && is_array( $target['args'] ) ? $target['args'] : array();
+		$target_key      = self::fingerprint( $target_args );
+		$target_schedule = isset( $target['schedule'] ) ? sanitize_key( $target['schedule'] ) : '';
+		$target_interval = absint( $target['interval'] ?? 0 );
+
+		foreach ( self::get_wp_cron_events() as $event ) {
+			if ( (string) $event['hook'] !== $target_hook
+				|| self::fingerprint( $event['args'] ) !== $target_key
+				|| (string) $event['schedule'] !== $target_schedule
+				|| absint( $event['interval'] ) !== $target_interval ) {
+				continue;
+			}
+
+			$matches[] = $event;
+		}
+
+		usort(
+			$matches,
+			static function ( $left, $right ) {
+				return absint( $left['timestamp'] ?? 0 ) <=> absint( $right['timestamp'] ?? 0 );
+			}
+		);
+
+		return $matches;
 	}
 
 	/**

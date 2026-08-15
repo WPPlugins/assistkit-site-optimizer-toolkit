@@ -14,5 +14,6 @@ class AssistKit_SOT_Deactivator
         wp_clear_scheduled_hook( 'assistkit_sot_scheduled_task_health_event' );
         wp_clear_scheduled_hook( 'wpa' . '_database_optimization_event' );
         delete_transient( 'assistkit_sot_diagnostics_results' );
+        delete_transient( 'assistkit_sot_cron_source_scan' );
     }
 }

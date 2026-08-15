@@ -1,11 +1,11 @@
 === AssistKit – Site Optimizer Toolkit ===
 
 Contributors: wpassist
-Tags: wordpress performance, core web vitals, wordpress security, wordpress optimization, wordpress maintenance
+Tags: admin, dashboard, optimization, tools, tweaks
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 3.2.1
+Stable tag: 3.2.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -52,6 +52,7 @@ Detect repeated Scheduled Action failures from the last seven days
 Detect stalled and substantially overdue Scheduled Actions
 Identify high-confidence duplicate WP-Cron schedules and Scheduled Actions
 Show task ownership evidence for WordPress core, installed plugins, shared frameworks, and other identifiable sources
+Check callback-free hooks against bounded active plugin and theme source evidence before treating them as leftovers
 Allow for valid plugins that register some cron callbacks only when work is required
 Run a lightweight callback and schedule health observation automatically once per day
 Observe callback-free events across three separate automatic checks before identifying them as likely leftovers
@@ -243,6 +244,12 @@ Save your settings.
 
 
 == Changelog ==
+
+= 3.2.2 - August 15, 2026 =
+* Updated the WordPress.org tags to: admin, dashboard, optimization, tools, and tweaks.
+* Kept the database backup dialog hidden until it is opened, including when an admin theme globally forces dialog elements to display.
+* Improved Scheduled Task Health ownership detection with bounded active plugin and theme source checks, additional conditional-hook signatures, and a conservative registry for confirmed retired hooks.
+* Improved leftover-event removal when a recurring event runs or moves between the health check and the removal request, and now treats an already-disappeared target as resolved instead of showing a false failure.
 
 = 3.2.1 - July 31, 2026 =
 * Moved Scheduled Task Health from System into its own CRON dashboard card and sidebar section with a dedicated clock icon.

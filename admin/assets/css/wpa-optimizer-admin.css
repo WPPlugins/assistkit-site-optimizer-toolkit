@@ -3169,6 +3169,10 @@ a.delete, a.reload {
 }
 
 /* Database optimization backup confirmation. */
+dialog.wpa-sot-backup-dialog:not([open]) {
+    display: none !important;
+}
+
 .wpa-sot-backup-dialog {
     width: min(560px, calc(100vw - 32px));
     max-width: 560px;
