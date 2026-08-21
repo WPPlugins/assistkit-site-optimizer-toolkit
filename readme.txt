@@ -3,9 +3,9 @@
 Contributors: wpassist
 Tags: admin, dashboard, optimization, tools, tweaks
 Requires at least: 6.0
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.2.2
+Stable tag: 3.3.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -64,21 +64,26 @@ Hide healthy tasks by default while providing a collapsed read-only reference ta
 Reflect detected Scheduled Task Health problems in the Diagnostics Centre summary
 
 
-= Database Optimization =
+= Database Tools =
 
-Manage database retention and cleanup from one full-width panel with settings that save automatically.
+Use focused Cleanup, Tables, and Options tabs without loading every database scan at once.
 
 Configure post revision, trash, and auto-draft retention
 Choose which WordPress cleanup tasks run manually or on the daily schedule
 Remove expired transients, spam comments, and orphaned metadata
 Clear a stale pre-WordPress 6.4 directory-size transient when it has no valid expiration
-Optimize database tables after cleanup
 Clean expired WooCommerce customer sessions and transients when WooCommerce tables are present
 Remove orphaned WooCommerce order items, item metadata, HPOS addresses, and HPOS operational data using conservative parent checks
 Clean completed and canceled Scheduled Actions older than 15 days
 Optionally remove failed Scheduled Actions older than 60 days
 Remove orphaned Scheduled Action logs
 Run the saved cleanup selections immediately or schedule them once per day
+Review all WordPress-prefixed base table engines, row estimates, and sizes
+Detect MyISAM tables and check InnoDB, FULLTEXT, and SPATIAL compatibility
+Convert all eligible MyISAM tables to InnoDB or adjust the selected tables first
+Process conversions one table at a time with verification and a converted, skipped, and failed summary
+Optimize WordPress tables manually, one table at a time, after substantial database changes
+Keep table conversion and table optimization out of scheduled cleanup
 
 
 = Autoloaded Options Manager =
@@ -210,7 +215,7 @@ No. The manager changes only whether a selected option loads automatically on ev
 
 = Does AssistKit – Site Optimizer Toolkit clean the database automatically? =
 
-The database tools run only when initiated or scheduled by an administrator. Retention values and cleanup selections save automatically, and the same saved choices are used for manual and daily optimization. WooCommerce and Scheduled Actions cleanup options appear only when their database tables are detected.
+Only the saved cleanup tasks can run on the administrator-enabled daily schedule. Retention values and cleanup selections save automatically, and the same choices are used for manual and daily cleanup. Table optimization and MyISAM-to-InnoDB conversion are always manual. WooCommerce and Scheduled Actions cleanup options appear only when their database tables are detected.
 
 == Feedback or Support ==
 
@@ -233,7 +238,7 @@ Save your settings.
 1. Main dashboard overview
 2. System settings
 3. Scheduled Task Health
-4. Database settings
+4. Database cleanup, table optimization, and options settings
 5. Notification settings
 6. Design settings
 7. Security Hardening settings
@@ -242,8 +247,18 @@ Save your settings.
 
 == Upgrade Notice ==
 
+= 3.3.0 =
+Adds focused Database tabs, manual table optimization, and guarded bulk MyISAM-to-InnoDB conversion.
 
 == Changelog ==
+
+= 3.3.0 - August 18, 2026 =
+* Split the Database screen into focused Cleanup, Tables, and Options tabs, with table and option scans loaded only when opened.
+* Added a WordPress-prefixed base-table scan with table engine, size, row estimate, InnoDB availability, and legacy FULLTEXT and SPATIAL compatibility checks.
+* Added bulk MyISAM-to-InnoDB conversion with all eligible tables selected by default, adjustable selection, backup confirmation, table-by-table AJAX processing, post-conversion verification, and converted, skipped, and failed summaries.
+* Added large-table and disk-space guidance while excluding views and unrelated database tables.
+* Moved OPTIMIZE TABLE into a manual-only Tables action that processes verified WordPress tables one at a time; it no longer runs during daily cleanup.
+* Added a non-critical Diagnostics Centre recommendation when WordPress-prefixed MyISAM tables are available for review.
 
 = 3.2.2 - August 15, 2026 =
 * Updated the WordPress.org tags to: admin, dashboard, optimization, tools, and tweaks.

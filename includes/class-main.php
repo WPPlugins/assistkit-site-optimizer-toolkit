@@ -50,6 +50,7 @@ class AssistKit_SOT
         require_once plugin_dir_path( dirname(__FILE__) ) . 'includes/class-ajax.php';
         require_once plugin_dir_path( dirname(__FILE__) ) . 'includes/class-autoload-options.php';
         require_once plugin_dir_path( dirname(__FILE__) ) . 'includes/class-database-optimizer.php';
+        require_once plugin_dir_path( dirname(__FILE__) ) . 'includes/class-database-table-optimizer.php';
         require_once plugin_dir_path( dirname(__FILE__) ) . 'includes/class-scheduled-task-health.php';
         require_once plugin_dir_path( dirname(__FILE__) ) . 'includes/class-diagnostics.php';
         require_once plugin_dir_path( dirname(__FILE__) ) . 'includes/class-last-updated.php';
@@ -131,6 +132,9 @@ class AssistKit_SOT
         $this->loader->add_action( 'wp_ajax_assistkit_sot_run_database_optimization_now', $plugin_ajax_calls, 'assistkit_sot_run_database_optimization_now' );
         $this->loader->add_action( 'wp_ajax_assistkit_sot_save_database_cleanup_item', $plugin_ajax_calls, 'assistkit_sot_save_database_cleanup_item' );
         $this->loader->add_action( 'wp_ajax_assistkit_sot_load_autoload_manager', $plugin_ajax_calls, 'assistkit_sot_load_autoload_manager' );
+        $this->loader->add_action( 'wp_ajax_assistkit_sot_load_database_table_manager', $plugin_ajax_calls, 'assistkit_sot_load_database_table_manager' );
+        $this->loader->add_action( 'wp_ajax_assistkit_sot_convert_database_table', $plugin_ajax_calls, 'assistkit_sot_convert_database_table' );
+        $this->loader->add_action( 'wp_ajax_assistkit_sot_optimize_database_table', $plugin_ajax_calls, 'assistkit_sot_optimize_database_table' );
         $this->loader->add_action( 'wp_ajax_assistkit_sot_set_option_autoload', $plugin_ajax_calls, 'assistkit_sot_set_option_autoload' );
         $this->loader->add_action( 'wp_ajax_assistkit_sot_get_auto_update_items', $plugin_ajax_calls, 'assistkit_sot_get_auto_update_items' );
         $this->loader->add_action( 'wp_ajax_assistkit_sot_disable_auto_updates', $plugin_ajax_calls, 'assistkit_sot_disable_auto_updates' );

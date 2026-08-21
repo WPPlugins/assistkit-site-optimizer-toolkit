@@ -3,7 +3,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Database optimization settings, interface, and cleanup routines.
+ * Database cleanup settings, interface, and cleanup routines.
  */
 class AssistKit_SOT_Database_Optimizer {
 
@@ -78,11 +78,6 @@ class AssistKit_SOT_Database_Optimizer {
                     'orphaned_term_relationships' => array(
                         'label'       => __( 'Orphaned term relationships', 'assistkit-site-optimizer-toolkit' ),
                         'description' => __( 'Removes taxonomy relationships whose parent content no longer exists.', 'assistkit-site-optimizer-toolkit' ),
-                        'default'     => true,
-                    ),
-                    'optimize_tables' => array(
-                        'label'       => __( 'Optimize database tables', 'assistkit-site-optimizer-toolkit' ),
-                        'description' => __( 'Runs the database table optimization command after cleanup.', 'assistkit-site-optimizer-toolkit' ),
                         'default'     => true,
                     ),
                 ),
@@ -213,7 +208,6 @@ class AssistKit_SOT_Database_Optimizer {
             'orphaned_commentmeta',
             'orphaned_termmeta',
             'orphaned_term_relationships',
-            'optimize_tables',
             'wc_expired_sessions',
             'wc_expired_transients',
             'wc_orphaned_order_itemmeta',
@@ -287,7 +281,7 @@ class AssistKit_SOT_Database_Optimizer {
     }
 
     /**
-     * Render the consolidated Database Optimization panel.
+     * Render the consolidated Database Cleanup panel.
      *
      * @return void
      */
@@ -300,11 +294,11 @@ class AssistKit_SOT_Database_Optimizer {
         <article class="wpa-sot-setting-card wpa-sot-setting-card--span-4 wpa-sot-database-optimization-card" data-wpa-sot-database-optimization>
             <div class="wpa-sot-database-optimization-header">
                 <div>
-                    <h3><?php echo esc_html__( 'Database Optimization', 'assistkit-site-optimizer-toolkit' ); ?></h3>
-                    <p><?php echo esc_html__( 'Control retention periods and choose which cleanup tasks are included in manual and scheduled database optimization.', 'assistkit-site-optimizer-toolkit' ); ?></p>
+                    <h3><?php echo esc_html__( 'Database Cleanup', 'assistkit-site-optimizer-toolkit' ); ?></h3>
+                    <p><?php echo esc_html__( 'Control retention periods and choose which cleanup tasks are included in manual and scheduled database cleanup.', 'assistkit-site-optimizer-toolkit' ); ?></p>
                 </div>
                 <button type="button" class="button button-primary wpa-sot-run-db-now">
-                    <?php echo esc_html__( 'Run Optimization Now', 'assistkit-site-optimizer-toolkit' ); ?>
+                    <?php echo esc_html__( 'Run Cleanup Now', 'assistkit-site-optimizer-toolkit' ); ?>
                 </button>
             </div>
 
@@ -322,7 +316,7 @@ class AssistKit_SOT_Database_Optimizer {
 
             <section class="wpa-sot-db-settings-section wpa-sot-db-schedule-section">
                 <div class="wpa-sot-db-schedule-copy">
-                    <h4><?php echo esc_html__( 'Optimization Schedule', 'assistkit-site-optimizer-toolkit' ); ?></h4>
+                    <h4><?php echo esc_html__( 'Cleanup Schedule', 'assistkit-site-optimizer-toolkit' ); ?></h4>
                     <p><?php echo esc_html__( 'Run the selected cleanup tasks automatically once per day. Your cleanup choices remain saved when scheduling is disabled.', 'assistkit-site-optimizer-toolkit' ); ?></p>
                     <p class="wpa-sot-card-note wpa-sot-db-next-run">
                         <?php echo esc_html( self::format_next_run( $next_run ) ); ?>
@@ -343,7 +337,7 @@ class AssistKit_SOT_Database_Optimizer {
             <section class="wpa-sot-db-settings-section">
                 <div class="wpa-sot-db-section-heading">
                     <h4><?php echo esc_html__( 'Cleanup Items', 'assistkit-site-optimizer-toolkit' ); ?></h4>
-                    <p><?php echo esc_html__( 'Selections save automatically. Run Optimization Now and the daily schedule use the same saved choices.', 'assistkit-site-optimizer-toolkit' ); ?></p>
+                    <p><?php echo esc_html__( 'Selections save automatically. Run Cleanup Now and the daily schedule use the same saved choices.', 'assistkit-site-optimizer-toolkit' ); ?></p>
                 </div>
                 <div class="wpa-sot-db-cleanup-groups">
                     <?php foreach ( $groups as $group_key => $group ) : ?>
@@ -369,16 +363,25 @@ class AssistKit_SOT_Database_Optimizer {
                 </div>
             </section>
         </article>
+        <?php
+    }
 
+    /**
+     * Render the shared database backup confirmation outside the tab panels.
+     *
+     * @return void
+     */
+    public static function render_backup_dialog() {
+        ?>
         <dialog class="wpa-sot-backup-dialog" data-wpa-sot-backup-dialog aria-labelledby="wpa-sot-backup-dialog-title">
             <div class="wpa-sot-backup-dialog__panel">
                 <button type="button" class="wpa-sot-backup-dialog__close" data-wpa-sot-backup-cancel aria-label="<?php echo esc_attr__( 'Cancel and close', 'assistkit-site-optimizer-toolkit' ); ?>">&times;</button>
                 <span class="dashicons dashicons-backup wpa-sot-backup-dialog__icon" aria-hidden="true"></span>
                 <h2 id="wpa-sot-backup-dialog-title"><?php echo esc_html__( 'Back up your database first', 'assistkit-site-optimizer-toolkit' ); ?></h2>
-                <p data-wpa-sot-backup-dialog-message><?php echo esc_html__( 'Database optimization permanently removes the selected WordPress, WooCommerce, and Scheduled Actions records. We recommend creating a current database backup before continuing.', 'assistkit-site-optimizer-toolkit' ); ?></p>
+                <p data-wpa-sot-backup-dialog-message><?php echo esc_html__( 'Database cleanup permanently removes the selected WordPress, WooCommerce, and Scheduled Actions records. We recommend creating a current database backup before continuing.', 'assistkit-site-optimizer-toolkit' ); ?></p>
                 <div class="wpa-sot-backup-dialog__note">
                     <strong><?php echo esc_html__( 'Before you continue', 'assistkit-site-optimizer-toolkit' ); ?></strong>
-                    <span><?php echo esc_html__( 'Confirm that you have a recent database backup you can restore if a cleanup causes an unexpected issue.', 'assistkit-site-optimizer-toolkit' ); ?></span>
+                    <span><?php echo esc_html__( 'Confirm that you have a recent database backup you can restore if database maintenance causes an unexpected issue.', 'assistkit-site-optimizer-toolkit' ); ?></span>
                 </div>
                 <div class="wpa-sot-backup-dialog__actions">
                     <button type="button" class="button" data-wpa-sot-backup-cancel><?php echo esc_html__( 'Cancel', 'assistkit-site-optimizer-toolkit' ); ?></button>
@@ -408,7 +411,7 @@ class AssistKit_SOT_Database_Optimizer {
     }
 
     /**
-     * Format the next database optimization schedule.
+     * Format the next database cleanup schedule.
      */
     public static function format_next_run( $timestamp = 0 ) {
         if ( ! $timestamp ) {
@@ -423,7 +426,7 @@ class AssistKit_SOT_Database_Optimizer {
     }
 
     /**
-     * Run all selected optimization routines.
+     * Run all selected cleanup routines.
      *
      * @param bool $force Run even if daily scheduling is disabled.
      * @return array
@@ -489,10 +492,6 @@ class AssistKit_SOT_Database_Optimizer {
 
         if ( self::action_scheduler_tables_available() ) {
             self::run_action_scheduler_cleanup( $enabled, $result, $started );
-        }
-
-        if ( ! empty( $enabled['optimize_tables'] ) ) {
-            $result['tables_optimized'] = self::optimize_tables();
         }
 
         $result['ran_at'] = current_time( 'timestamp' );
@@ -925,27 +924,6 @@ class AssistKit_SOT_Database_Optimizer {
             'actions' => $deleted_actions,
             'logs'    => $deleted_logs,
         );
-    }
-
-    private static function optimize_tables() {
-        global $wpdb;
-
-        $optimized = 0;
-        $tables    = $wpdb->get_results( 'SHOW TABLES', ARRAY_N );
-
-        foreach ( $tables as $table ) {
-            if ( empty( $table[0] ) || ! preg_match( '/^[A-Za-z0-9_]+$/', $table[0] ) ) {
-                continue;
-            }
-
-            $table_name = esc_sql( $table[0] );
-
-            if ( false !== $wpdb->query( "OPTIMIZE TABLE `{$table_name}`" ) ) {
-                $optimized++;
-            }
-        }
-
-        return $optimized;
     }
 
     private static function delete_ids( $table, $column, $ids ) {

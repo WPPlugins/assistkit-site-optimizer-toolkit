@@ -56,7 +56,7 @@ $assistkit_sot_sections = array(
     ),
     'database'      => array(
         'label'       => esc_html__('Database', 'assistkit-site-optimizer-toolkit'),
-        'description' => esc_html__('Manage retention settings, WordPress cleanup, WooCommerce records, scheduled actions, and autoloaded options.', 'assistkit-site-optimizer-toolkit'),
+        'description' => esc_html__('Manage cleanup, table engines, table maintenance, and autoloaded options from focused database tools.', 'assistkit-site-optimizer-toolkit'),
         'custom'      => 'database_optimization',
         'fields'      => array(),
     ),
@@ -392,7 +392,7 @@ $assistkit_sot_section_overview = array(
     ),
     'database'      => array(
         'label'       => esc_html__('Database', 'assistkit-site-optimizer-toolkit'),
-        'description' => esc_html__('Control revisions, trash cleanup, auto-drafts, transients, and scheduled database optimization.', 'assistkit-site-optimizer-toolkit'),
+        'description' => esc_html__('Control cleanup, review table engines, optimize tables manually, and manage autoloaded options.', 'assistkit-site-optimizer-toolkit'),
         'url'         => admin_url('admin.php?page=assistkit-site-optimizer-toolkit#wpa-sot-section-database'),
         'internal'    => true,
     ),
@@ -779,19 +779,46 @@ $assistkit_sot_render_setting_card = static function ($assistkit_sot_field) use 
                                     <section class="assistkit-sot-diagnostic-group" data-diagnostic-group="performance_environment">
                                         <div class="assistkit-sot-diagnostic-group-header">
                                             <h3><?php echo esc_html__('Performance Environment', 'assistkit-site-optimizer-toolkit'); ?></h3>
-                                            <p><?php echo esc_html__('Page caching, object caching, PHP and WordPress memory, database version, upload limits, and PHP execution and input limits.', 'assistkit-site-optimizer-toolkit'); ?></p>
+                                            <p><?php echo esc_html__('Page caching, object caching, PHP and WordPress memory, database version and table engines, upload limits, and PHP execution and input limits.', 'assistkit-site-optimizer-toolkit'); ?></p>
                                         </div>
                                         <div class="assistkit-sot-diagnostic-grid" data-diagnostic-results="performance_environment"></div>
                                     </section>
                                 </div>
                             </div>
                         <?php elseif ('database' === $assistkit_sot_section_id && class_exists('AssistKit_SOT_Database_Optimizer')) : ?>
-                            <div class="wpa-sot-card-grid wpa-sot-card-grid--database">
-                                <?php AssistKit_SOT_Database_Optimizer::render_panel(); ?>
+                            <div class="wpa-sot-database-tabs" data-wpa-sot-database-tabs>
+                                <div class="wpa-sot-database-tablist" role="tablist" aria-label="<?php echo esc_attr__('Database tools', 'assistkit-site-optimizer-toolkit'); ?>">
+                                    <button type="button" id="wpa-sot-database-tab-cleanup" class="wpa-sot-database-tab is-active" role="tab" aria-selected="true" aria-controls="wpa-sot-database-panel-cleanup" data-wpa-sot-database-tab="cleanup">
+                                        <?php echo esc_html__('Cleanup', 'assistkit-site-optimizer-toolkit'); ?>
+                                    </button>
+                                    <button type="button" id="wpa-sot-database-tab-tables" class="wpa-sot-database-tab" role="tab" aria-selected="false" aria-controls="wpa-sot-database-panel-tables" tabindex="-1" data-wpa-sot-database-tab="tables">
+                                        <?php echo esc_html__('Tables', 'assistkit-site-optimizer-toolkit'); ?>
+                                    </button>
+                                    <button type="button" id="wpa-sot-database-tab-options" class="wpa-sot-database-tab" role="tab" aria-selected="false" aria-controls="wpa-sot-database-panel-options" tabindex="-1" data-wpa-sot-database-tab="options">
+                                        <?php echo esc_html__('Options', 'assistkit-site-optimizer-toolkit'); ?>
+                                    </button>
+                                </div>
+
+                                <div id="wpa-sot-database-panel-cleanup" class="wpa-sot-database-tab-panel" role="tabpanel" aria-labelledby="wpa-sot-database-tab-cleanup" data-wpa-sot-database-panel="cleanup">
+                                    <div class="wpa-sot-card-grid wpa-sot-card-grid--database">
+                                        <?php AssistKit_SOT_Database_Optimizer::render_panel(); ?>
+                                    </div>
+                                </div>
+
+                                <div id="wpa-sot-database-panel-tables" class="wpa-sot-database-tab-panel" role="tabpanel" aria-labelledby="wpa-sot-database-tab-tables" data-wpa-sot-database-panel="tables" hidden>
+                                    <?php if (class_exists('AssistKit_SOT_Database_Table_Optimizer')) : ?>
+                                        <?php AssistKit_SOT_Database_Table_Optimizer::render_loading_shell(); ?>
+                                    <?php endif; ?>
+                                </div>
+
+                                <div id="wpa-sot-database-panel-options" class="wpa-sot-database-tab-panel" role="tabpanel" aria-labelledby="wpa-sot-database-tab-options" data-wpa-sot-database-panel="options" hidden>
+                                    <?php if (class_exists('AssistKit_SOT_Autoload_Options')) : ?>
+                                        <?php AssistKit_SOT_Autoload_Options::render_loading_shell(); ?>
+                                    <?php endif; ?>
+                                </div>
+
+                                <?php AssistKit_SOT_Database_Optimizer::render_backup_dialog(); ?>
                             </div>
-                            <?php if (class_exists('AssistKit_SOT_Autoload_Options')) : ?>
-                                <?php AssistKit_SOT_Autoload_Options::render_loading_shell(); ?>
-                            <?php endif; ?>
                         <?php else : ?>
                             <div class="wpa-sot-card-grid wpa-sot-card-grid--<?php echo esc_attr($assistkit_sot_section_id); ?>">
                                 <?php foreach ($assistkit_sot_section['fields'] as $assistkit_sot_field) : ?>

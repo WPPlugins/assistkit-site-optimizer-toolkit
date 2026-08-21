@@ -719,14 +719,13 @@ class AssistKit_SOT_Admin
             + absint( $result['as_orphaned_logs_deleted'] ?? 0 );
 
         return sprintf(
-            /* translators: 1: date/time, 2: WordPress records, 3: WooCommerce records, 4: scheduled actions, 5: action logs, 6: optimized tables. */
-            esc_html__( 'Last run: %1$s. Removed %2$d WordPress record(s), %3$d WooCommerce record(s), %4$d scheduled action(s), and %5$d action log(s). Optimized %6$d table(s).', 'assistkit-site-optimizer-toolkit' ),
+            /* translators: 1: date/time, 2: WordPress records, 3: WooCommerce records, 4: scheduled actions, 5: action logs. */
+            esc_html__( 'Last run: %1$s. Removed %2$d WordPress record(s), %3$d WooCommerce record(s), %4$d scheduled action(s), and %5$d action log(s).', 'assistkit-site-optimizer-toolkit' ),
             $ran_at,
             $wordpress_deleted,
             $woocommerce_deleted,
             $actions_deleted,
-            $logs_deleted,
-            absint( $result['tables_optimized'] ?? 0 )
+            $logs_deleted
         );
     }
 

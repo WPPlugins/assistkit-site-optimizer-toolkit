@@ -5,7 +5,7 @@ jQuery(document).ready(function ($) {
 	var assistkitDbSettingsSaving = 0;
 	var assistkitDbBackupCallback = null;
 
-	const { __, _x, _n, _nx } = wp.i18n;
+	const { __, _x, _n, _nx, sprintf } = wp.i18n;
 
 	jQuery.fn.exists = function () { return this.length > 0; }
 
@@ -63,6 +63,108 @@ jQuery(document).ready(function ($) {
 
 	wpaOptimizerInitSettingsSections();
 
+	// Accessible internal navigation for the three Database tools.
+	function wpaOptimizerInitDatabaseTabs() {
+		var wrapper = $('[data-wpa-sot-database-tabs]');
+
+		if (!wrapper.length) {
+			return;
+		}
+
+		var tabs = wrapper.find('[data-wpa-sot-database-tab]');
+		var panels = wrapper.find('[data-wpa-sot-database-panel]');
+
+		function activateDatabaseTab(tabName, updateUrl, moveFocus) {
+			var tab = tabs.filter(function () {
+				return $(this).attr('data-wpa-sot-database-tab') === tabName;
+			}).first();
+
+			if (!tab.length) {
+				tabName = 'cleanup';
+				tab = tabs.filter('[data-wpa-sot-database-tab="cleanup"]');
+			}
+
+			tabs.removeClass('is-active').attr({'aria-selected': 'false', 'tabindex': '-1'});
+			tab.addClass('is-active').attr({'aria-selected': 'true', 'tabindex': '0'});
+			panels.prop('hidden', true);
+			panels.filter(function () {
+				return $(this).attr('data-wpa-sot-database-panel') === tabName;
+			}).prop('hidden', false);
+
+			if (moveFocus) {
+				tab.trigger('focus');
+			}
+
+			if (updateUrl && window.history && history.replaceState) {
+				try {
+					var url = new URL(window.location.href);
+					if (tabName === 'cleanup') {
+						url.searchParams.delete('database_tab');
+					} else {
+						url.searchParams.set('database_tab', tabName);
+					}
+					history.replaceState(null, '', url.pathname + url.search + url.hash);
+				} catch (error) {
+					// URL state is helpful but is not required for tab operation.
+				}
+			}
+
+			if (tabName === 'tables') {
+				wpaOptimizerLoadDatabaseTableManager();
+			} else if (tabName === 'options') {
+				wpaOptimizerLoadAutoloadManager();
+			}
+		}
+
+		tabs.on('click', function () {
+			activateDatabaseTab($(this).attr('data-wpa-sot-database-tab'), true, false);
+		});
+
+		tabs.on('keydown', function (event) {
+			var current = tabs.index(this);
+			var next = current;
+
+			if (event.key === 'ArrowRight') {
+				next = (current + 1) % tabs.length;
+			} else if (event.key === 'ArrowLeft') {
+				next = (current - 1 + tabs.length) % tabs.length;
+			} else if (event.key === 'Home') {
+				next = 0;
+			} else if (event.key === 'End') {
+				next = tabs.length - 1;
+			} else {
+				return;
+			}
+
+			event.preventDefault();
+			activateDatabaseTab(tabs.eq(next).attr('data-wpa-sot-database-tab'), true, true);
+		});
+
+		var initialTab = 'cleanup';
+		try {
+			initialTab = (new URL(window.location.href)).searchParams.get('database_tab') || 'cleanup';
+		} catch (error) {
+			initialTab = 'cleanup';
+		}
+
+		activateDatabaseTab(initialTab, false, false);
+
+		$(document).on('assistkit:sot:section', function (event, section) {
+			if (section !== 'database') {
+				return;
+			}
+
+			var activeTab = tabs.filter('.is-active').attr('data-wpa-sot-database-tab');
+			if (activeTab === 'tables') {
+				wpaOptimizerLoadDatabaseTableManager();
+			} else if (activeTab === 'options') {
+				wpaOptimizerLoadAutoloadManager();
+			}
+		});
+	}
+
+	wpaOptimizerInitDatabaseTabs();
+
 	// Keep WordPress and third-party admin notices above the AssistKit dashboard.
 	function wpaOptimizerRelocateAdminNotices() {
 		var container = $('[data-wpa-sot-admin-notices]');
@@ -115,14 +217,19 @@ jQuery(document).ready(function ($) {
 
 	function wpaOptimizerShowBackupDialog(mode, callback) {
 		var dialog = document.querySelector('[data-wpa-sot-backup-dialog]');
+		var message = __('Database cleanup permanently removes the selected WordPress, WooCommerce, and Scheduled Actions records. We recommend creating a current database backup before continuing.', 'assistkit-site-optimizer-toolkit');
+		var confirmLabel = __('Run Cleanup Now', 'assistkit-site-optimizer-toolkit');
 
-		var isSchedule = mode === 'schedule';
-		var message = isSchedule
-			? __('Enabling the daily schedule allows AssistKit to permanently remove the selected WordPress, WooCommerce, and Scheduled Actions records each day. We recommend creating a current database backup before enabling it.', 'assistkit-site-optimizer-toolkit')
-			: __('Database optimization permanently removes the selected WordPress, WooCommerce, and Scheduled Actions records. We recommend creating a current database backup before continuing.', 'assistkit-site-optimizer-toolkit');
-		var confirmLabel = isSchedule
-			? __('Enable Daily Optimization', 'assistkit-site-optimizer-toolkit')
-			: __('Run Optimization Now', 'assistkit-site-optimizer-toolkit');
+		if (mode === 'schedule') {
+			message = __('Enabling the daily schedule allows AssistKit to permanently remove the selected WordPress, WooCommerce, and Scheduled Actions records each day. We recommend creating a current database backup before enabling it.', 'assistkit-site-optimizer-toolkit');
+			confirmLabel = __('Enable Daily Cleanup', 'assistkit-site-optimizer-toolkit');
+		} else if (mode === 'engine_conversion') {
+			message = __('Changing a storage engine rebuilds each selected table and can temporarily lock it. Confirm that you have a current database backup and enough free disk space before continuing.', 'assistkit-site-optimizer-toolkit');
+			confirmLabel = __('Convert Selected Tables', 'assistkit-site-optimizer-toolkit');
+		} else if (mode === 'table_optimize') {
+			message = __('Optimizing tables can rebuild them and may temporarily use additional disk space or locks. Confirm that you have a current database backup before continuing.', 'assistkit-site-optimizer-toolkit');
+			confirmLabel = __('Optimize Tables', 'assistkit-site-optimizer-toolkit');
+		}
 
 		assistkitDbBackupCallback = callback;
 
@@ -139,7 +246,7 @@ jQuery(document).ready(function ($) {
 			'<p>' + wpaOptimizerEscapeHtml(message) + '</p>' +
 			'<div class="wpa-sot-backup-dialog__note">' +
 				'<strong>' + __('Before you continue', 'assistkit-site-optimizer-toolkit') + '</strong>' +
-				'<span>' + __('Confirm that you have a recent database backup you can restore if a cleanup causes an unexpected issue.', 'assistkit-site-optimizer-toolkit') + '</span>' +
+				'<span>' + __('Confirm that you have a recent database backup you can restore if database maintenance causes an unexpected issue.', 'assistkit-site-optimizer-toolkit') + '</span>' +
 			'</div>' +
 			'<div class="wpa-sot-backup-dialog__actions">' +
 				'<button type="button" class="button" data-wpa-sot-backup-cancel>' + __('Cancel', 'assistkit-site-optimizer-toolkit') + '</button>' +
@@ -494,7 +601,6 @@ jQuery(document).ready(function ($) {
 				steps.push(__('Cleaning selected scheduled actions', 'assistkit-site-optimizer-toolkit'));
 			}
 
-			steps.push(__('Optimizing selected database tables', 'assistkit-site-optimizer-toolkit'));
 			steps.push(__('Saving cleanup report', 'assistkit-site-optimizer-toolkit'));
 
 			return steps;
@@ -646,7 +752,7 @@ jQuery(document).ready(function ($) {
 			});
 		}
 
-		// Run database optimization immediately from the Database settings card.
+		// Run database cleanup immediately from the Database settings card.
 		$('.wpa-sot-run-db-now').on('click', function (event) {
 			event.preventDefault();
 
@@ -661,6 +767,269 @@ jQuery(document).ready(function ($) {
 			});
 		});
 
+		function wpaOptimizerLoadDatabaseTableManager() {
+			var panel = $('[data-wpa-sot-database-panel="tables"]');
+			var loader = panel.find('[data-assistkit-sot-table-loader]');
+
+			if (!loader.length || loader.data('loading')) {
+				return;
+			}
+
+			if (panel.prop('hidden') || !panel.closest('[data-wpa-sot-panel="database"]').hasClass('is-active')) {
+				return;
+			}
+
+			loader.data('loading', true).attr('aria-busy', 'true');
+
+			$.ajax({
+				url: mcss_params.ajaxurl,
+				type: 'POST',
+				dataType: 'JSON',
+				data: {
+					action: 'assistkit_sot_load_database_table_manager',
+					mcss_nonce: $('input[name=mcss_nonce]').val()
+				},
+				error: function () {
+					loader.removeData('loading').attr('aria-busy', 'false');
+					loader.find('.assistkit-sot-table-loading').addClass('is-error').html(
+						'<div>' +
+							'<strong>' + __('The database table scan could not be completed.', 'assistkit-site-optimizer-toolkit') + '</strong>' +
+							'<span>' + __('Refresh the page or try the scan again.', 'assistkit-site-optimizer-toolkit') + '</span>' +
+							'<button type="button" class="button button-secondary" data-wpa-sot-table-refresh>' + __('Try Again', 'assistkit-site-optimizer-toolkit') + '</button>' +
+						'</div>'
+					);
+				},
+				success: function (data) {
+					if (data && data.status === 'success' && data.html) {
+						loader.replaceWith(data.html);
+						wpaOptimizerUpdateTableConversionButton();
+						return;
+					}
+
+					loader.removeData('loading').attr('aria-busy', 'false');
+					loader.find('.assistkit-sot-table-loading').addClass('is-error').html(
+						'<div>' +
+							'<strong>' + __('The database table scan could not be completed.', 'assistkit-site-optimizer-toolkit') + '</strong>' +
+							'<span>' + wpaOptimizerEscapeHtml((data && data.message) || __('Refresh the page or try the scan again.', 'assistkit-site-optimizer-toolkit')) + '</span>' +
+							'<button type="button" class="button button-secondary" data-wpa-sot-table-refresh>' + __('Try Again', 'assistkit-site-optimizer-toolkit') + '</button>' +
+						'</div>'
+					);
+				}
+			});
+		}
+
+		function wpaOptimizerResetDatabaseTableManager() {
+			var panel = $('[data-wpa-sot-database-panel="tables"]');
+			panel.html(
+				'<section class="assistkit-sot-table-manager assistkit-sot-table-manager--loading" data-assistkit-sot-table-loader aria-busy="true">' +
+					'<div class="assistkit-sot-table-heading"><div>' +
+						'<h2>' + __('Table Optimization', 'assistkit-site-optimizer-toolkit') + '</h2>' +
+						'<p>' + __('Review table engines, optimize WordPress tables manually, and convert eligible MyISAM tables to InnoDB.', 'assistkit-site-optimizer-toolkit') + '</p>' +
+					'</div></div>' +
+					'<div class="assistkit-sot-table-loading" role="status" aria-live="polite">' +
+						'<span class="spinner is-active" aria-hidden="true"></span><div>' +
+							'<strong>' + __('Checking database tables…', 'assistkit-site-optimizer-toolkit') + '</strong>' +
+							'<span>' + __('AssistKit is reading table engines, sizes, and index compatibility.', 'assistkit-site-optimizer-toolkit') + '</span>' +
+						'</div>' +
+					'</div>' +
+				'</section>'
+			);
+			wpaOptimizerLoadDatabaseTableManager();
+		}
+
+		function wpaOptimizerUpdateTableConversionButton() {
+			var manager = $('[data-assistkit-sot-table-manager]');
+			var button = manager.find('.wpa-sot-convert-tables');
+			var checkboxes = manager.find('.wpa-sot-table-engine-checkbox:not(:disabled)');
+			var selected = checkboxes.filter(':checked').length;
+			var selectAll = manager.find('.wpa-sot-table-select-all');
+
+			if (!button.length) {
+				return;
+			}
+
+			button.prop('disabled', selected === 0);
+			selectAll.prop('disabled', checkboxes.length === 0);
+			selectAll.prop('checked', checkboxes.length > 0 && selected === checkboxes.length);
+			selectAll.prop('indeterminate', selected > 0 && selected < checkboxes.length);
+
+			if (selected === 0) {
+				button.text(__('Select Tables to Convert', 'assistkit-site-optimizer-toolkit'));
+			} else if (selected === checkboxes.length) {
+				button.text(sprintf(_n('Convert %d Table to InnoDB', 'Convert All %d Tables to InnoDB', selected, 'assistkit-site-optimizer-toolkit'), selected));
+			} else {
+				button.text(sprintf(_n('Convert %d Selected Table to InnoDB', 'Convert %d Selected Tables to InnoDB', selected, 'assistkit-site-optimizer-toolkit'), selected));
+			}
+		}
+
+		function wpaOptimizerTableRowStatus(manager, tableName, status, message) {
+			var statusElement = manager.find('[data-wpa-sot-table-status]').filter(function () {
+				return $(this).attr('data-wpa-sot-table-status') === tableName;
+			}).first();
+
+			if (!statusElement.length) {
+				return;
+			}
+
+			statusElement.removeClass('is-working is-converted is-optimized is-skipped is-failed')
+				.addClass('is-' + status)
+				.text(message || status);
+		}
+
+		function wpaOptimizerRunTableQueue(operation, tableNames, button) {
+			var manager = button.closest('[data-assistkit-sot-table-manager]');
+			var progress = manager.find('[data-wpa-sot-table-progress]');
+			var progressBar = progress.find('progress');
+			var progressTitle = progress.find('[data-wpa-sot-table-progress-title]');
+			var progressMessage = progress.find('[data-wpa-sot-table-progress-message]');
+			var refreshButton = progress.find('[data-wpa-sot-table-refresh]');
+			var controls = manager.find('.wpa-sot-table-engine-checkbox, .wpa-sot-table-select-all, .wpa-sot-convert-tables, .wpa-sot-optimize-tables');
+			var counts = {converted: 0, optimized: 0, skipped: 0, failed: 0};
+			var requestAction = operation === 'convert' ? 'assistkit_sot_convert_database_table' : 'assistkit_sot_optimize_database_table';
+			var index = 0;
+
+			if (!tableNames.length) {
+				return;
+			}
+
+			controls.each(function () {
+				$(this).data('wpa-sot-was-disabled', $(this).prop('disabled'));
+			}).prop('disabled', true);
+			manager.attr('aria-busy', 'true').addClass('is-working');
+			progress.prop('hidden', false).removeClass('is-success is-warning is-error');
+			refreshButton.prop('hidden', true);
+			progressBar.attr('max', tableNames.length).val(0);
+			progressTitle.text(operation === 'convert' ? __('Converting tables to InnoDB…', 'assistkit-site-optimizer-toolkit') : __('Optimizing database tables…', 'assistkit-site-optimizer-toolkit'));
+			progressMessage.text(sprintf(__('Starting %1$d table(s). Keep this page open until the process finishes.', 'assistkit-site-optimizer-toolkit'), tableNames.length));
+
+			function finishQueue() {
+				var message;
+
+				manager.attr('aria-busy', 'false').removeClass('is-working');
+				controls.each(function () {
+					var control = $(this);
+					control.prop('disabled', !!control.data('wpa-sot-was-disabled'));
+					control.removeData('wpa-sot-was-disabled');
+				});
+
+				if (operation === 'convert') {
+					manager.find('[data-wpa-sot-table-row].is-complete .wpa-sot-table-engine-checkbox').prop({checked: false, disabled: true});
+					message = sprintf(__('Finished: %1$d converted, %2$d skipped, and %3$d failed.', 'assistkit-site-optimizer-toolkit'), counts.converted, counts.skipped, counts.failed);
+				} else {
+					message = sprintf(__('Finished: %1$d optimized and %2$d failed.', 'assistkit-site-optimizer-toolkit'), counts.optimized, counts.failed);
+				}
+
+				progressBar.val(tableNames.length);
+				progressTitle.text(counts.failed ? __('Table maintenance finished with errors', 'assistkit-site-optimizer-toolkit') : __('Table maintenance complete', 'assistkit-site-optimizer-toolkit'));
+				progressMessage.text(message);
+				progress.addClass(counts.failed ? (counts.failed === tableNames.length ? 'is-error' : 'is-warning') : 'is-success');
+				refreshButton.prop('hidden', false);
+				wpaOptimizerUpdateTableConversionButton();
+
+				$('.assistkit_sot_optimizer-form-feedback').alertify({
+					type: counts.failed ? 'error' : 'success',
+					content: message
+				});
+			}
+
+			function runNextTable() {
+				if (index >= tableNames.length) {
+					finishQueue();
+					return;
+				}
+
+				var tableName = tableNames[index];
+				var result = null;
+				progressMessage.text(sprintf(__('Processing %1$d of %2$d: %3$s', 'assistkit-site-optimizer-toolkit'), index + 1, tableNames.length, tableName));
+				wpaOptimizerTableRowStatus(manager, tableName, 'working', __('Working…', 'assistkit-site-optimizer-toolkit'));
+
+				$.ajax({
+					url: mcss_params.ajaxurl,
+					type: 'POST',
+					dataType: 'JSON',
+					data: {
+						action: requestAction,
+						mcss_nonce: $('input[name=mcss_nonce]').val(),
+						table_name: tableName
+					}
+				}).done(function (data) {
+					result = data && data.result ? data.result : {
+						status: 'failed',
+						message: (data && data.message) || __('The database server did not return a valid result.', 'assistkit-site-optimizer-toolkit')
+					};
+				}).fail(function () {
+					result = {
+						status: 'failed',
+						message: __('The request could not be completed. Check the connection and try this table again.', 'assistkit-site-optimizer-toolkit')
+					};
+				}).always(function () {
+					result = result || {status: 'failed', message: __('The table request did not complete.', 'assistkit-site-optimizer-toolkit')};
+					var status = Object.prototype.hasOwnProperty.call(counts, result.status) ? result.status : 'failed';
+					counts[status]++;
+					wpaOptimizerTableRowStatus(manager, tableName, status, result.message || status);
+
+					if (operation === 'convert' && (status === 'converted' || status === 'skipped')) {
+						manager.find('[data-wpa-sot-table-row]').filter(function () {
+							return $(this).attr('data-wpa-sot-table-row') === tableName;
+						}).addClass('is-complete');
+					}
+
+					index++;
+					progressBar.val(index);
+					runNextTable();
+				});
+			}
+
+			runNextTable();
+		}
+
+		$(document).on('click', '[data-wpa-sot-table-refresh]', function (event) {
+			event.preventDefault();
+			wpaOptimizerResetDatabaseTableManager();
+		});
+
+		$(document).on('change', '.wpa-sot-table-engine-checkbox', function () {
+			wpaOptimizerUpdateTableConversionButton();
+		});
+
+		$(document).on('change', '.wpa-sot-table-select-all', function () {
+			var manager = $(this).closest('[data-assistkit-sot-table-manager]');
+			manager.find('.wpa-sot-table-engine-checkbox:not(:disabled)').prop('checked', $(this).is(':checked'));
+			wpaOptimizerUpdateTableConversionButton();
+		});
+
+		$(document).on('click', '.wpa-sot-convert-tables', function (event) {
+			event.preventDefault();
+			var button = $(this);
+			var tableNames = button.closest('[data-assistkit-sot-table-manager]').find('.wpa-sot-table-engine-checkbox:checked:not(:disabled)').map(function () {
+				return $(this).val();
+			}).get();
+
+			if (!tableNames.length) {
+				return;
+			}
+
+			wpaOptimizerShowBackupDialog('engine_conversion', function () {
+				wpaOptimizerRunTableQueue('convert', tableNames, button);
+			});
+		});
+
+		$(document).on('click', '.wpa-sot-optimize-tables', function (event) {
+			event.preventDefault();
+			var button = $(this);
+			var tableNames = button.closest('[data-assistkit-sot-table-manager]').find('[data-wpa-sot-all-tables] [data-wpa-sot-table-name]').map(function () {
+				return $(this).attr('data-wpa-sot-table-name');
+			}).get();
+
+			if (!tableNames.length) {
+				return;
+			}
+
+			wpaOptimizerShowBackupDialog('table_optimize', function () {
+				wpaOptimizerRunTableQueue('optimize', tableNames, button);
+			});
+		});
+
 			function wpaOptimizerLoadAutoloadManager() {
 				var loader = $('[data-assistkit-sot-autoload-loader]');
 
@@ -668,7 +1037,7 @@ jQuery(document).ready(function ($) {
 					return;
 				}
 
-				if (!loader.closest('[data-wpa-sot-panel="database"]').hasClass('is-active')) {
+				if (loader.closest('[data-wpa-sot-database-panel="options"]').prop('hidden') || !loader.closest('[data-wpa-sot-panel="database"]').hasClass('is-active')) {
 					return;
 				}
 

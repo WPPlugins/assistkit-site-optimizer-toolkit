@@ -397,10 +397,9 @@ class AssistKit_SOT_Ajax
             + absint( $result['as_orphaned_logs_deleted'] ?? 0 );
 
         $message = sprintf(
-            /* translators: 1: deleted records count, 2: optimized tables count. */
-            esc_html__( 'Database optimization complete. %1$d cleanup item(s) removed and %2$d table(s) optimized.', 'assistkit-site-optimizer-toolkit' ),
-            $deleted_total,
-            absint( $result['tables_optimized'] ?? 0 )
+            /* translators: %d: deleted records count. */
+            esc_html__( 'Database cleanup complete. %d record(s) removed.', 'assistkit-site-optimizer-toolkit' ),
+            $deleted_total
         );
 
         wp_send_json(
@@ -409,6 +408,148 @@ class AssistKit_SOT_Ajax
                 'message'  => $message,
                 'summary'  => $result,
                 'last_run' => AssistKit_SOT_Admin::assistkit_sot_format_database_optimization_summary( $result ),
+            )
+        );
+    }
+
+    /**
+     * Load database table metadata when the Tables tab is opened.
+     *
+     * @return void
+     */
+    public function assistkit_sot_load_database_table_manager()
+    {
+        if ( ! is_admin() ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Invalid request.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        if ( ! check_ajax_referer( 'assistkit_sot_nonce', 'mcss_nonce', false ) || ! current_user_can( 'manage_options' ) ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Invalid nonce value. Please refresh the page and try again.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        if ( ! class_exists( 'AssistKit_SOT_Database_Table_Optimizer' ) ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'The database table manager could not be loaded.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        ob_start();
+        AssistKit_SOT_Database_Table_Optimizer::render_panel();
+        $html = ob_get_clean();
+
+        wp_send_json(
+            array(
+                'status' => 'success',
+                'html'   => $html,
+            )
+        );
+    }
+
+    /**
+     * Convert one verified MyISAM table to InnoDB.
+     *
+     * @return void
+     */
+    public function assistkit_sot_convert_database_table()
+    {
+        if ( ! is_admin() ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Invalid request.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        if ( ! check_ajax_referer( 'assistkit_sot_nonce', 'mcss_nonce', false ) || ! current_user_can( 'manage_options' ) ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Invalid nonce value. Please refresh the page and try again.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        if ( ! class_exists( 'AssistKit_SOT_Database_Table_Optimizer' ) ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'The database table manager could not be loaded.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        $table_name = isset( $_POST['table_name'] ) && is_string( $_POST['table_name'] )
+            ? sanitize_text_field( wp_unslash( $_POST['table_name'] ) )
+            : '';
+        $result     = AssistKit_SOT_Database_Table_Optimizer::convert_table( $table_name );
+
+        wp_send_json(
+            array(
+                'status'  => 'failed' === ( $result['status'] ?? '' ) ? 'error' : 'success',
+                'message' => $result['message'] ?? esc_html__( 'The table conversion did not return a result.', 'assistkit-site-optimizer-toolkit' ),
+                'result'  => $result,
+            )
+        );
+    }
+
+    /**
+     * Optimize one verified WordPress base table.
+     *
+     * @return void
+     */
+    public function assistkit_sot_optimize_database_table()
+    {
+        if ( ! is_admin() ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Invalid request.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        if ( ! check_ajax_referer( 'assistkit_sot_nonce', 'mcss_nonce', false ) || ! current_user_can( 'manage_options' ) ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'Invalid nonce value. Please refresh the page and try again.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        if ( ! class_exists( 'AssistKit_SOT_Database_Table_Optimizer' ) ) {
+            wp_send_json(
+                array(
+                    'status'  => 'error',
+                    'message' => esc_html__( 'The database table manager could not be loaded.', 'assistkit-site-optimizer-toolkit' ),
+                )
+            );
+        }
+
+        $table_name = isset( $_POST['table_name'] ) && is_string( $_POST['table_name'] )
+            ? sanitize_text_field( wp_unslash( $_POST['table_name'] ) )
+            : '';
+        $result     = AssistKit_SOT_Database_Table_Optimizer::optimize_table( $table_name );
+
+        wp_send_json(
+            array(
+                'status'  => 'failed' === ( $result['status'] ?? '' ) ? 'error' : 'success',
+                'message' => $result['message'] ?? esc_html__( 'The table optimization did not return a result.', 'assistkit-site-optimizer-toolkit' ),
+                'result'  => $result,
             )
         );
     }

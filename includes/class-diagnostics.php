@@ -25,7 +25,7 @@ class AssistKit_SOT_Diagnostics {
     /**
      * Cached result schema version.
      */
-    const CACHE_SCHEMA_VERSION = 4;
+    const CACHE_SCHEMA_VERSION = 5;
 
     /**
      * Return cached diagnostics when available.
@@ -131,6 +131,9 @@ class AssistKit_SOT_Diagnostics {
             __( 'Database server version', 'assistkit-site-optimizer-toolkit' ),
             __( 'WordPress could not run the database server test on this installation.', 'assistkit-site-optimizer-toolkit' )
         );
+        if ( class_exists( 'AssistKit_SOT_Database_Table_Optimizer' ) ) {
+            $results[] = AssistKit_SOT_Database_Table_Optimizer::get_diagnostic_result();
+        }
         $results[] = self::get_max_upload_size_result();
         $results[] = self::get_max_post_size_result();
         $results[] = self::get_max_execution_time_result();
