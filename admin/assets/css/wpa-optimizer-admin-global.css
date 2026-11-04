@@ -1,4 +1,5 @@
-#contextual-help-link-wrap {
+/* A notice may carry more than one severity class; keep warning/error notices. */
+.notice.notice-info:not(.notice-warning):not(.notice-error):not(.error):not(.update-nag) {
     display: none !important;
 }
 

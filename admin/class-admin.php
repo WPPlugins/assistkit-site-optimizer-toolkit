@@ -620,7 +620,6 @@ class AssistKit_SOT_Admin
         // Optimize Heartbeat API in wp-admin.
         if ( get_option( 'assistkit_sot_optimize_heartbeat', 0 ) ) {
             add_filter( 'heartbeat_settings', array( $this, 'assistkit_sot_optimize_heartbeat_settings' ) );
-            add_action( 'admin_enqueue_scripts', array( $this, 'assistkit_sot_disable_heartbeat_on_post_editor' ), 99 );
         }
 
         // Hide WordPress version number from generator output and asset URLs.
@@ -764,21 +763,23 @@ class AssistKit_SOT_Admin
 
     public function assistkit_sot_optimize_heartbeat_settings( $settings )
     {
-        $settings['interval'] = 60;
-        return $settings;
-    }
-
-    public function assistkit_sot_disable_heartbeat_on_post_editor()
-    {
         $screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 
-        if ( ! $screen ) {
-            return;
+        // Preserve core autosave, post locks, nonce renewal, and session checks.
+        // Logged-in frontend builders must also retain their own settings.
+        if ( ! is_admin() || ! $screen ) {
+            return $settings;
         }
 
-        if ( in_array( $screen->base, array( 'post', 'post-new' ), true ) ) {
-            wp_deregister_script( 'heartbeat' );
+        if (
+            in_array( $screen->base, array( 'post', 'post-new', 'site-editor', 'customize' ), true )
+            || ( method_exists( $screen, 'is_block_editor' ) && $screen->is_block_editor() )
+        ) {
+            return $settings;
         }
+
+        $settings['interval'] = min( 120, max( 60, isset( $settings['interval'] ) ? (int) $settings['interval'] : 60 ) );
+        return $settings;
     }
 
     public function assistkit_sot_remove_wp_version_from_asset_url( $src )
@@ -1216,10 +1217,20 @@ class AssistKit_SOT_Admin
             return;
         }
 
-        if ( get_option( 'assistkit_sot_hide_admin_help_tab', 0 ) || get_option( 'assistkit_sot_hide_admin_alerts', 0 ) ) {
+        if ( get_option( 'assistkit_sot_hide_admin_alerts', 0 ) ) {
             wp_enqueue_style(
                 'assistkit-site-optimizer-toolkit-admin-global',
                 plugin_dir_url( __FILE__ ) . 'assets/css/wpa-optimizer-admin-global.css',
+                array(),
+                $this->version,
+                'all'
+            );
+        }
+
+        if ( get_option( 'assistkit_sot_hide_admin_help_tab', 0 ) ) {
+            wp_enqueue_style(
+                'assistkit-site-optimizer-toolkit-admin-help-hidden',
+                plugin_dir_url( __FILE__ ) . 'assets/css/wpa-optimizer-admin-help-hidden.css',
                 array(),
                 $this->version,
                 'all'

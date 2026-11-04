@@ -24,6 +24,8 @@ class AssistKit_SOT
         $this->plugin_name  = 'assistkit-site-optimizer-toolkit';
 
         $this->load_dependencies();
+        // Register immediately, including on frontend, REST, cron, and CLI requests.
+        new AssistKit_SOT_User_Privilege_Alerts();
         AssistKit_SOT_Activator::migrate_legacy_options();
         $this->set_locale();
         $this->define_admin_hooks();
@@ -42,6 +44,7 @@ class AssistKit_SOT
     {
         require_once plugin_dir_path( dirname(__FILE__) ) . 'includes/class-activator.php';
         require_once plugin_dir_path( dirname(__FILE__) ) . 'includes/class-loader.php';
+        require_once plugin_dir_path( dirname(__FILE__) ) . 'includes/class-user-privilege-alerts.php';
         require_once plugin_dir_path( dirname(__FILE__) ) . 'includes/class-i18n.php';
         require_once plugin_dir_path( dirname(__FILE__) ) . 'admin/class-admin.php';
         require_once plugin_dir_path( dirname(__FILE__) ) . 'admin/class-admin-menu.php';

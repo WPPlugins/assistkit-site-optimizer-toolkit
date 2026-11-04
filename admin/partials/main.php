@@ -92,7 +92,7 @@ $assistkit_sot_sections = array(
                 'id'          => 'assistkit_sot_hide_admin_alerts',
                 'type'        => 'checkbox',
                 'title'       => esc_html__('Hide Persistent Admin Alerts', 'assistkit-site-optimizer-toolkit'),
-                'description' => esc_html__('Hide admin alerts related to plugins and themes, such as success messages and notices.', 'assistkit-site-optimizer-toolkit'),
+                'description' => esc_html__('Hide informational notices, success messages, and selected persistent plugin or theme alerts.', 'assistkit-site-optimizer-toolkit'),
             ),
             array(
                 'id'          => 'assistkit_sot_disable_pswd_changed_email',
@@ -176,8 +176,14 @@ $assistkit_sot_sections = array(
     ),
     'security'      => array(
         'label'       => esc_html__('Security', 'assistkit-site-optimizer-toolkit'),
-        'description' => esc_html__('Harden common WordPress endpoints, editor access, headers, author archives, and Apache/LiteSpeed file access rules.', 'assistkit-site-optimizer-toolkit'),
+        'description' => esc_html__('Monitor privileged user access and harden common WordPress endpoints, editor access, headers, author archives, and Apache/LiteSpeed file access rules.', 'assistkit-site-optimizer-toolkit'),
         'fields'      => array(
+            array(
+                'id'          => 'assistkit_sot_user_privilege_alerts',
+                'type'        => 'privilege_alerts',
+                'title'       => esc_html__('User Privilege Alerts', 'assistkit-site-optimizer-toolkit'),
+                'description' => esc_html__('Automatically email the site administrator when a new or existing account gains permission to manage site settings or install plugins, including changes made by plugins and custom code.', 'assistkit-site-optimizer-toolkit'),
+            ),
             array(
                 'id'          => 'assistkit_sot_disable_editor',
                 'type'        => 'checkbox',
@@ -266,7 +272,7 @@ $assistkit_sot_sections = array(
                 'id'          => 'assistkit_sot_optimize_heartbeat',
                 'type'        => 'checkbox',
                 'title'       => esc_html__('Optimize Heartbeat API', 'assistkit-site-optimizer-toolkit'),
-                'description' => esc_html__('Disable Heartbeat on the frontend, reduce the frequency in wp-admin, and disable it on post editor screens.', 'assistkit-site-optimizer-toolkit'),
+                'description' => esc_html__('Reduce Heartbeat frequency on other admin screens and unnecessary activity for logged-out visitors. Keep normal Heartbeat behaviour in editors and for logged-in users on the frontend.', 'assistkit-site-optimizer-toolkit'),
             ),
             array(
                 'id'          => 'assistkit_sot_disable_rss_feeds',
@@ -410,7 +416,7 @@ $assistkit_sot_section_overview = array(
     ),
     'security'      => array(
         'label'       => esc_html__('Security', 'assistkit-site-optimizer-toolkit'),
-        'description' => esc_html__('Harden common WordPress entry points, sensitive files, author archives, comments, and headers.', 'assistkit-site-optimizer-toolkit'),
+        'description' => esc_html__('Monitor privileged user access and harden common WordPress entry points, sensitive files, author archives, comments, and headers.', 'assistkit-site-optimizer-toolkit'),
         'url'         => admin_url('admin.php?page=assistkit-site-optimizer-toolkit#wpa-sot-section-security'),
         'internal'    => true,
     ),
@@ -478,6 +484,31 @@ $assistkit_sot_render_setting_card = static function ($assistkit_sot_field) use 
                 <button type="button" class="button button-secondary wpa-sot-update-admin-email">
                     <?php echo esc_html__('Update Admin Email', 'assistkit-site-optimizer-toolkit'); ?>
                 </button>
+            </div>
+        </article>
+    <?php
+        return;
+    endif;
+
+    if ('privilege_alerts' === $type) :
+        $assistkit_sot_alert_email = get_option('admin_email');
+    ?>
+        <article class="wpa-sot-setting-card">
+            <div class="wpa-sot-setting-card-body">
+                <h3><?php echo esc_html($assistkit_sot_field['title']); ?></h3>
+                <p><?php echo esc_html($assistkit_sot_field['description']); ?></p>
+            </div>
+            <div class="wpa-sot-setting-card-control">
+                <span class="wpa-sot-status-pill is-active"><?php echo esc_html__('Always active', 'assistkit-site-optimizer-toolkit'); ?></span>
+                <p class="wpa-sot-card-note">
+                    <?php
+                    printf(
+                        /* translators: %s: WordPress administration email address. */
+                        esc_html__('Alerts are sent to the administration email: %s', 'assistkit-site-optimizer-toolkit'),
+                        esc_html($assistkit_sot_alert_email)
+                    );
+                    ?>
+                </p>
             </div>
         </article>
     <?php

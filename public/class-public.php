@@ -564,14 +564,15 @@ class AssistKit_SOT_Public
     }
 
     /**
-     * Disable Heartbeat API on the front end.
+     * Remove unnecessary guest Heartbeat requests without breaking dependencies.
      *
      * @access public
      *********************/
     public function assistkit_sot_disable_frontend_heartbeat()
     {
-        if ( ! is_admin() ) {
-            wp_deregister_script( 'heartbeat' );
+        if ( ! is_admin() && ! is_user_logged_in() ) {
+            // Keep the registration: another script may need Heartbeat as a dependency.
+            wp_dequeue_script( 'heartbeat' );
         }
     }
 

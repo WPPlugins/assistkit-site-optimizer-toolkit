@@ -5,7 +5,7 @@ Tags: admin, dashboard, optimization, tools, tweaks
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.3.0
+Stable tag: 3.4.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -132,6 +132,7 @@ Disable Gutenberg Scripts
 
 Reduce attack surface and improve website security with simple one-click controls.
 
+Always-on user privilege alerts to the WordPress administration email
 Disable XML-RPC
 Hide WordPress version information
 Disable author archives
@@ -144,6 +145,10 @@ Restrict public REST API access with compatibility exceptions
 Prevent code execution in the public 'Uploads' folder
 Disable directory browsing
 Protect sensitive files
+
+User Privilege Alerts require no configuration. AssistKit emails the site administration address when an account gains manage_options or install_plugins through a direct grant or a role, including changes made programmatically through WordPress. Existing privileged accounts form the initial baseline without generating historical alerts. Grants in one request are combined per account, and failed mail attempts are retained for automatic retry.
+
+An hourly WP-Cron check compares stored privileges to the baseline to detect persistent database changes that bypass WordPress hooks. Its timing depends on the site's cron runner. Temporary runtime capability filters, changes made and reversed between scans without hooks, and code that disables monitoring or mail cannot be guaranteed detectable. This feature reports permission grants; it does not block them or determine whether a change was authorized.
 
 = Design Tweaks =
 
@@ -247,10 +252,29 @@ Save your settings.
 
 == Upgrade Notice ==
 
+= 3.4.1 =
+Extends Hide Persistent Admin Alerts to informational notices and separates notice hiding from the Help-tab setting.
+
+= 3.4.0 =
+Adds automatic user privilege alerts and preserves Heartbeat in post editors, the Site Editor, Customizer, and logged-in frontend editing sessions.
+
 = 3.3.0 =
 Adds focused Database tabs, manual table optimization, and guarded bulk MyISAM-to-InnoDB conversion.
 
 == Changelog ==
+
+= 3.4.1 - November 3, 2026 =
+* Extended Hide Persistent Admin Alerts to .notice.notice-info, excluding elements that also carry notice-warning, notice-error, error, or update-nag classes from the new rule.
+* Kept the existing selected plugin/theme notice filters and the current setting; no additional options are required.
+* Separated the Help-tab stylesheet so enabling Hide Admin Help Tab does not also hide notices, and enabling notice hiding does not hide the Help tab.
+
+= 3.4.0 - October 19, 2026 =
+* Added always-on User Privilege Alerts to Security, with no settings and automatic delivery to the WordPress administration email address.
+* Detects new and existing accounts gaining manage_options or install_plugins through direct capabilities, role assignments, role definition changes, and programmatic WordPress metadata updates.
+* Added an initial baseline, hourly comparison of stored privileges, per-request alert grouping, retained events for temporary or deleted accounts, and automatic retries for failed email attempts.
+* Fixed Optimize Heartbeat API deregistering Heartbeat in post editors. Normal editor settings, autosave dependencies, post locking, nonce renewal, and authentication checks are preserved.
+* Kept logged-in frontend Heartbeat available for editing tools and page builders; guest optimization now dequeues Heartbeat without removing its script registration or breaking dependent scripts.
+* Updated the Heartbeat feature description to match its editor-safe behaviour.
 
 = 3.3.0 - August 18, 2026 =
 * Split the Database screen into focused Cleanup, Tables, and Options tabs, with table and option scans loaded only when opened.
