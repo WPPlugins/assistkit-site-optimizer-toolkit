@@ -54,6 +54,8 @@ class AssistKit_SOT
         require_once plugin_dir_path( dirname(__FILE__) ) . 'includes/class-autoload-options.php';
         require_once plugin_dir_path( dirname(__FILE__) ) . 'includes/class-database-optimizer.php';
         require_once plugin_dir_path( dirname(__FILE__) ) . 'includes/class-database-table-optimizer.php';
+        require_once plugin_dir_path( dirname(__FILE__) ) . 'includes/class-database-growth.php';
+        require_once plugin_dir_path( dirname(__FILE__) ) . 'includes/class-update-diagnostics.php';
         require_once plugin_dir_path( dirname(__FILE__) ) . 'includes/class-scheduled-task-health.php';
         require_once plugin_dir_path( dirname(__FILE__) ) . 'includes/class-diagnostics.php';
         require_once plugin_dir_path( dirname(__FILE__) ) . 'includes/class-last-updated.php';
@@ -95,6 +97,9 @@ class AssistKit_SOT
         $this->loader->add_action( 'plugins_loaded', $plugin_admin, 'assistkit_sot_set_standard_defines' );
         $this->loader->add_action( 'init', 'AssistKit_SOT_Scheduled_Task_Health', 'maybe_schedule' );
         $this->loader->add_action( AssistKit_SOT_Scheduled_Task_Health::CRON_HOOK, 'AssistKit_SOT_Scheduled_Task_Health', 'run_scheduled_scan' );
+        // Share the existing daily observation, independently of destructive cleanup settings.
+        $this->loader->add_action( AssistKit_SOT_Scheduled_Task_Health::CRON_HOOK, 'AssistKit_SOT_Database_Growth', 'observe', 15, 0 );
+        $this->loader->add_action( 'automatic_updates_complete', 'AssistKit_SOT_Update_Diagnostics', 'record_results' );
     }
 
     private function define_role_access_hooks()
@@ -136,6 +141,7 @@ class AssistKit_SOT
         $this->loader->add_action( 'wp_ajax_assistkit_sot_save_database_cleanup_item', $plugin_ajax_calls, 'assistkit_sot_save_database_cleanup_item' );
         $this->loader->add_action( 'wp_ajax_assistkit_sot_load_autoload_manager', $plugin_ajax_calls, 'assistkit_sot_load_autoload_manager' );
         $this->loader->add_action( 'wp_ajax_assistkit_sot_load_database_table_manager', $plugin_ajax_calls, 'assistkit_sot_load_database_table_manager' );
+        $this->loader->add_action( 'wp_ajax_assistkit_sot_load_database_growth', $plugin_ajax_calls, 'assistkit_sot_load_database_growth' );
         $this->loader->add_action( 'wp_ajax_assistkit_sot_convert_database_table', $plugin_ajax_calls, 'assistkit_sot_convert_database_table' );
         $this->loader->add_action( 'wp_ajax_assistkit_sot_optimize_database_table', $plugin_ajax_calls, 'assistkit_sot_optimize_database_table' );
         $this->loader->add_action( 'wp_ajax_assistkit_sot_set_option_autoload', $plugin_ajax_calls, 'assistkit_sot_set_option_autoload' );
@@ -161,6 +167,12 @@ class AssistKit_SOT
         $this->loader->add_action( 'wp_enqueue_scripts', $plugin_public, 'assistkit_sot_enqueue_public_scripts' );
         $this->loader->add_action( 'init', $plugin_public, 'assistkit_sot_disable_wordpress_defaults' );
         $this->loader->add_action( 'wp_default_scripts', $plugin_public, 'assistkit_sot_disable_jquery_migrate' );
+
+        if ( function_exists( 'wp_is_random_content_redirect_enabled' ) ) {
+            $this->loader->add_filter( 'wp_enable_random_content_redirect', 'AssistKit_SOT_Public', 'assistkit_sot_random_redirects' );
+            $this->loader->add_action( 'add_option_assistkit_sot_disable_random_redirects', 'AssistKit_SOT_Public', 'assistkit_sot_refresh_random_rules', 10, 2 );
+            $this->loader->add_action( 'update_option_assistkit_sot_disable_random_redirects', 'AssistKit_SOT_Public', 'assistkit_sot_refresh_random_rules', 10, 2 );
+        }
     }
 
 

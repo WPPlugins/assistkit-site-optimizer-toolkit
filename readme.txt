@@ -3,9 +3,9 @@
 Contributors: wpassist
 Tags: admin, dashboard, optimization, tools, tweaks
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.4.1
+Stable tag: 3.5.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -42,6 +42,12 @@ Maximum execution time, input time, and input variables
 AssistKit distinguishes informational configurations from actual problems. Different frontend and WordPress addresses, disabled visitor-triggered WP-Cron, and hidden search visibility are not automatically treated as failures when they may be intentional.
 
 
+= Automatic Update Diagnostics =
+
+Open System to see the background updater status, the configured core update policy and the installed plugins and themes selected for automatic updates. Review version control restrictions, including Git worktrees detected by WordPress 7.2. Existing controls let you review and remove saved plugin and theme selections.
+
+When WordPress reports an automatic update attempt, AssistKit records its time and the number of successful, failed and unconfirmed results. The latest summary may include up to three failed item names and error codes. It excludes download links and raw error messages. External maintenance services and manual updates may run independently.
+
 = CRON and Scheduled Task Health =
 
 Monitor WP-Cron events and Action Scheduler queues from a dedicated CRON screen without sorting through a raw list of technical hooks.
@@ -66,7 +72,7 @@ Reflect detected Scheduled Task Health problems in the Diagnostics Centre summar
 
 = Database Tools =
 
-Use focused Cleanup, Tables, and Options tabs without loading every database scan at once.
+Use the Cleanup, Tables, Options and Growth tabs to load each database tool when you need it.
 
 Configure post revision, trash, and auto-draft retention
 Choose which WordPress cleanup tasks run manually or on the daily schedule
@@ -85,6 +91,17 @@ Process conversions one table at a time with verification and a converted, skipp
 Optimize WordPress tables manually, one table at a time, after substantial database changes
 Keep table conversion and table optimization out of scheduled cleanup
 
+
+= Database Growth Monitor =
+
+Use Database → Growth to see estimated database size, autoloaded option size and which tables are growing fastest.
+
+* Compare the latest reading with the previous reading and measurements from 7 and 30 days earlier.
+* Review 90 days of charts and daily totals. Filter tables by name, likely source, new arrivals or unusual growth.
+* Follow a Diagnostics Centre recommendation directly to the Growth tab.
+* Take a reading immediately with Refresh now. This replaces today's reading.
+
+The existing daily WP-Cron health check collects these measurements even when database cleanup is off. The monitor stores local, non-autoloaded measurements of table names and sizes, timestamps, counts and aggregate autoload size. It does not store option values, inspect customer records, delete data or optimize tables. InnoDB allocation estimates may remain high after cleanup. A change in size alone does not establish a problem.
 
 = Autoloaded Options Manager =
 
@@ -119,6 +136,7 @@ Improve loading speed and Core Web Vitals with tools designed to reduce unnecess
 
 Optimize WooCommerce script loading
 Optimize WordPress Heartbeat API
+Optionally disable random content redirects such as /random/ on WordPress 7.2 or later
 Disable RSS feeds
 Disable self pingbacks
 Remove unnecessary header bloat
@@ -214,6 +232,14 @@ AssistKit does not write PHP debug constants or automatic update constants to co
 
 
 
+= When will I see growth comparisons? =
+
+The first daily check or the first visit to Growth saves a baseline. Subsequent readings add points to the charts. A dash indicates that no comparable reading exists for that date. New tables are identified by comparing names with the oldest available reading in the last 30 days. Likely sources are hints based on known table names and prefixes.
+
+= Will upgrading change my auto-update or permalink settings? =
+
+AssistKit leaves existing update choices in place. The Performance switch for random content redirects is off by default. Changing it refreshes WordPress rewrite rules without writing to .htaccess or changing your permalink structure.
+
 = Does the Autoloaded Options Manager delete plugin settings? =
 
 No. The manager changes only whether a selected option loads automatically on every request. The option value remains in the database, and AssistKit records the previous autoload state so it can be restored from the AssistKit Changes table. Protected WordPress options are not actionable.
@@ -252,6 +278,9 @@ Save your settings.
 
 == Upgrade Notice ==
 
+= 3.5.0 =
+Tested with WordPress 7.2. Adds daily database growth monitoring, clearer automatic update diagnostics and an optional control for random post redirects.
+
 = 3.4.1 =
 Extends Hide Persistent Admin Alerts to informational notices and separates notice hiding from the Help-tab setting.
 
@@ -262,6 +291,14 @@ Adds automatic user privilege alerts and preserves Heartbeat in post editors, th
 Adds focused Database tabs, manual table optimization, and guarded bulk MyISAM-to-InnoDB conversion.
 
 == Changelog ==
+
+= 3.5.0 - December 24, 2026 =
+* Tested with WordPress 7.2, including the updated admin icons and jQuery Migrate 3.6.
+* Added Database → Growth with daily measurements, size charts, table comparisons, likely sources, new table detection and 90-day retention.
+* Added recommendations for unusual database, table or autoload growth in the Diagnostics Centre.
+* Improved System → Update Management Status to distinguish the configured policy, current restrictions and most recent automatic update results.
+* Added Disable Random Content Redirects under Performance on WordPress 7.2 and later. The switch defaults to off.
+* Updated jQuery event handlers, query preparation, bounded plugin file reads and translation guidance.
 
 = 3.4.1 - November 3, 2026 =
 * Extended Hide Persistent Admin Alerts to .notice.notice-info, excluding elements that also carry notice-warning, notice-error, error, or update-nag classes from the new rule.

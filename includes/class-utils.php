@@ -121,6 +121,7 @@ class AssistKit_SOT_Utils
                 'assistkit_sot_add_last_updated_column'     => self::assistkit_sot_get_option( 'assistkit_sot_add_last_updated_column' ),
                 'assistkit_sot_add_last_login_column'       => self::assistkit_sot_get_option( 'assistkit_sot_add_last_login_column' ),
                 'assistkit_sot_optimize_heartbeat'         => self::assistkit_sot_get_option( 'assistkit_sot_optimize_heartbeat' ),
+                'assistkit_sot_disable_random_redirects'   => self::assistkit_sot_get_option( 'assistkit_sot_disable_random_redirects' ),
                 'assistkit_sot_disable_rss_feeds'          => self::assistkit_sot_get_option( 'assistkit_sot_disable_rss_feeds' ),
                 'assistkit_sot_disable_self_pingbacks'     => self::assistkit_sot_get_option( 'assistkit_sot_disable_self_pingbacks' ),
                 'assistkit_sot_disable_woocommerce_scripts'=> self::assistkit_sot_get_option( 'assistkit_sot_disable_woocommerce_scripts' ),
@@ -266,6 +267,9 @@ class AssistKit_SOT_Utils
                     break;
                 case 'assistkit_sot_optimize_heartbeat':
                     $option_value = get_option( 'assistkit_sot_optimize_heartbeat', 0 );
+                    break;
+                case 'assistkit_sot_disable_random_redirects':
+                    $option_value = get_option( 'assistkit_sot_disable_random_redirects', 0 );
                     break;
                 case 'assistkit_sot_disable_rss_feeds':
                     $option_value = get_option( 'assistkit_sot_disable_rss_feeds', 0 );

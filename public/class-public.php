@@ -20,6 +20,23 @@ class AssistKit_SOT_Public
     }
 
    
+    /** Respect other plugins' choices when this setting is off. */
+    public static function assistkit_sot_random_redirects( $enabled )
+    {
+        return $enabled && ! get_option( 'assistkit_sot_disable_random_redirects', 0 );
+    }
+
+    /** The add_option hook passes the option name instead of its previous value. */
+    public static function assistkit_sot_refresh_random_rules( $previous, $current )
+    {
+        if ( 'assistkit_sot_disable_random_redirects' === $previous ) {
+            $previous = false;
+        }
+        if ( (bool) $previous !== (bool) $current ) {
+            flush_rewrite_rules( false );
+        }
+    }
+
     /**
      * Mediaelement CSS and JS Removal
      *

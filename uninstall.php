@@ -6,17 +6,21 @@ if (! defined('WP_UNINSTALL_PLUGIN')) {
 
 wp_clear_scheduled_hook('assistkit_sot_privilege_audit_event');
 
-// Privilege baselines, mail retries, and history are deliberately not autoloaded.
+// Remove non-autoloaded privilege and growth records, including interrupted snapshots.
 global $wpdb;
-$assistkit_sot_privilege_options = $wpdb->get_col(
+$assistkit_sot_history_options = $wpdb->get_col(
     $wpdb->prepare(
-        "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s",
-        $wpdb->esc_like('assistkit_sot_privilege_') . '%'
+        "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
+        $wpdb->esc_like('assistkit_sot_privilege_') . '%',
+        $wpdb->esc_like('assistkit_sot_growth_') . '%'
     )
 );
-foreach ($assistkit_sot_privilege_options as $assistkit_sot_privilege_option) {
-    delete_option($assistkit_sot_privilege_option);
+foreach ($assistkit_sot_history_options as $assistkit_sot_history_option) {
+    delete_option($assistkit_sot_history_option);
 }
+
+delete_option('assistkit_sot_last_auto_update');
+delete_option('assistkit_sot_disable_random_redirects');
 
 delete_transient('assistkit_sot_diagnostics_results');
 delete_transient('assistkit_sot_freemius_detection');

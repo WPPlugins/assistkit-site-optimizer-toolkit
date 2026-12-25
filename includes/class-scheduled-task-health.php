@@ -893,11 +893,15 @@ class AssistKit_SOT_Scheduled_Task_Health {
 				array(
 					__( 'Equivalent schedules', 'assistkit-site-optimizer-toolkit' ) => (string) ( $remove_num + 1 ),
 					__( 'Recurrence', 'assistkit-site-optimizer-toolkit' )          => self::format_recurrence( $keep['schedule'], $keep['interval'] ),
-					__( 'Recommended result', 'assistkit-site-optimizer-toolkit' ) => sprintf( __( 'Keep 1; remove %d', 'assistkit-site-optimizer-toolkit' ), $remove_num ),
+					__( 'Recommended result', 'assistkit-site-optimizer-toolkit' ) => sprintf(
+						/* translators: %d: Number of duplicate events to remove. */
+						__( 'Keep 1; remove %d', 'assistkit-site-optimizer-toolkit' ), $remove_num ),
 				),
 				$can_remove ? array(
 					'key'     => 'remove_wp_duplicates',
-					'label'   => sprintf( __( 'Keep Earliest and Remove %d', 'assistkit-site-optimizer-toolkit' ), $remove_num ),
+					'label'   => sprintf(
+						/* translators: %d: Number of duplicate events to remove. */
+						__( 'Keep Earliest and Remove %d', 'assistkit-site-optimizer-toolkit' ), $remove_num ),
 					'confirm' => __( 'Remove the duplicate WP-Cron schedules while keeping the earliest event? A plugin may recreate the removed schedules.', 'assistkit-site-optimizer-toolkit' ),
 				) : array(),
 				$group
@@ -1332,7 +1336,9 @@ class AssistKit_SOT_Scheduled_Task_Health {
 				$details,
 				array(
 					'key'     => 'delete_failed_actions',
-					'label'   => sprintf( __( 'Delete %d Failure Records', 'assistkit-site-optimizer-toolkit' ), $failure_count ),
+					'label'   => sprintf(
+						/* translators: %d: Number of failed action records. */
+						__( 'Delete %d Failure Records', 'assistkit-site-optimizer-toolkit' ), $failure_count ),
 					'confirm' => __( 'Permanently delete these failed Scheduled Action records and their logs? This clears diagnostic history and cannot be undone.', 'assistkit-site-optimizer-toolkit' ),
 				),
 				array_slice( array_map( 'absint', wp_list_pluck( $group, 'action_id' ) ), 0, self::MAX_ACTION_TARGETS )
@@ -1388,7 +1394,9 @@ class AssistKit_SOT_Scheduled_Task_Health {
 				),
 				array(
 					'key'     => 'cancel_actions',
-					'label'   => $count > 1 ? sprintf( __( 'Cancel %d Stalled Actions', 'assistkit-site-optimizer-toolkit' ), $count ) : __( 'Cancel Stalled Action', 'assistkit-site-optimizer-toolkit' ),
+					'label'   => $count > 1 ? sprintf(
+						/* translators: %d: Number of stalled actions. */
+						__( 'Cancel %d Stalled Actions', 'assistkit-site-optimizer-toolkit' ), $count ) : __( 'Cancel Stalled Action', 'assistkit-site-optimizer-toolkit' ),
 					'confirm' => __( 'Cancel the stalled Scheduled Action records? The owning plugin may schedule replacement actions, and cancellation cannot be undone by AssistKit.', 'assistkit-site-optimizer-toolkit' ),
 				),
 				array_slice( array_map( 'absint', wp_list_pluck( $group, 'action_id' ) ), 0, self::MAX_ACTION_TARGETS )
@@ -1450,7 +1458,9 @@ class AssistKit_SOT_Scheduled_Task_Health {
 				),
 				array(
 					'key'     => 'cancel_actions',
-					'label'   => $count > 1 ? sprintf( __( 'Cancel %d Overdue Actions', 'assistkit-site-optimizer-toolkit' ), $count ) : __( 'Cancel Overdue Action', 'assistkit-site-optimizer-toolkit' ),
+					'label'   => $count > 1 ? sprintf(
+						/* translators: %d: Number of overdue actions. */
+						__( 'Cancel %d Overdue Actions', 'assistkit-site-optimizer-toolkit' ), $count ) : __( 'Cancel Overdue Action', 'assistkit-site-optimizer-toolkit' ),
 					'confirm' => __( 'Cancel these long-overdue Scheduled Actions? Confirm first that the underlying work is no longer required. Cancellation cannot be undone by AssistKit.', 'assistkit-site-optimizer-toolkit' ),
 				),
 				array_slice( array_map( 'absint', wp_list_pluck( $group, 'action_id' ) ), 0, self::MAX_ACTION_TARGETS )
@@ -1511,11 +1521,15 @@ class AssistKit_SOT_Scheduled_Task_Health {
 					__( 'Equivalent pending actions', 'assistkit-site-optimizer-toolkit' ) => (string) ( $count + 1 ),
 					__( 'Action group', 'assistkit-site-optimizer-toolkit' )              => $group_name,
 					__( 'Scheduled time', 'assistkit-site-optimizer-toolkit' )            => self::format_gmt_date( $keep['scheduled_date_gmt'] ),
-					__( 'Recommended result', 'assistkit-site-optimizer-toolkit' )        => sprintf( __( 'Keep 1; cancel %d', 'assistkit-site-optimizer-toolkit' ), $count ),
+					__( 'Recommended result', 'assistkit-site-optimizer-toolkit' )        => sprintf(
+						/* translators: %d: Number of duplicate actions to cancel. */
+						__( 'Keep 1; cancel %d', 'assistkit-site-optimizer-toolkit' ), $count ),
 				),
 				array(
 					'key'     => 'cancel_action_duplicates',
-					'label'   => sprintf( __( 'Keep Earliest and Cancel %d', 'assistkit-site-optimizer-toolkit' ), $count ),
+					'label'   => sprintf(
+						/* translators: %d: Number of duplicate actions to cancel. */
+						__( 'Keep Earliest and Cancel %d', 'assistkit-site-optimizer-toolkit' ), $count ),
 					'confirm' => __( 'Cancel the probable duplicate Scheduled Actions while keeping the earliest record? The owning plugin may schedule new actions.', 'assistkit-site-optimizer-toolkit' ),
 				),
 				array_slice( array_map( 'absint', wp_list_pluck( $group, 'action_id' ) ), 0, self::MAX_ACTION_TARGETS )
@@ -3465,7 +3479,9 @@ class AssistKit_SOT_Scheduled_Task_Health {
 		}
 
 		return $interval
-			? sprintf( __( 'Every %s', 'assistkit-site-optimizer-toolkit' ), human_time_diff( 0, $interval ) )
+			? sprintf(
+				/* translators: %s: Time interval between events. */
+				__( 'Every %s', 'assistkit-site-optimizer-toolkit' ), human_time_diff( 0, $interval ) )
 			: __( 'One-time', 'assistkit-site-optimizer-toolkit' );
 	}
 

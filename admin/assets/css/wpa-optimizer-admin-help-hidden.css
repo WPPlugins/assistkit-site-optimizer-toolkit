@@ -1,0 +1,4 @@
+/* Only loaded when Hide Admin Help Tab is enabled. */
+#contextual-help-link-wrap {
+    display: none !important;
+}

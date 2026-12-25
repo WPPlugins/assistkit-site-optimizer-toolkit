@@ -28,16 +28,20 @@ class AssistKit_SOT_Autoload_Options {
 		global $wpdb;
 
 		$autoload_values = self::get_autoload_values();
-		$placeholders    = implode( ', ', array_fill( 0, count( $autoload_values ), '%s' ) );
-		$query           = "SELECT option_name, autoload, LENGTH(option_value) AS option_size
-			FROM {$wpdb->options}
-			WHERE autoload IN ({$placeholders})
-			ORDER BY option_size DESC, option_name ASC";
-		$prepared_query  = call_user_func_array(
-			array( $wpdb, 'prepare' ),
-			array_merge( array( $query ), $autoload_values )
-		);
-		$rows            = $wpdb->get_results( $prepared_query, ARRAY_A );
+		$rows            = array();
+		if ( $autoload_values ) {
+			$placeholders = implode( ', ', array_fill( 0, count( $autoload_values ), '%s' ) );
+			$rows = $wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT option_name, autoload, LENGTH(option_value) AS option_size
+					FROM {$wpdb->options}
+					WHERE autoload IN ({$placeholders})
+					ORDER BY option_size DESC, option_name ASC",
+					$autoload_values
+				),
+				ARRAY_A
+			);
+		}
 
 		$total_bytes      = 0;
 		$manageable_bytes = 0;
@@ -112,8 +116,7 @@ class AssistKit_SOT_Autoload_Options {
 			);
 		}
 
-		$threshold = (int) apply_filters( 'site_status_autoloaded_options_size_limit', 800000 );
-		$threshold = $threshold > 0 ? $threshold : 800000;
+		$threshold = self::get_autoload_threshold();
 
 		return array(
 			'summary'   => array(
@@ -244,9 +247,15 @@ class AssistKit_SOT_Autoload_Options {
 			</div>
 
 			<div class="assistkit-sot-autoload-summary">
-				<?php self::render_summary_item( __( 'Total autoloaded', 'assistkit-site-optimizer-toolkit' ), size_format( absint( $summary['total_bytes'] ?? 0 ), 1 ), sprintf( _n( '%d option', '%d options', absint( $summary['total_count'] ?? 0 ), 'assistkit-site-optimizer-toolkit' ), absint( $summary['total_count'] ?? 0 ) ) ); ?>
-				<?php self::render_summary_item( __( 'Manageable', 'assistkit-site-optimizer-toolkit' ), size_format( absint( $summary['manageable_bytes'] ?? 0 ), 1 ), sprintf( _n( '%d option', '%d options', absint( $summary['manageable_count'] ?? 0 ), 'assistkit-site-optimizer-toolkit' ), absint( $summary['manageable_count'] ?? 0 ) ) ); ?>
-				<?php self::render_summary_item( __( 'Protected or internal', 'assistkit-site-optimizer-toolkit' ), size_format( absint( $summary['protected_bytes'] ?? 0 ), 1 ), sprintf( _n( '%d option', '%d options', absint( $summary['protected_count'] ?? 0 ), 'assistkit-site-optimizer-toolkit' ), absint( $summary['protected_count'] ?? 0 ) ) ); ?>
+				<?php self::render_summary_item( __( 'Total autoloaded', 'assistkit-site-optimizer-toolkit' ), size_format( absint( $summary['total_bytes'] ?? 0 ), 1 ), sprintf(
+					/* translators: %d: Number of options in this group. */
+					_n( '%d option', '%d options', absint( $summary['total_count'] ?? 0 ), 'assistkit-site-optimizer-toolkit' ), absint( $summary['total_count'] ?? 0 ) ) ); ?>
+				<?php self::render_summary_item( __( 'Manageable', 'assistkit-site-optimizer-toolkit' ), size_format( absint( $summary['manageable_bytes'] ?? 0 ), 1 ), sprintf(
+					/* translators: %d: Number of options in this group. */
+					_n( '%d option', '%d options', absint( $summary['manageable_count'] ?? 0 ), 'assistkit-site-optimizer-toolkit' ), absint( $summary['manageable_count'] ?? 0 ) ) ); ?>
+				<?php self::render_summary_item( __( 'Protected or internal', 'assistkit-site-optimizer-toolkit' ), size_format( absint( $summary['protected_bytes'] ?? 0 ), 1 ), sprintf(
+					/* translators: %d: Number of options in this group. */
+					_n( '%d option', '%d options', absint( $summary['protected_count'] ?? 0 ), 'assistkit-site-optimizer-toolkit' ), absint( $summary['protected_count'] ?? 0 ) ) ); ?>
 				<?php self::render_summary_item( __( 'Site Health threshold', 'assistkit-site-optimizer-toolkit' ), size_format( absint( $summary['threshold'] ?? 800000 ), 1 ), __( 'WordPress warning level', 'assistkit-site-optimizer-toolkit' ) ); ?>
 			</div>
 
@@ -259,7 +268,9 @@ class AssistKit_SOT_Autoload_Options {
 				<div class="assistkit-sot-autoload-section-heading">
 					<div>
 						<h3><?php echo esc_html__( 'Largest Manageable Autoloaded Options', 'assistkit-site-optimizer-toolkit' ); ?></h3>
-						<p><?php echo esc_html( sprintf( __( 'Showing up to the %d largest currently autoloaded options that are not protected by AssistKit.', 'assistkit-site-optimizer-toolkit' ), self::TABLE_LIMIT ) ); ?></p>
+						<p><?php echo esc_html( sprintf(
+							/* translators: %d: Maximum number of displayed options. */
+							__( 'Showing up to the %d largest currently autoloaded options that are not protected by AssistKit.', 'assistkit-site-optimizer-toolkit' ), self::TABLE_LIMIT ) ); ?></p>
 					</div>
 				</div>
 
@@ -367,7 +378,9 @@ class AssistKit_SOT_Autoload_Options {
 				<span class="spinner is-active" aria-hidden="true"></span>
 				<div>
 					<strong><?php echo esc_html__( 'Scanning autoloaded options…', 'assistkit-site-optimizer-toolkit' ); ?></strong>
-					<span><?php echo esc_html( sprintf( __( 'AssistKit is checking up to the %d largest options against installed plugin and theme code.', 'assistkit-site-optimizer-toolkit' ), self::SCAN_LIMIT ) ); ?></span>
+					<span><?php echo esc_html( sprintf(
+						/* translators: %d: Maximum number of options scanned. */
+						__( 'AssistKit is checking up to the %d largest options against installed plugin and theme code.', 'assistkit-site-optimizer-toolkit' ), self::SCAN_LIMIT ) ); ?></span>
 				</div>
 			</div>
 		</section>
@@ -615,20 +628,27 @@ class AssistKit_SOT_Autoload_Options {
 		return true;
 	}
 
+	/** Share WordPress Site Health's limit between the Options and Growth tabs. */
+	public static function get_autoload_threshold() {
+		$threshold = (int) apply_filters( 'site_status_autoloaded_options_size_limit', 800000 );
+		return $threshold > 0 ? $threshold : 800000;
+	}
+
 	/**
 	 * Return raw values WordPress treats as autoloaded.
 	 *
 	 * @return string[]
 	 */
-	private static function get_autoload_values() {
+	public static function get_autoload_values() {
 		if ( function_exists( 'wp_autoload_values_to_autoload' ) ) {
 			$values = wp_autoload_values_to_autoload();
-			if ( is_array( $values ) && ! empty( $values ) ) {
+			if ( is_array( $values ) ) {
 				return array_values( array_unique( array_map( 'strval', $values ) ) );
 			}
 		}
 
-		return array( 'yes', 'on', 'auto-on', 'auto' );
+		// Before 6.6, WordPress selected only rows with autoload set to yes.
+		return array( 'yes' );
 	}
 
 	/**
@@ -1451,7 +1471,9 @@ class AssistKit_SOT_Autoload_Options {
 			$type_label  = 'theme' === $source_type ? __( 'theme', 'assistkit-site-optimizer-toolkit' ) : __( 'plugin', 'assistkit-site-optimizer-toolkit' );
 
 			return array(
-				'label'            => sprintf( __( 'Possible %1$s: %2$s', 'assistkit-site-optimizer-toolkit' ), $type_label, $name ),
+				'label'            => sprintf(
+					/* translators: 1: Source type, 2: source name. */
+					__( 'Possible %1$s: %2$s', 'assistkit-site-optimizer-toolkit' ), $type_label, $name ),
 				'detail'           => $is_active
 					? __( 'Low confidence · installed source is active', 'assistkit-site-optimizer-toolkit' )
 					: __( 'Low confidence · installed source is inactive', 'assistkit-site-optimizer-toolkit' ),
@@ -1493,9 +1515,13 @@ class AssistKit_SOT_Autoload_Options {
 		$evidence    = array();
 
 		if ( 'exact' === $match_type ) {
-			$evidence[] = sprintf( __( 'Exact recognized option name: %s', 'assistkit-site-optimizer-toolkit' ), $matched_value );
+			$evidence[] = sprintf(
+				/* translators: %s: Exact option name. */
+				__( 'Exact recognized option name: %s', 'assistkit-site-optimizer-toolkit' ), $matched_value );
 		} elseif ( 'prefix' === $match_type ) {
-			$evidence[] = sprintf( __( 'Recognized option prefix: %s', 'assistkit-site-optimizer-toolkit' ), $matched_value );
+			$evidence[] = sprintf(
+				/* translators: %s: Option name prefix. */
+				__( 'Recognized option prefix: %s', 'assistkit-site-optimizer-toolkit' ), $matched_value );
 		} else {
 			$evidence[] = __( 'The option name matches a constrained plugin-family pattern.', 'assistkit-site-optimizer-toolkit' );
 		}
@@ -1511,18 +1537,23 @@ class AssistKit_SOT_Autoload_Options {
 			if ( ! empty( $detected ) ) {
 				$names = array_slice( array_values( array_unique( wp_list_pluck( $detected, 'name' ) ) ), 0, 3 );
 				$evidence[] = sprintf(
+					/* translators: %d: Number of plugins using this framework. */
 					_n( 'The framework was detected in %d installed plugin.', 'The framework was detected in %d installed plugins.', count( $detected ), 'assistkit-site-optimizer-toolkit' ),
 					count( $detected )
 				);
 				if ( ! empty( $names ) ) {
-					$evidence[] = sprintf( __( 'Detected integrations: %s', 'assistkit-site-optimizer-toolkit' ), implode( ', ', $names ) );
+					$evidence[] = sprintf(
+						/* translators: %s: Comma-separated plugin names. */
+						__( 'Detected integrations: %s', 'assistkit-site-optimizer-toolkit' ), implode( ', ', $names ) );
 				}
 			} else {
 				$evidence[] = __( 'No matching installed framework integration was detected.', 'assistkit-site-optimizer-toolkit' );
 			}
 
 			return array(
-				'label'            => sprintf( __( 'Shared framework: %s', 'assistkit-site-optimizer-toolkit' ), $name ),
+				'label'            => sprintf(
+					/* translators: %s: Framework name. */
+					__( 'Shared framework: %s', 'assistkit-site-optimizer-toolkit' ), $name ),
 				'detail'           => self::get_confidence_label( $confidence ) . ' · ' . self::get_source_state_text( $state, $source_type ),
 				'state'            => $state,
 				'confidence'       => $confidence,
@@ -1560,6 +1591,7 @@ class AssistKit_SOT_Autoload_Options {
 				: ( 'mu_plugin' === $match_type ? __( 'must-use plugin', 'assistkit-site-optimizer-toolkit' ) : __( 'plugin', 'assistkit-site-optimizer-toolkit' ) );
 
 			$evidence[] = sprintf(
+				/* translators: 1: Source type, 2: name, 3: optional slug in parentheses. */
 				__( 'Matching installed %1$s: %2$s%3$s', 'assistkit-site-optimizer-toolkit' ),
 				$evidence_type,
 				$match_name,
@@ -1585,8 +1617,12 @@ class AssistKit_SOT_Autoload_Options {
 
 		return array(
 			'label'            => 'high' === $confidence
-				? sprintf( __( 'Likely source: %s', 'assistkit-site-optimizer-toolkit' ), $name )
-				: sprintf( __( 'Possible source: %s', 'assistkit-site-optimizer-toolkit' ), $name ),
+				? sprintf(
+					/* translators: %s: Likely plugin or theme name. */
+					__( 'Likely source: %s', 'assistkit-site-optimizer-toolkit' ), $name )
+				: sprintf(
+					/* translators: %s: Possible plugin or theme name. */
+					__( 'Possible source: %s', 'assistkit-site-optimizer-toolkit' ), $name ),
 			'detail'           => self::get_confidence_label( $confidence ) . ' · ' . self::get_source_state_text( $state, $source_type ),
 			'state'            => $state,
 			'confidence'       => $confidence,
@@ -1778,12 +1814,8 @@ class AssistKit_SOT_Autoload_Options {
 			}
 
 			$found = false;
-			$handle = @fopen( $main_file, 'rb' );
-			$content = $handle ? (string) fread( $handle, 262144 ) : '';
-			if ( $handle ) {
-				fclose( $handle );
-			}
-			$content = strtolower( $content );
+			// The plugin path comes from the installed plugin registry. Keep this read bounded.
+			$content = strtolower( (string) file_get_contents( $main_file, false, null, 0, 262144 ) );
 
 			foreach ( $needles as $needle ) {
 				if ( false !== strpos( $content, $needle ) ) {

@@ -124,87 +124,54 @@ class AssistKit_SOT_Admin
             require_once ABSPATH . 'wp-admin/includes/plugin.php';
         }
 
-        $all_plugins          = get_plugins();
-        $plugin_total         = count( $all_plugins );
-        $plugin_enabled_count = count( self::assistkit_sot_get_auto_update_items( 'plugin' ) );
-
-        $all_themes          = wp_get_themes();
-        $theme_total         = count( $all_themes );
-        $theme_enabled_count = count( self::assistkit_sot_get_auto_update_items( 'theme' ) );
-
-        $global_disabled_default = defined( 'AUTOMATIC_UPDATER_DISABLED' ) && AUTOMATIC_UPDATER_DISABLED;
-        $global_disabled         = (bool) apply_filters( 'automatic_updater_disabled', $global_disabled_default );
-        $major_core_enabled      = (bool) apply_filters( 'allow_major_auto_core_updates', false );
-        $minor_core_enabled      = (bool) apply_filters( 'allow_minor_auto_core_updates', true );
-        $dev_core_enabled        = (bool) apply_filters( 'allow_dev_auto_core_updates', false );
-        $translation_enabled     = (bool) apply_filters( 'auto_update_translation', true, null );
-
+        $policy = AssistKit_SOT_Update_Diagnostics::core_policy();
         return array(
-            array(
-                'label'      => __( 'Global automatic updater disabled', 'assistkit-site-optimizer-toolkit' ),
-                'value'      => $global_disabled ? __( 'Yes', 'assistkit-site-optimizer-toolkit' ) : __( 'No', 'assistkit-site-optimizer-toolkit' ),
-                'state'      => $global_disabled ? 'warning' : 'ok',
-                'note'       => __( 'Reports whether another plugin, MU-plugin, constant, or filter has disabled the background updater globally.', 'assistkit-site-optimizer-toolkit' ),
-                'full_width' => true,
-            ),
-            array(
-                'label' => __( 'Major core auto-updates', 'assistkit-site-optimizer-toolkit' ),
-                'value' => $major_core_enabled ? __( 'Enabled', 'assistkit-site-optimizer-toolkit' ) : __( 'Disabled', 'assistkit-site-optimizer-toolkit' ),
-                'state' => $major_core_enabled ? 'warning' : 'neutral',
-                'note'  => __( 'Major releases can introduce larger changes and are often managed manually on client sites.', 'assistkit-site-optimizer-toolkit' ),
-            ),
-            array(
-                'label' => __( 'Minor/security core auto-updates', 'assistkit-site-optimizer-toolkit' ),
-                'value' => $minor_core_enabled ? __( 'Enabled', 'assistkit-site-optimizer-toolkit' ) : __( 'Disabled', 'assistkit-site-optimizer-toolkit' ),
-                'state' => $minor_core_enabled ? 'ok' : 'warning',
-                'note'  => __( 'Minor WordPress releases usually include maintenance and security fixes.', 'assistkit-site-optimizer-toolkit' ),
-            ),
-            array(
-                'label' => __( 'Development core auto-updates', 'assistkit-site-optimizer-toolkit' ),
-                'value' => $dev_core_enabled ? __( 'Enabled', 'assistkit-site-optimizer-toolkit' ) : __( 'Disabled', 'assistkit-site-optimizer-toolkit' ),
-                'state' => $dev_core_enabled ? 'warning' : 'neutral',
-                'note'  => __( 'Development version updates should normally be disabled on production client sites.', 'assistkit-site-optimizer-toolkit' ),
-            ),
+            AssistKit_SOT_Update_Diagnostics::background(),
+            $policy['major'],
+            $policy['minor'],
+            $policy['dev'],
             array(
                 'label' => __( 'Translation auto-updates', 'assistkit-site-optimizer-toolkit' ),
-                'value' => $translation_enabled ? __( 'Enabled', 'assistkit-site-optimizer-toolkit' ) : __( 'Disabled', 'assistkit-site-optimizer-toolkit' ),
-                'state' => $translation_enabled ? 'ok' : 'neutral',
-                'note'  => __( 'Translation updates are usually low-risk and help keep localized WordPress files current.', 'assistkit-site-optimizer-toolkit' ),
+                'value' => has_filter( 'auto_update_translation' ) ? __( 'Filtered', 'assistkit-site-optimizer-toolkit' ) : __( 'Per offer', 'assistkit-site-optimizer-toolkit' ),
+                'state' => 'neutral',
+                'note'  => __( 'WordPress normally updates translations automatically. Individual language packs can be deferred or filtered.', 'assistkit-site-optimizer-toolkit' ),
             ),
-            array(
-                'label'         => __( 'Plugin auto-updates', 'assistkit-site-optimizer-toolkit' ),
-                'value'         => sprintf(
-                    /* translators: 1: enabled plugin count, 2: total plugin count. */
-                    __( '%1$d of %2$d enabled', 'assistkit-site-optimizer-toolkit' ),
-                    $plugin_enabled_count,
-                    $plugin_total
-                ),
-                'state'         => $plugin_enabled_count > 0 ? 'warning' : 'neutral',
-                'note'          => $plugin_enabled_count > 0
-                    ? __( 'Click the status pill to review plugins stored in WordPress auto-updates and disable selected entries.', 'assistkit-site-optimizer-toolkit' )
-                    : __( 'No plugins are currently stored in WordPress per-plugin auto-updates.', 'assistkit-site-optimizer-toolkit' ),
-                'type'          => 'plugin',
-                'enabled_count' => $plugin_enabled_count,
-                'total_count'   => $plugin_total,
-                'manageable'    => $plugin_enabled_count > 0,
+            self::assistkit_sot_selection_row( 'plugin' ),
+            self::assistkit_sot_selection_row( 'theme' ),
+            AssistKit_SOT_Update_Diagnostics::last_run(),
+        );
+    }
+
+    /** Show saved selections independently from whether the updater can run. */
+    public static function assistkit_sot_selection_row( $type )
+    {
+        $theme     = 'theme' === $type;
+        $installed = $theme ? wp_get_themes() : get_plugins();
+        $items     = self::assistkit_sot_get_auto_update_items( $type );
+        $count     = count( array_intersect( array_keys( $installed ), array_column( $items, 'key' ) ) );
+        $note      = $items
+            ? __( 'Review or remove saved selections. A host or plugin can override these choices.', 'assistkit-site-optimizer-toolkit' )
+            : __( 'No selections saved in WordPress. Individual updates may still be managed elsewhere.', 'assistkit-site-optimizer-toolkit' );
+        if ( count( $items ) > $count ) {
+            $note .= ' ' . __( 'Some saved entries are no longer installed and are excluded from the count.', 'assistkit-site-optimizer-toolkit' );
+        }
+        if ( function_exists( 'wp_is_auto_update_enabled_for_type' ) && ! wp_is_auto_update_enabled_for_type( $type ) ) {
+            $note .= ' ' . __( 'WordPress currently ignores saved choices for this group.', 'assistkit-site-optimizer-toolkit' );
+        }
+        return array(
+            'label'         => $theme ? __( 'Theme auto-updates', 'assistkit-site-optimizer-toolkit' ) : __( 'Plugin auto-updates', 'assistkit-site-optimizer-toolkit' ),
+            'value'         => sprintf(
+                /* translators: 1: selected count, 2: installed count. */
+                __( '%1$d of %2$d selected', 'assistkit-site-optimizer-toolkit' ),
+                $count,
+                count( $installed )
             ),
-            array(
-                'label'         => __( 'Theme auto-updates', 'assistkit-site-optimizer-toolkit' ),
-                'value'         => sprintf(
-                    /* translators: 1: enabled theme count, 2: total theme count. */
-                    __( '%1$d of %2$d enabled', 'assistkit-site-optimizer-toolkit' ),
-                    $theme_enabled_count,
-                    $theme_total
-                ),
-                'state'         => $theme_enabled_count > 0 ? 'warning' : 'neutral',
-                'note'          => $theme_enabled_count > 0
-                    ? __( 'Click the status pill to review themes stored in WordPress auto-updates and disable selected entries.', 'assistkit-site-optimizer-toolkit' )
-                    : __( 'No themes are currently stored in WordPress per-theme auto-updates.', 'assistkit-site-optimizer-toolkit' ),
-                'type'          => 'theme',
-                'enabled_count' => $theme_enabled_count,
-                'total_count'   => $theme_total,
-                'manageable'    => $theme_enabled_count > 0,
-            ),
+            'state'         => 'neutral',
+            'note'          => $note,
+            'type'          => $type,
+            'enabled_count' => $count,
+            'total_count'   => count( $installed ),
+            'manageable'    => ! empty( $items ),
         );
     }
 
@@ -422,6 +389,13 @@ class AssistKit_SOT_Admin
             'assistkit_sot_optimize_heartbeat',
             array( 'type' => 'number', 'sanitize_callback' => 'absint', 'default' => 0 )
         );
+        if ( function_exists( 'wp_is_random_content_redirect_enabled' ) ) {
+            register_setting(
+                $this->plugin_name,
+                'assistkit_sot_disable_random_redirects',
+                array( 'type' => 'number', 'sanitize_callback' => 'absint', 'default' => 0 )
+            );
+        }
         register_setting(
             $this->plugin_name,
             'assistkit_sot_disable_rss_feeds',

@@ -14,6 +14,9 @@ class AssistKit_SOT_Activator
 	public static function activate()
 	{
 		self::migrate_legacy_options();
+		if ( function_exists( 'wp_is_random_content_redirect_enabled' ) && get_option( 'assistkit_sot_disable_random_redirects', 0 ) ) {
+			flush_rewrite_rules( false );
+		}
 
 		if ( ! wp_next_scheduled( 'assistkit_sot_scheduled_task_health_event' ) ) {
 			wp_schedule_event( time() + 15 * MINUTE_IN_SECONDS, 'daily', 'assistkit_sot_scheduled_task_health_event' );

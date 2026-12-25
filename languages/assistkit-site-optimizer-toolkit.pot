@@ -1,0 +1,4454 @@
+# Copyright (C) 2026 WPAssist
+# This file is distributed under the GPL-2.0+.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-24T21:47:36+00:00\n"
+"Project-Id-Version: AssistKit – Site Optimizer Toolkit 3.5.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/assistkit-site-optimizer-toolkit\n"
+"X-Domain: assistkit-site-optimizer-toolkit\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: assistkit-site-optimizer-toolkit.php:10
+#: admin/class-admin-menu.php:31
+#: admin/partials/main.php:714
+#: includes/class-scheduled-task-health.php:2584
+msgid "AssistKit – Site Optimizer Toolkit"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: assistkit-site-optimizer-toolkit.php:11
+msgid "https://www.wpassist.ca/wordpress-plugins/site-optimizer-security-toolkit/"
+msgstr ""
+
+#. Description of the plugin
+#: assistkit-site-optimizer-toolkit.php:12
+msgid "A lightweight toolkit to improve WordPress performance, security, maintenance, and admin cleanup."
+msgstr ""
+
+#. Author of the plugin
+#: assistkit-site-optimizer-toolkit.php:16
+msgid "WPAssist"
+msgstr ""
+
+#. Author URI of the plugin
+#: assistkit-site-optimizer-toolkit.php:17
+msgid "https://www.wpassist.ca/?utm_source=plugins-repository&utm_content=plugin-author"
+msgstr ""
+
+#: admin/class-admin-menu.php:30
+msgid "Settings - AssistKit – Site Optimizer Toolkit"
+msgstr ""
+
+#: admin/class-admin-menu.php:60
+msgid "You do not have permission to access this page."
+msgstr ""
+
+#: admin/class-admin-menu.php:61
+msgid "Access denied"
+msgstr ""
+
+#: admin/class-admin-menu.php:82
+msgid "Dashboard"
+msgstr ""
+
+#: admin/class-admin-menu.php:86
+msgid "Diagnostics"
+msgstr ""
+
+#: admin/class-admin-menu.php:90
+#: admin/partials/main.php:22
+#: admin/partials/main.php:396
+#: includes/class-scheduled-task-health.php:546
+msgid "System"
+msgstr ""
+
+#: admin/class-admin-menu.php:94
+#: admin/partials/main.php:402
+msgid "CRON"
+msgstr ""
+
+#: admin/class-admin-menu.php:98
+#: admin/partials/main.php:58
+#: admin/partials/main.php:409
+msgid "Database"
+msgstr ""
+
+#: admin/class-admin-menu.php:102
+#: admin/partials/main.php:64
+#: admin/partials/main.php:415
+msgid "Notifications"
+msgstr ""
+
+#: admin/class-admin-menu.php:106
+#: admin/partials/main.php:118
+#: admin/partials/main.php:421
+msgid "Design"
+msgstr ""
+
+#: admin/class-admin-menu.php:110
+#: admin/partials/main.php:178
+#: admin/partials/main.php:427
+msgid "Security"
+msgstr ""
+
+#: admin/class-admin-menu.php:114
+#: admin/partials/main.php:268
+#: admin/partials/main.php:433
+msgid "Performance"
+msgstr ""
+
+#: admin/class-admin-menu.php:118
+#: admin/class-admin-menu.php:162
+#: admin/partials/main.php:439
+msgid "User Access"
+msgstr ""
+
+#: admin/class-admin-menu.php:123
+msgid "Site Optimizer sections"
+msgstr ""
+
+#: admin/class-admin-menu.php:127
+msgid "AssistKit"
+msgstr ""
+
+#: admin/class-admin-menu.php:128
+msgid "Site Optimizer Toolkit"
+msgstr ""
+
+#: admin/class-admin-menu.php:161
+#: admin/class-admin.php:188
+msgid "Settings"
+msgstr ""
+
+#: admin/class-admin.php:134
+msgid "Translation auto-updates"
+msgstr ""
+
+#: admin/class-admin.php:135
+msgid "Filtered"
+msgstr ""
+
+#: admin/class-admin.php:135
+msgid "Per offer"
+msgstr ""
+
+#: admin/class-admin.php:137
+msgid "WordPress normally updates translations automatically. Individual language packs can be deferred or filtered."
+msgstr ""
+
+#: admin/class-admin.php:153
+msgid "Review or remove saved selections. A host or plugin can override these choices."
+msgstr ""
+
+#: admin/class-admin.php:154
+msgid "No selections saved in WordPress. Individual updates may still be managed elsewhere."
+msgstr ""
+
+#: admin/class-admin.php:156
+msgid "Some saved entries are no longer installed and are excluded from the count."
+msgstr ""
+
+#: admin/class-admin.php:159
+msgid "WordPress currently ignores saved choices for this group."
+msgstr ""
+
+#: admin/class-admin.php:162
+#: includes/class-ajax.php:623
+#: admin/assets/js/wpa-optimizer-admin.js:1285
+msgid "Theme auto-updates"
+msgstr ""
+
+#: admin/class-admin.php:162
+#: includes/class-ajax.php:623
+#: admin/assets/js/wpa-optimizer-admin.js:1285
+msgid "Plugin auto-updates"
+msgstr ""
+
+#. translators: 1: selected count, 2: installed count.
+#: admin/class-admin.php:165
+#, php-format
+msgid "%1$d of %2$d selected"
+msgstr ""
+
+#: admin/class-admin.php:661
+msgid "Not run yet."
+msgstr ""
+
+#. translators: 1: date/time, 2: WordPress records, 3: WooCommerce records, 4: scheduled actions, 5: action logs.
+#: admin/class-admin.php:696
+#, php-format
+msgid "Last run: %1$s. Removed %2$d WordPress record(s), %3$d WooCommerce record(s), %4$d scheduled action(s), and %5$d action log(s)."
+msgstr ""
+
+#: admin/class-admin.php:1109
+#: admin/partials/main.php:571
+#: includes/class-ajax.php:250
+msgid "Website Under Maintenance"
+msgstr ""
+
+#: admin/class-admin.php:1110
+#: admin/partials/main.php:572
+#: includes/class-ajax.php:254
+msgid "We are currently performing scheduled maintenance. Please check back soon."
+msgstr ""
+
+#: admin/class-admin.php:1173
+msgid "Maintenance Mode is active."
+msgstr ""
+
+#: admin/class-admin.php:1174
+msgid "Visitors are seeing the maintenance page."
+msgstr ""
+
+#: admin/class-admin.php:1175
+msgid "Manage System settings"
+msgstr ""
+
+#: admin/class-admin.php:1238
+#: admin/assets/js/wpa-optimizer-admin.js:1664
+msgid "Select Login Logo"
+msgstr ""
+
+#: admin/class-admin.php:1239
+#: admin/assets/js/wpa-optimizer-admin.js:1666
+msgid "Use This Image"
+msgstr ""
+
+#: admin/partials/database-growth.php:28
+msgid "Database Growth Monitor"
+msgstr ""
+
+#. translators: 1: table count, 2: latest sample time.
+#: admin/partials/database-growth.php:35
+#, php-format
+msgid "%1$s tables measured on %2$s. Refreshing replaces today’s reading."
+msgstr ""
+
+#: admin/partials/database-growth.php:44
+msgid "Refresh now"
+msgstr ""
+
+#: admin/partials/database-growth.php:47
+msgid "The latest measurement could not be saved. Check table metadata access and database permissions. Any readings shown are from the last successful scan."
+msgstr ""
+
+#: admin/partials/database-growth.php:55
+msgid "Since previous"
+msgstr ""
+
+#: admin/partials/database-growth.php:56
+msgid "7 days"
+msgstr ""
+
+#: admin/partials/database-growth.php:57
+msgid "30 days"
+msgstr ""
+
+#: admin/partials/database-growth.php:60
+msgid "Estimated database size"
+msgstr ""
+
+#: admin/partials/database-growth.php:61
+msgid "Autoloaded options"
+msgstr ""
+
+#: admin/partials/database-growth.php:67
+msgid "Baseline saved. The chart starts with the next daily reading. Weekly and monthly changes appear after 7 and 30 days."
+msgstr ""
+
+#: admin/partials/database-growth.php:124
+msgid "The database did not return an autoload measurement. Other measurements are still available."
+msgstr ""
+
+#: admin/partials/database-growth.php:127
+msgid "Daily readings and measurement details"
+msgstr ""
+
+#: admin/partials/database-growth.php:128
+msgid "AssistKit keeps one reading per site day for 90 days using the daily scheduled task check. Each reading includes estimated space for data and indexes in WordPress-prefixed tables. Free space may stay allocated after cleanup. Autoload is measured separately and is already part of the database total."
+msgstr ""
+
+#: admin/partials/database-growth.php:129
+msgid "A dash means there was no comparable reading for that date. Table and database reviews require growth of at least 50 MB and 25% in 7 days, or 200 MB and 50% in 30 days. Autoload growth of at least 256 KB in a week prompts review if the total reaches the Site Health threshold. Growth can reflect normal site activity."
+msgstr ""
+
+#: admin/partials/database-growth.php:130
+msgid "Daily readings"
+msgstr ""
+
+#: admin/partials/database-growth.php:132
+msgid "Date"
+msgstr ""
+
+#: admin/partials/database-growth.php:132
+#: admin/partials/main.php:835
+msgid "Tables"
+msgstr ""
+
+#: admin/partials/database-growth.php:132
+#: admin/partials/database-growth.php:183
+#: admin/partials/database-growth.php:195
+#: includes/class-autoload-options.php:284
+#: includes/class-autoload-options.php:316
+#: includes/class-autoload-options.php:341
+#: includes/class-autoload-options.php:349
+#: includes/class-autoload-options.php:422
+#: includes/class-autoload-options.php:465
+#: includes/class-database-table-optimizer.php:245
+#: includes/class-database-table-optimizer.php:263
+msgid "Size"
+msgstr ""
+
+#: admin/partials/database-growth.php:132
+#: includes/class-autoload-options.php:285
+#: includes/class-autoload-options.php:423
+msgid "Autoload"
+msgstr ""
+
+#: admin/partials/database-growth.php:142
+msgid "Table growth"
+msgstr ""
+
+#: admin/partials/database-growth.php:143
+msgid "Likely sources are based on table names. Shared tables may contain data from several plugins."
+msgstr ""
+
+#. translators: 1: count of new tables, 2: baseline date.
+#: admin/partials/database-growth.php:149
+#, php-format
+msgid "%1$d table first seen since %2$s."
+msgid_plural "%1$d tables first seen since %2$s."
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/partials/database-growth.php:158
+msgid "Search"
+msgstr ""
+
+#: admin/partials/database-growth.php:158
+msgid "Table or source"
+msgstr ""
+
+#: admin/partials/database-growth.php:159
+msgid "Show"
+msgstr ""
+
+#: admin/partials/database-growth.php:161
+msgid "All tables"
+msgstr ""
+
+#: admin/partials/database-growth.php:162
+msgid "New tables"
+msgstr ""
+
+#: admin/partials/database-growth.php:163
+msgid "Review suggested"
+msgstr ""
+
+#: admin/partials/database-growth.php:166
+msgid "Sort by"
+msgstr ""
+
+#: admin/partials/database-growth.php:169
+msgid "Largest first"
+msgstr ""
+
+#: admin/partials/database-growth.php:170
+msgid "Growth since previous"
+msgstr ""
+
+#: admin/partials/database-growth.php:171
+msgid "Growth in 7 days"
+msgstr ""
+
+#: admin/partials/database-growth.php:172
+msgid "Growth in 30 days"
+msgstr ""
+
+#: admin/partials/database-growth.php:179
+msgid "Individual table sizes and changes"
+msgstr ""
+
+#: admin/partials/database-growth.php:182
+msgid "Table and likely source"
+msgstr ""
+
+#: admin/partials/database-growth.php:191
+msgid "New"
+msgstr ""
+
+#: admin/partials/database-growth.php:192
+#: includes/class-autoload-options.php:424
+msgid "Review"
+msgstr ""
+
+#: admin/partials/database-growth.php:201
+msgid "No tables match these filters."
+msgstr ""
+
+#: admin/partials/main.php:16
+#: admin/partials/main.php:389
+msgid "Diagnostics Centre"
+msgstr ""
+
+#: admin/partials/main.php:17
+msgid "Run read-only checks across site configuration, connectivity, updates, scheduling, caching, and server resources."
+msgstr ""
+
+#: admin/partials/main.php:23
+msgid "Review update management, manage maintenance mode, and update the administration email."
+msgstr ""
+
+#: admin/partials/main.php:28
+msgid "Update Management Status"
+msgstr ""
+
+#: admin/partials/main.php:29
+msgid "Check what WordPress can update, what might prevent updates and how the last run went. Select a plugin or theme count to review saved choices."
+msgstr ""
+
+#: admin/partials/main.php:34
+msgid "Administration Email"
+msgstr ""
+
+#: admin/partials/main.php:35
+msgid "Change the WordPress site administration email immediately without requiring the standard confirmation email."
+msgstr ""
+
+#: admin/partials/main.php:40
+msgid "Maintenance Mode"
+msgstr ""
+
+#: admin/partials/main.php:41
+msgid "Temporarily show visitors a maintenance message while administrators can continue working on the site."
+msgstr ""
+
+#: admin/partials/main.php:46
+#: admin/partials/main.php:52
+#: includes/class-scheduled-task-health.php:59
+#: includes/class-scheduled-task-health.php:336
+msgid "Scheduled Task Health"
+msgstr ""
+
+#: admin/partials/main.php:47
+msgid "Find meaningful WP-Cron and Scheduled Action problems, then optionally expand the technical reference list."
+msgstr ""
+
+#: admin/partials/main.php:53
+msgid "AssistKit checks scheduled tasks daily and highlights only repeated failures, stalled work, overdue tasks, probable duplicates, callback concerns that need review, and likely leftovers."
+msgstr ""
+
+#: admin/partials/main.php:59
+msgid "Track database growth, review autoloaded options, clean up old data and manage table storage."
+msgstr ""
+
+#: admin/partials/main.php:65
+#: admin/partials/main.php:416
+msgid "Reduce dashboard clutter, admin notices, and selected WordPress notification emails."
+msgstr ""
+
+#: admin/partials/main.php:70
+msgid "Hide Dashboard Update Notifications"
+msgstr ""
+
+#: admin/partials/main.php:71
+msgid "Hide core update notification messages."
+msgstr ""
+
+#: admin/partials/main.php:76
+msgid "Cleanup Admin Dashboard"
+msgstr ""
+
+#: admin/partials/main.php:77
+msgid "Remove default dashboard widgets including the Welcome panel, Quick Draft, WordPress Events and News, At a Glance, Activity, Site Health, and other default dashboard boxes."
+msgstr ""
+
+#: admin/partials/main.php:82
+msgid "Remove Site Health Widget"
+msgstr ""
+
+#: admin/partials/main.php:83
+msgid "Remove the Site Health widget from the dashboard area."
+msgstr ""
+
+#: admin/partials/main.php:88
+msgid "Remove Site Health Submenu"
+msgstr ""
+
+#: admin/partials/main.php:89
+msgid "Remove the Site Health submenu from the Tools menu."
+msgstr ""
+
+#: admin/partials/main.php:94
+msgid "Hide Persistent Admin Alerts"
+msgstr ""
+
+#: admin/partials/main.php:95
+msgid "Hide informational notices, success messages, and selected persistent plugin or theme alerts."
+msgstr ""
+
+#: admin/partials/main.php:100
+msgid "Disable \"Password Changed\" Emails"
+msgstr ""
+
+#: admin/partials/main.php:101
+msgid "Disable email notifications when a user changes their password."
+msgstr ""
+
+#: admin/partials/main.php:106
+msgid "Add Last Updated Column"
+msgstr ""
+
+#: admin/partials/main.php:107
+msgid "Add a column to Posts and Pages showing the date a post was last updated."
+msgstr ""
+
+#: admin/partials/main.php:112
+msgid "Add Last Login Column"
+msgstr ""
+
+#: admin/partials/main.php:113
+msgid "Add a column to the Users page showing each user's last login date."
+msgstr ""
+
+#: admin/partials/main.php:119
+msgid "Adjust selected WordPress admin and login interface behavior."
+msgstr ""
+
+#: admin/partials/main.php:124
+msgid "Disable Language Selector on Login Page"
+msgstr ""
+
+#: admin/partials/main.php:125
+msgid "Hide the language selector on the login page."
+msgstr ""
+
+#: admin/partials/main.php:130
+msgid "Enable Media Page Infinity Scrolling"
+msgstr ""
+
+#: admin/partials/main.php:131
+msgid "Replace the \"more\" button in the Media Library page with infinity scrolling."
+msgstr ""
+
+#: admin/partials/main.php:136
+msgid "Disable Block Editor from Managing Widgets"
+msgstr ""
+
+#: admin/partials/main.php:137
+msgid "Prevent the Block editor from managing widgets."
+msgstr ""
+
+#: admin/partials/main.php:142
+msgid "Hide Admin Bar for Non-Admins"
+msgstr ""
+
+#: admin/partials/main.php:143
+msgid "Hide the black WordPress admin bar on the frontend for users who cannot manage site settings. This keeps the frontend cleaner for subscribers, customers, members, and other limited-role users."
+msgstr ""
+
+#: admin/partials/main.php:148
+msgid "Remove WordPress Logo from Admin Bar"
+msgstr ""
+
+#: admin/partials/main.php:149
+msgid "Remove the WordPress logo menu from the admin bar. This helps simplify the admin interface without affecting normal WordPress functionality."
+msgstr ""
+
+#: admin/partials/main.php:154
+msgid "Clean Admin Footer Text"
+msgstr ""
+
+#: admin/partials/main.php:155
+msgid "Remove the default WordPress footer credit and version text from admin screens. This gives client dashboards a cleaner, less cluttered appearance."
+msgstr ""
+
+#: admin/partials/main.php:160
+msgid "Hide Admin Help Tab"
+msgstr ""
+
+#: admin/partials/main.php:161
+msgid "Remove the contextual Help tab from WordPress admin screens. This keeps client dashboards simpler while leaving the main admin tools unchanged."
+msgstr ""
+
+#: admin/partials/main.php:166
+msgid "Link Login Logo to Homepage"
+msgstr ""
+
+#: admin/partials/main.php:167
+msgid "Change the login screen logo link from WordPress.org to your site homepage. This is a small branding improvement for client and business websites."
+msgstr ""
+
+#: admin/partials/main.php:172
+msgid "Custom Login Logo"
+msgstr ""
+
+#: admin/partials/main.php:173
+msgid "Replace the default WordPress logo on the login screen with an image from the Media Library. The logo uses 200px as a maximum display width with proportional height, so smaller logos are not stretched and larger logos scale down cleanly."
+msgstr ""
+
+#: admin/partials/main.php:179
+msgid "Monitor privileged user access and harden common WordPress endpoints, editor access, headers, author archives, and Apache/LiteSpeed file access rules."
+msgstr ""
+
+#: admin/partials/main.php:184
+msgid "User Privilege Alerts"
+msgstr ""
+
+#: admin/partials/main.php:185
+msgid "Automatically email the site administrator when a new or existing account gains permission to manage site settings or install plugins, including changes made by plugins and custom code."
+msgstr ""
+
+#: admin/partials/main.php:190
+msgid "Disable Plugin/Theme Editor"
+msgstr ""
+
+#: admin/partials/main.php:191
+msgid "Disable the built-in plugin and theme file editors."
+msgstr ""
+
+#: admin/partials/main.php:196
+msgid "Restrict Public REST API"
+msgstr ""
+
+#: admin/partials/main.php:197
+msgid "Restricts unauthenticated REST API requests while keeping logged-in users and known compatibility endpoints available. Test your forms, checkout, blocks, mobile apps, and integrations after enabling this setting."
+msgstr ""
+
+#: admin/partials/main.php:202
+msgid "Disable XML RPC"
+msgstr ""
+
+#: admin/partials/main.php:203
+msgid "Disables the legacy XML-RPC endpoint used by older remote publishing tools and some external apps. This can reduce brute-force and pingback abuse, but leave it off if you still use Jetpack, mobile apps, or integrations that require XML-RPC."
+msgstr ""
+
+#: admin/partials/main.php:208
+msgid "Disable User Enumeration"
+msgstr ""
+
+#: admin/partials/main.php:209
+msgid "Blocks public REST API user listing for visitors who do not have permission to list users. This helps reduce username discovery through common /wp-json/wp/v2/users requests."
+msgstr ""
+
+#: admin/partials/main.php:214
+msgid "Hide Login Error Details"
+msgstr ""
+
+#: admin/partials/main.php:215
+msgid "Replaces detailed login failure messages with a generic notice. This prevents the login screen from revealing whether a username or email address exists."
+msgstr ""
+
+#: admin/partials/main.php:220
+msgid "Disable Application Passwords"
+msgstr ""
+
+#: admin/partials/main.php:221
+msgid "Turns off WordPress application passwords for REST API authentication. This is useful on sites that do not connect to external apps, but leave it off if integrations depend on application passwords."
+msgstr ""
+
+#: admin/partials/main.php:226
+msgid "Disable Comments"
+msgstr ""
+
+#: admin/partials/main.php:227
+msgid "Close comments and pingbacks sitewide so visitors cannot submit new discussion replies. This is useful for business sites that do not use blog comments and want to reduce spam exposure."
+msgstr ""
+
+#: admin/partials/main.php:232
+msgid "Hide WordPress Version"
+msgstr ""
+
+#: admin/partials/main.php:233
+msgid "Remove WordPress version output from the site header, feeds, scripts, and styles."
+msgstr ""
+
+#: admin/partials/main.php:238
+msgid "Disable Author Archives"
+msgstr ""
+
+#: admin/partials/main.php:239
+msgid "Redirect author archive requests to help reduce username exposure and duplicate author archive pages."
+msgstr ""
+
+#: admin/partials/main.php:244
+msgid "Add Security Headers"
+msgstr ""
+
+#: admin/partials/main.php:245
+msgid "Add common security headers including X-Frame-Options, X-Content-Type-Options, Referrer-Policy, and Permissions-Policy."
+msgstr ""
+
+#: admin/partials/main.php:250
+msgid "Prevent Code Execution in Uploads Folder"
+msgstr ""
+
+#: admin/partials/main.php:251
+msgid "Adds an .htaccess rule inside wp-content/uploads to block execution of PHP and other script files. Works on Apache/LiteSpeed servers."
+msgstr ""
+
+#: admin/partials/main.php:256
+msgid "Disable Directory Browsing"
+msgstr ""
+
+#: admin/partials/main.php:257
+msgid "Adds Options -Indexes to the main .htaccess file to prevent visitors from seeing directory file listings. Works on Apache/LiteSpeed servers."
+msgstr ""
+
+#: admin/partials/main.php:262
+msgid "Protect Sensitive Files"
+msgstr ""
+
+#: admin/partials/main.php:263
+msgid "Blocks direct access to common sensitive root files such as .htaccess, wp-config.php, readme, license, backup, SQL, archive, log, config, and JSON files. Works on Apache/LiteSpeed servers."
+msgstr ""
+
+#: admin/partials/main.php:269
+msgid "Reduce unnecessary frontend scripts, styles, feeds, and header output."
+msgstr ""
+
+#: admin/partials/main.php:274
+msgid "Optimize Heartbeat API"
+msgstr ""
+
+#: admin/partials/main.php:275
+msgid "Reduce Heartbeat frequency on other admin screens and unnecessary activity for logged-out visitors. Keep normal Heartbeat behaviour in editors and for logged-in users on the frontend."
+msgstr ""
+
+#: admin/partials/main.php:280
+msgid "Disable RSS Feeds"
+msgstr ""
+
+#: admin/partials/main.php:281
+msgid "Disable the main WordPress RSS feeds and comments feeds for sites that do not use syndication."
+msgstr ""
+
+#: admin/partials/main.php:286
+msgid "Disable Self Pingbacks"
+msgstr ""
+
+#: admin/partials/main.php:287
+msgid "Prevent WordPress from creating pingbacks when your site links to its own posts or pages."
+msgstr ""
+
+#: admin/partials/main.php:292
+msgid "Disable WooCommerce Scripts Outside Shop Pages"
+msgstr ""
+
+#: admin/partials/main.php:293
+msgid "Prevent WooCommerce frontend scripts and styles from loading on non-WooCommerce pages."
+msgstr ""
+
+#: admin/partials/main.php:298
+msgid "Remove Unused Header Bloat"
+msgstr ""
+
+#: admin/partials/main.php:299
+msgid "Remove extra WordPress header links such as REST links, oEmbed discovery links, generator output, adjacent post links, and other unused tags."
+msgstr ""
+
+#: admin/partials/main.php:304
+msgid "Disable WordPress Embeds"
+msgstr ""
+
+#: admin/partials/main.php:305
+msgid "Removes the wp-embed script and oEmbed discovery output used for automatically embedding WordPress posts. This is useful for business sites that do not rely on automatic post embeds."
+msgstr ""
+
+#: admin/partials/main.php:310
+msgid "Disable Comment Reply Script"
+msgstr ""
+
+#: admin/partials/main.php:311
+msgid "Stops the comment-reply script from loading on the frontend. If comments are disabled globally, this is handled automatically; use this option when comments remain enabled but threaded replies are not needed."
+msgstr ""
+
+#: admin/partials/main.php:316
+msgid "Remove MediaElement"
+msgstr ""
+
+#: admin/partials/main.php:317
+msgid "If not using the default [video] or [audio] shortcodes on your site, you can disable the MediaElement feature."
+msgstr ""
+
+#: admin/partials/main.php:322
+msgid "Remove Dashicons Stylesheet"
+msgstr ""
+
+#: admin/partials/main.php:323
+msgid "Remove the Dashicons stylesheet from the frontend."
+msgstr ""
+
+#: admin/partials/main.php:328
+msgid "Disable WordPress Emoji"
+msgstr ""
+
+#: admin/partials/main.php:329
+msgid "Disable the loading of the wp-emoji-release.min.js file."
+msgstr ""
+
+#: admin/partials/main.php:334
+msgid "Disable Gutenberg Scripts"
+msgstr ""
+
+#: admin/partials/main.php:335
+msgid "Remove Gutenberg block scripts and styles from the frontend."
+msgstr ""
+
+#: admin/partials/main.php:340
+msgid "Remove jQuery Migrate Script"
+msgstr ""
+
+#: admin/partials/main.php:341
+msgid "Remove jQuery Migrate on the frontend for visitors. Older themes and plugins may rely on it. Test forms, menus and checkout after enabling this setting."
+msgstr ""
+
+#: admin/partials/main.php:353
+msgid "Disable Random Content Redirects"
+msgstr ""
+
+#: admin/partials/main.php:354
+msgid "Turn off WordPress 7.2 random post redirects, including /random/ and any custom random permalink base. Leave this off if you use random discovery links."
+msgstr ""
+
+#: admin/partials/main.php:390
+msgid "Check connectivity, scheduled tasks, update services, caching, URLs, HTTPS, and server resources."
+msgstr ""
+
+#: admin/partials/main.php:393
+msgid "Run diagnostics"
+msgstr ""
+
+#: admin/partials/main.php:397
+msgid "Review updates, manage maintenance mode, and update the administration email."
+msgstr ""
+
+#: admin/partials/main.php:403
+msgid "Detect problematic scheduled tasks, repeated failures, overdue work, and probable duplicate schedules."
+msgstr ""
+
+#: admin/partials/main.php:406
+msgid "Review scheduled tasks"
+msgstr ""
+
+#: admin/partials/main.php:410
+msgid "Control cleanup, review table engines, optimize tables manually, and manage autoloaded options."
+msgstr ""
+
+#: admin/partials/main.php:422
+msgid "Customize selected WordPress admin and login screen behaviour without editing theme files."
+msgstr ""
+
+#: admin/partials/main.php:428
+msgid "Monitor privileged user access and harden common WordPress entry points, sensitive files, author archives, comments, and headers."
+msgstr ""
+
+#: admin/partials/main.php:434
+msgid "Remove unnecessary scripts, feeds, embeds, header output, and other frontend bloat."
+msgstr ""
+
+#: admin/partials/main.php:440
+msgid "Control which admin menus and plugin areas are visible to selected roles and users."
+msgstr ""
+
+#. translators: 1: overdue recurring hook count, 2: affected owner count.
+#: admin/partials/main.php:456
+#, php-format
+msgid "%1$d active recurring tasks from %2$d owners are overdue. Review the likely site-wide WP-Cron runner problem."
+msgstr ""
+
+#: admin/partials/main.php:460
+#: includes/class-scheduled-task-health.php:1213
+msgid "WP-Cron runner appears stalled"
+msgstr ""
+
+#: admin/partials/main.php:462
+msgid "Review WP-Cron warning"
+msgstr ""
+
+#: admin/partials/main.php:478
+msgid "Current address:"
+msgstr ""
+
+#: admin/partials/main.php:483
+msgid "New email address"
+msgstr ""
+
+#: admin/partials/main.php:486
+msgid "Confirm new email address"
+msgstr ""
+
+#: admin/partials/main.php:490
+msgid "This bypasses the normal WordPress confirmation email. Make sure the address is correct before updating."
+msgstr ""
+
+#: admin/partials/main.php:494
+msgid "Update Admin Email"
+msgstr ""
+
+#: admin/partials/main.php:511
+msgid "Always active"
+msgstr ""
+
+#. translators: %s: WordPress administration email address.
+#: admin/partials/main.php:516
+#, php-format
+msgid "Alerts are sent to the administration email: %s"
+msgstr ""
+
+#: admin/partials/main.php:586
+#: admin/assets/js/wpa-optimizer-admin.js:390
+#: admin/assets/js/wpa-optimizer-admin.js:613
+msgid "Active"
+msgstr ""
+
+#: admin/partials/main.php:586
+#: includes/class-autoload-options.php:681
+#: includes/class-diagnostics.php:528
+#: includes/class-diagnostics.php:529
+#: includes/class-diagnostics.php:530
+#: includes/class-diagnostics.php:931
+#: includes/class-update-diagnostics.php:64
+#: admin/assets/js/wpa-optimizer-admin.js:392
+#: admin/assets/js/wpa-optimizer-admin.js:615
+msgid "Disabled"
+msgstr ""
+
+#: admin/partials/main.php:597
+msgid "Headline"
+msgstr ""
+
+#: admin/partials/main.php:601
+msgid "Message"
+msgstr ""
+
+#: admin/partials/main.php:606
+msgid "Background colour"
+msgstr ""
+
+#: admin/partials/main.php:610
+msgid "Text colour"
+msgstr ""
+
+#: admin/partials/main.php:614
+msgid "Save Maintenance Settings"
+msgstr ""
+
+#: admin/partials/main.php:646
+msgid "Selected login logo"
+msgstr ""
+
+#: admin/partials/main.php:648
+#: admin/assets/js/wpa-optimizer-admin.js:1697
+msgid "No logo selected"
+msgstr ""
+
+#: admin/partials/main.php:653
+msgid "Select Image"
+msgstr ""
+
+#: admin/partials/main.php:656
+msgid "Remove"
+msgstr ""
+
+#: admin/partials/main.php:669
+msgid "Run Now"
+msgstr ""
+
+#. translators: %s: next scheduled date/time.
+#: admin/partials/main.php:681
+#: includes/class-database-optimizer.php:423
+#, php-format
+msgid "Next scheduled run: %s."
+msgstr ""
+
+#: admin/partials/main.php:684
+#: includes/class-database-optimizer.php:418
+msgid "Next scheduled run: Not scheduled."
+msgstr ""
+
+#: admin/partials/main.php:715
+msgid "Choose an area to manage"
+msgstr ""
+
+#: admin/partials/main.php:716
+msgid "Start with a high-level section, then use the sidebar to move between settings areas."
+msgstr ""
+
+#: admin/partials/main.php:718
+msgid "A free WordPress toolkit by"
+msgstr ""
+
+#: admin/partials/main.php:744
+msgid "Open settings"
+msgstr ""
+
+#: admin/partials/main.php:760
+msgid "Read-only website checks"
+msgstr ""
+
+#: admin/partials/main.php:761
+msgid "AssistKit does not change settings while running diagnostics. Different WordPress and Site Addresses, disabled visitor-triggered WP-Cron, and hidden search visibility are treated as informational when they may be intentional."
+msgstr ""
+
+#: admin/partials/main.php:765
+msgid "Open WordPress Site Health"
+msgstr ""
+
+#: admin/partials/main.php:768
+msgid "Run Diagnostics"
+msgstr ""
+
+#: admin/partials/main.php:774
+msgid "Diagnostic result totals"
+msgstr ""
+
+#: admin/partials/main.php:775
+#: admin/assets/js/wpa-optimizer-admin.js:1420
+msgid "Good"
+msgstr ""
+
+#: admin/partials/main.php:776
+#: admin/assets/js/wpa-optimizer-admin.js:1421
+msgid "Informational"
+msgstr ""
+
+#: admin/partials/main.php:777
+#: admin/assets/js/wpa-optimizer-admin.js:1422
+msgid "Recommended"
+msgstr ""
+
+#: admin/partials/main.php:778
+#: admin/assets/js/wpa-optimizer-admin.js:1423
+msgid "Critical"
+msgstr ""
+
+#: admin/partials/main.php:779
+#: includes/class-diagnostics.php:930
+#: admin/assets/js/wpa-optimizer-admin.js:1424
+msgid "Unavailable"
+msgstr ""
+
+#: admin/partials/main.php:787
+msgid "Running diagnostics…"
+msgstr ""
+
+#: admin/partials/main.php:788
+msgid "Connectivity and page-cache checks can take several seconds on some hosts."
+msgstr ""
+
+#: admin/partials/main.php:797
+msgid "Site Configuration"
+msgstr ""
+
+#: admin/partials/main.php:798
+msgid "Addresses, HTTPS, search visibility, environment type, and debug settings."
+msgstr ""
+
+#: admin/partials/main.php:805
+msgid "Connectivity"
+msgstr ""
+
+#: admin/partials/main.php:806
+msgid "REST API, loopback requests, WordPress.org communication, and outbound HTTP configuration."
+msgstr ""
+
+#: admin/partials/main.php:813
+msgid "Updates & Scheduling"
+msgstr ""
+
+#: admin/partials/main.php:814
+msgid "Background updates, scheduled events, WP-Cron configuration, and recorded update failures."
+msgstr ""
+
+#: admin/partials/main.php:821
+msgid "Performance Environment"
+msgstr ""
+
+#: admin/partials/main.php:822
+msgid "Page caching, object caching, PHP and WordPress memory, database version and table engines, upload limits, and PHP execution and input limits."
+msgstr ""
+
+#: admin/partials/main.php:830
+msgid "Database tools"
+msgstr ""
+
+#: admin/partials/main.php:832
+msgid "Cleanup"
+msgstr ""
+
+#: admin/partials/main.php:838
+msgid "Options"
+msgstr ""
+
+#: admin/partials/main.php:841
+msgid "Growth"
+msgstr ""
+
+#: includes/class-ajax.php:26
+#: includes/class-ajax.php:136
+#: includes/class-ajax.php:229
+#: includes/class-ajax.php:291
+#: includes/class-ajax.php:348
+#: includes/class-ajax.php:449
+#: includes/class-ajax.php:495
+#: includes/class-ajax.php:543
+#: includes/class-ajax.php:592
+#: includes/class-ajax.php:642
+#: includes/class-ajax.php:726
+#: includes/class-ajax.php:773
+#: includes/class-ajax.php:848
+#: includes/class-ajax.php:903
+#: includes/class-ajax.php:947
+msgid "Invalid request."
+msgstr ""
+
+#: includes/class-ajax.php:35
+#: includes/class-ajax.php:145
+#: includes/class-ajax.php:238
+#: includes/class-ajax.php:300
+#: includes/class-ajax.php:357
+#: includes/class-ajax.php:458
+#: includes/class-ajax.php:504
+#: includes/class-ajax.php:552
+#: includes/class-ajax.php:601
+#: includes/class-ajax.php:651
+#: includes/class-ajax.php:735
+#: includes/class-ajax.php:782
+#: includes/class-ajax.php:857
+#: includes/class-ajax.php:912
+#: includes/class-ajax.php:956
+msgid "Invalid nonce value. Please refresh the page and try again."
+msgstr ""
+
+#: includes/class-ajax.php:53
+msgid "Invalid setting requested."
+msgstr ""
+
+#: includes/class-ajax.php:71
+msgid "This setting requires WordPress 7.2 or later and a valid selection."
+msgstr ""
+
+#: includes/class-ajax.php:98
+msgid "Setting saved, but the .htaccess rules could not be updated. Please check file permissions."
+msgstr ""
+
+#: includes/class-ajax.php:105
+msgid "Setting updated successfully"
+msgstr ""
+
+#: includes/class-ajax.php:120
+msgid "Please refresh the page and try again"
+msgstr ""
+
+#: includes/class-ajax.php:157
+msgid "Please enter a valid administration email address."
+msgstr ""
+
+#: includes/class-ajax.php:166
+msgid "The email addresses do not match."
+msgstr ""
+
+#: includes/class-ajax.php:177
+msgid "The new administration email address is the same as the current address."
+msgstr ""
+
+#. translators: %s: site name.
+#: includes/class-ajax.php:190
+#, php-format
+msgid "[%s] Administration Email Address Changed"
+msgstr ""
+
+#. translators: 1: site name, 2: old email address, 3: new email address.
+#: includes/class-ajax.php:195
+#, php-format
+msgid "The WordPress Administration Email Address for %1$s was changed from %2$s to %3$s by a site administrator using AssistKit."
+msgstr ""
+
+#: includes/class-ajax.php:212
+msgid "Administration email updated successfully."
+msgstr ""
+
+#: includes/class-ajax.php:274
+msgid "Maintenance Mode settings saved."
+msgstr ""
+
+#: includes/class-ajax.php:309
+msgid "Database optimization settings could not be loaded."
+msgstr ""
+
+#: includes/class-ajax.php:321
+msgid "The cleanup selection could not be saved."
+msgstr ""
+
+#: includes/class-ajax.php:329
+msgid "Cleanup selection saved."
+msgstr ""
+
+#: includes/class-ajax.php:366
+msgid "Database optimization could not be loaded. Please refresh the page and try again."
+msgstr ""
+
+#: includes/class-ajax.php:378
+msgid "Database optimization did not return a valid result."
+msgstr ""
+
+#. translators: %d: deleted records count.
+#: includes/class-ajax.php:408
+#, php-format
+msgid "Database cleanup complete. %d record(s) removed."
+msgstr ""
+
+#: includes/class-ajax.php:426
+msgid "Refresh the page and sign in as an administrator to review database growth."
+msgstr ""
+
+#: includes/class-ajax.php:467
+#: includes/class-ajax.php:513
+#: includes/class-ajax.php:561
+msgid "The database table manager could not be loaded."
+msgstr ""
+
+#: includes/class-ajax.php:526
+msgid "The table conversion did not return a result."
+msgstr ""
+
+#: includes/class-ajax.php:574
+msgid "The table optimization did not return a result."
+msgstr ""
+
+#: includes/class-ajax.php:610
+#: includes/class-ajax.php:660
+msgid "Update details could not be loaded. Please refresh the page and try again."
+msgstr ""
+
+#: includes/class-ajax.php:675
+msgid "Select at least one item to disable."
+msgstr ""
+
+#. translators: %d: number of auto-update entries disabled.
+#: includes/class-ajax.php:686
+#, php-format
+msgid "%d auto-update entry disabled."
+msgstr ""
+
+#. translators: %d: number of auto-update entries disabled.
+#: includes/class-ajax.php:693
+#, php-format
+msgid "%d auto-update entries disabled."
+msgstr ""
+
+#: includes/class-ajax.php:744
+#: includes/class-ajax.php:791
+msgid "The autoload options manager could not be loaded."
+msgstr ""
+
+#: includes/class-ajax.php:803
+msgid "The requested autoload action is invalid."
+msgstr ""
+
+#: includes/class-ajax.php:829
+msgid "Autoload was re-enabled using the option’s previous state."
+msgstr ""
+
+#: includes/class-ajax.php:830
+msgid "Autoload was disabled. The option remains stored and can be re-enabled from AssistKit Changes."
+msgstr ""
+
+#: includes/class-ajax.php:866
+msgid "The diagnostics service could not be loaded."
+msgstr ""
+
+#: includes/class-ajax.php:885
+msgid "Recent diagnostic results loaded."
+msgstr ""
+
+#: includes/class-ajax.php:886
+msgid "Diagnostics completed."
+msgstr ""
+
+#: includes/class-ajax.php:921
+#: includes/class-ajax.php:965
+msgid "Scheduled task health could not be loaded."
+msgstr ""
+
+#: includes/class-autoload-options.php:148
+msgid "The selected option is invalid."
+msgstr ""
+
+#: includes/class-autoload-options.php:152
+msgid "This option is protected and cannot be changed by AssistKit."
+msgstr ""
+
+#: includes/class-autoload-options.php:158
+#: includes/class-autoload-options.php:201
+msgid "The selected option no longer exists."
+msgstr ""
+
+#: includes/class-autoload-options.php:164
+msgid "Autoload is already disabled for this option."
+msgstr ""
+
+#: includes/class-autoload-options.php:168
+msgid "AssistKit could not disable autoload for this option."
+msgstr ""
+
+#: includes/class-autoload-options.php:193
+msgid "AssistKit does not have a saved autoload change for this option."
+msgstr ""
+
+#: includes/class-autoload-options.php:213
+msgid "AssistKit could not restore autoload for this option."
+msgstr ""
+
+#: includes/class-autoload-options.php:241
+#: includes/class-autoload-options.php:372
+msgid "Autoloaded Options Manager"
+msgstr ""
+
+#: includes/class-autoload-options.php:242
+#: includes/class-autoload-options.php:373
+msgid "Review the largest non-protected options WordPress loads automatically. Disabling autoload keeps the option in the database and available to its plugin when requested."
+msgstr ""
+
+#: includes/class-autoload-options.php:245
+#: includes/class-database-table-optimizer.php:140
+#: includes/class-scheduled-task-health.php:1050
+msgid "Review recommended"
+msgstr ""
+
+#: includes/class-autoload-options.php:245
+msgid "Within guidance"
+msgstr ""
+
+#: includes/class-autoload-options.php:250
+msgid "Total autoloaded"
+msgstr ""
+
+#. translators: %d: Number of options in this group.
+#: includes/class-autoload-options.php:252
+#: includes/class-autoload-options.php:255
+#: includes/class-autoload-options.php:258
+#, php-format
+msgid "%d option"
+msgid_plural "%d options"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-autoload-options.php:253
+msgid "Manageable"
+msgstr ""
+
+#: includes/class-autoload-options.php:256
+msgid "Protected or internal"
+msgstr ""
+
+#: includes/class-autoload-options.php:259
+msgid "Site Health threshold"
+msgstr ""
+
+#: includes/class-autoload-options.php:259
+msgid "WordPress warning level"
+msgstr ""
+
+#: includes/class-autoload-options.php:263
+msgid "Use this selectively."
+msgstr ""
+
+#: includes/class-autoload-options.php:264
+msgid "A large option is not necessarily unnecessary. A possible orphan means a high-confidence source match was found but that plugin, theme, or framework is not currently installed. Disable autoload selectively, then test the site."
+msgstr ""
+
+#: includes/class-autoload-options.php:270
+msgid "Largest Manageable Autoloaded Options"
+msgstr ""
+
+#. translators: %d: Maximum number of displayed options.
+#: includes/class-autoload-options.php:273
+#, php-format
+msgid "Showing up to the %d largest currently autoloaded options that are not protected by AssistKit."
+msgstr ""
+
+#: includes/class-autoload-options.php:282
+#: includes/class-autoload-options.php:314
+#: includes/class-autoload-options.php:340
+#: includes/class-autoload-options.php:348
+#: includes/class-autoload-options.php:418
+#: includes/class-autoload-options.php:461
+msgid "Option"
+msgstr ""
+
+#: includes/class-autoload-options.php:283
+#: includes/class-autoload-options.php:315
+#: includes/class-autoload-options.php:419
+#: includes/class-autoload-options.php:462
+msgid "Likely source"
+msgstr ""
+
+#: includes/class-autoload-options.php:286
+#: includes/class-autoload-options.php:424
+#: includes/class-database-table-optimizer.php:246
+#: includes/class-database-table-optimizer.php:264
+msgid "Assessment"
+msgstr ""
+
+#: includes/class-autoload-options.php:287
+#: includes/class-autoload-options.php:319
+#: includes/class-autoload-options.php:425
+#: includes/class-autoload-options.php:468
+msgid "Action"
+msgstr ""
+
+#: includes/class-autoload-options.php:298
+msgid "No manageable autoloaded options are currently available to review."
+msgstr ""
+
+#: includes/class-autoload-options.php:306
+msgid "AssistKit Changes"
+msgstr ""
+
+#: includes/class-autoload-options.php:307
+msgid "These options were disabled through AssistKit. Re-enable autoload if testing shows that a related feature needs its original loading behaviour."
+msgstr ""
+
+#: includes/class-autoload-options.php:317
+#: includes/class-autoload-options.php:466
+msgid "Previous state"
+msgstr ""
+
+#: includes/class-autoload-options.php:318
+#: includes/class-autoload-options.php:467
+msgid "Changed"
+msgstr ""
+
+#: includes/class-autoload-options.php:334
+msgid "View largest protected WordPress options"
+msgstr ""
+
+#: includes/class-autoload-options.php:335
+msgid "These core-managed options contribute to the total but cannot be changed here. They are shown only to explain the autoload footprint."
+msgstr ""
+
+#: includes/class-autoload-options.php:342
+#: includes/class-autoload-options.php:350
+msgid "Purpose"
+msgstr ""
+
+#: includes/class-autoload-options.php:380
+#: admin/assets/js/wpa-optimizer-admin.js:1203
+msgid "Scanning autoloaded options…"
+msgstr ""
+
+#. translators: %d: Maximum number of options scanned.
+#: includes/class-autoload-options.php:383
+#, php-format
+msgid "AssistKit is checking up to the %d largest options against installed plugin and theme code."
+msgstr ""
+
+#: includes/class-autoload-options.php:423
+#: includes/class-autoload-options.php:466
+#: includes/class-autoload-options.php:680
+#: includes/class-diagnostics.php:528
+#: includes/class-diagnostics.php:529
+#: includes/class-diagnostics.php:530
+#: includes/class-diagnostics.php:931
+#: includes/class-update-diagnostics.php:128
+msgid "Enabled"
+msgstr ""
+
+#: includes/class-autoload-options.php:427
+msgid "Disable autoload"
+msgstr ""
+
+#: includes/class-autoload-options.php:441
+#: includes/class-autoload-options.php:1492
+#: includes/class-autoload-options.php:1512
+msgid "Unknown source"
+msgstr ""
+
+#: includes/class-autoload-options.php:470
+msgid "Re-enable autoload"
+msgstr ""
+
+#. translators: %s: Database server and version.
+#: includes/class-autoload-options.php:550
+#: includes/class-database-growth.php:164
+#: includes/class-database-table-optimizer.php:229
+#: includes/class-diagnostics.php:407
+#: includes/class-diagnostics.php:408
+#: includes/class-scheduled-task-health.php:776
+#: includes/class-scheduled-task-health.php:1677
+#: includes/class-scheduled-task-health.php:2522
+msgid "Unknown"
+msgstr ""
+
+#: includes/class-autoload-options.php:675
+msgid "Automatic — enabled"
+msgstr ""
+
+#: includes/class-autoload-options.php:676
+msgid "Automatic — disabled"
+msgstr ""
+
+#: includes/class-autoload-options.php:698
+msgid "Possible orphan"
+msgstr ""
+
+#: includes/class-autoload-options.php:705
+msgid "Inactive theme setting — review"
+msgstr ""
+
+#: includes/class-autoload-options.php:707
+msgid "Inactive shared setting — review"
+msgstr ""
+
+#: includes/class-autoload-options.php:709
+msgid "Inactive plugin — review"
+msgstr ""
+
+#: includes/class-autoload-options.php:721
+msgid "Unconfirmed source — review"
+msgstr ""
+
+#: includes/class-autoload-options.php:722
+msgid "Source unconfirmed"
+msgstr ""
+
+#: includes/class-autoload-options.php:730
+msgid "Possible active source"
+msgstr ""
+
+#: includes/class-autoload-options.php:737
+msgid "Active source · large"
+msgstr ""
+
+#: includes/class-autoload-options.php:744
+msgid "Shared setting — in use"
+msgstr ""
+
+#: includes/class-autoload-options.php:745
+msgid "Likely in use"
+msgstr ""
+
+#: includes/class-autoload-options.php:752
+msgid "Unknown source — review"
+msgstr ""
+
+#: includes/class-autoload-options.php:759
+msgid "Large — review"
+msgstr ""
+
+#: includes/class-autoload-options.php:765
+msgid "Autoloaded"
+msgstr ""
+
+#: includes/class-autoload-options.php:1385
+#: includes/class-autoload-options.php:1470
+msgid "Installed software"
+msgstr ""
+
+#: includes/class-autoload-options.php:1388
+#: includes/class-autoload-options.php:1587
+msgid "Theme"
+msgstr ""
+
+#: includes/class-autoload-options.php:1389
+#: includes/class-autoload-options.php:1588
+msgid "MU plugin"
+msgstr ""
+
+#: includes/class-autoload-options.php:1389
+#: includes/class-autoload-options.php:1588
+msgid "Plugin"
+msgstr ""
+
+#: includes/class-autoload-options.php:1471
+#: includes/class-autoload-options.php:1590
+#: includes/class-scheduled-task-health.php:2012
+msgid "theme"
+msgstr ""
+
+#: includes/class-autoload-options.php:1471
+#: includes/class-autoload-options.php:1591
+#: includes/class-scheduled-task-health.php:2013
+#: includes/class-scheduled-task-health.php:2864
+msgid "plugin"
+msgstr ""
+
+#. translators: 1: Source type, 2: source name.
+#: includes/class-autoload-options.php:1476
+#, php-format
+msgid "Possible %1$s: %2$s"
+msgstr ""
+
+#: includes/class-autoload-options.php:1478
+msgid "Low confidence · installed source is active"
+msgstr ""
+
+#: includes/class-autoload-options.php:1479
+msgid "Low confidence · installed source is inactive"
+msgstr ""
+
+#: includes/class-autoload-options.php:1482
+#: includes/class-autoload-options.php:1998
+msgid "Low confidence"
+msgstr ""
+
+#: includes/class-autoload-options.php:1485
+msgid "The option name resembles an installed plugin or theme identifier."
+msgstr ""
+
+#: includes/class-autoload-options.php:1486
+msgid "No exact or distinctive curated signature was available, so ownership is not confirmed."
+msgstr ""
+
+#: includes/class-autoload-options.php:1493
+msgid "No reliable plugin, theme, or framework match was found"
+msgstr ""
+
+#. translators: %s: Exact option name.
+#: includes/class-autoload-options.php:1520
+#, php-format
+msgid "Exact recognized option name: %s"
+msgstr ""
+
+#. translators: %s: Option name prefix.
+#: includes/class-autoload-options.php:1524
+#, php-format
+msgid "Recognized option prefix: %s"
+msgstr ""
+
+#: includes/class-autoload-options.php:1526
+msgid "The option name matches a constrained plugin-family pattern."
+msgstr ""
+
+#. translators: %d: Number of plugins using this framework.
+#: includes/class-autoload-options.php:1541
+#, php-format
+msgid "The framework was detected in %d installed plugin."
+msgid_plural "The framework was detected in %d installed plugins."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: Comma-separated plugin names.
+#: includes/class-autoload-options.php:1547
+#, php-format
+msgid "Detected integrations: %s"
+msgstr ""
+
+#: includes/class-autoload-options.php:1550
+msgid "No matching installed framework integration was detected."
+msgstr ""
+
+#. translators: %s: Framework name.
+#: includes/class-autoload-options.php:1556
+#, php-format
+msgid "Shared framework: %s"
+msgstr ""
+
+#: includes/class-autoload-options.php:1591
+#: includes/class-scheduled-task-health.php:2013
+msgid "must-use plugin"
+msgstr ""
+
+#. translators: 1: Source type, 2: name, 3: optional slug in parentheses.
+#: includes/class-autoload-options.php:1595
+#, php-format
+msgid "Matching installed %1$s: %2$s%3$s"
+msgstr ""
+
+#: includes/class-autoload-options.php:1601
+msgid "The matching source is currently active."
+msgstr ""
+
+#: includes/class-autoload-options.php:1602
+msgid "The matching source is installed but inactive."
+msgstr ""
+
+#: includes/class-autoload-options.php:1616
+msgid "No matching plugin, MU plugin, or theme is currently installed."
+msgstr ""
+
+#. translators: %s: Likely plugin or theme name.
+#: includes/class-autoload-options.php:1622
+#, php-format
+msgid "Likely source: %s"
+msgstr ""
+
+#. translators: %s: Possible plugin or theme name.
+#: includes/class-autoload-options.php:1625
+#, php-format
+msgid "Possible source: %s"
+msgstr ""
+
+#: includes/class-autoload-options.php:1993
+msgid "High confidence"
+msgstr ""
+
+#: includes/class-autoload-options.php:1996
+msgid "Medium confidence"
+msgstr ""
+
+#: includes/class-autoload-options.php:2011
+msgid "framework detected in active plugins"
+msgstr ""
+
+#: includes/class-autoload-options.php:2012
+msgid "matching source is active"
+msgstr ""
+
+#: includes/class-autoload-options.php:2016
+msgid "framework detected only in inactive plugins"
+msgstr ""
+
+#: includes/class-autoload-options.php:2017
+msgid "matching source is installed but inactive"
+msgstr ""
+
+#: includes/class-autoload-options.php:2020
+msgid "recognized source is not installed"
+msgstr ""
+
+#: includes/class-autoload-options.php:2023
+msgid "name match is not strong enough to confirm ownership"
+msgstr ""
+
+#: includes/class-autoload-options.php:2025
+msgid "source status is unknown"
+msgstr ""
+
+#: includes/class-autoload-options.php:2300
+msgid "Active plugin registry"
+msgstr ""
+
+#: includes/class-autoload-options.php:2301
+msgid "WordPress scheduled event data"
+msgstr ""
+
+#: includes/class-autoload-options.php:2302
+msgid "Permalink and request routing rules"
+msgstr ""
+
+#: includes/class-autoload-options.php:2303
+msgid "Widget placement configuration"
+msgstr ""
+
+#: includes/class-autoload-options.php:2304
+msgid "Navigation menu configuration"
+msgstr ""
+
+#: includes/class-autoload-options.php:2305
+msgid "Active parent theme"
+msgstr ""
+
+#: includes/class-autoload-options.php:2306
+msgid "Active theme stylesheet"
+msgstr ""
+
+#: includes/class-autoload-options.php:2307
+msgid "Plugin uninstall callback registry"
+msgstr ""
+
+#: includes/class-autoload-options.php:2308
+msgid "User roles and capabilities"
+msgstr ""
+
+#: includes/class-autoload-options.php:2316
+msgid "WordPress widget settings"
+msgstr ""
+
+#: includes/class-autoload-options.php:2320
+msgid "Theme customization settings"
+msgstr ""
+
+#: includes/class-autoload-options.php:2324
+msgid "WordPress transient cache data"
+msgstr ""
+
+#: includes/class-autoload-options.php:2327
+msgid "WordPress core-managed configuration"
+msgstr ""
+
+#. translators: 1: database table name, 2: change in size, 3: calendar days.
+#: includes/class-database-growth.php:253
+#, php-format
+msgid "%1$s grew by about %2$s over %3$d days. Check its retention settings and recent activity."
+msgstr ""
+
+#. translators: 1: change in size, 2: calendar days.
+#: includes/class-database-growth.php:264
+#, php-format
+msgid "Total table size grew by about %1$s over %2$d days. Review the largest changes."
+msgstr ""
+
+#. translators: %s: increase in the size of autoloaded options.
+#: includes/class-database-growth.php:273
+#, php-format
+msgid "Autoloaded options grew by %s in a week and reached the Site Health threshold. Review the Options tab."
+msgstr ""
+
+#: includes/class-database-growth.php:286
+msgid "Database growth"
+msgstr ""
+
+#: includes/class-database-growth.php:288
+msgid "The first reading is pending. Open Growth to take it now or wait for the daily check."
+msgstr ""
+
+#: includes/class-database-growth.php:291
+msgid "Review database growth"
+msgstr ""
+
+#. translators: 1: estimated size, 2: table count, 3: snapshot date.
+#: includes/class-database-growth.php:298
+#, php-format
+msgid "About %1$s across %2$d tables on %3$s. Measurements include data and indexes."
+msgstr ""
+
+#: includes/class-database-growth.php:302
+msgid "No reading in the last two days. Check scheduled tasks or refresh the Growth tab."
+msgstr ""
+
+#: includes/class-database-growth.php:308
+msgid "No unusual growth was detected in the available comparisons."
+msgstr ""
+
+#: includes/class-database-growth.php:310
+msgid "Collecting daily readings for the first weekly or monthly comparison."
+msgstr ""
+
+#: includes/class-database-optimizer.php:35
+msgid "WordPress"
+msgstr ""
+
+#: includes/class-database-optimizer.php:36
+msgid "Remove temporary and orphaned WordPress records according to the retention settings above."
+msgstr ""
+
+#: includes/class-database-optimizer.php:39
+msgid "Post revisions beyond the retention limit"
+msgstr ""
+
+#: includes/class-database-optimizer.php:40
+msgid "Keeps the newest revisions for each post based on the configured revision limit."
+msgstr ""
+
+#: includes/class-database-optimizer.php:44
+msgid "Old auto-drafts"
+msgstr ""
+
+#: includes/class-database-optimizer.php:45
+msgid "Removes auto-drafts older than the configured retention period."
+msgstr ""
+
+#: includes/class-database-optimizer.php:49
+msgid "Old trashed content"
+msgstr ""
+
+#: includes/class-database-optimizer.php:50
+msgid "Permanently removes trashed content older than the configured retention period."
+msgstr ""
+
+#: includes/class-database-optimizer.php:54
+msgid "Expired WordPress transients"
+msgstr ""
+
+#: includes/class-database-optimizer.php:55
+msgid "Removes expired temporary cache records and clears a stale legacy directory-size cache after WordPress 6.4. WooCommerce transients are handled separately when available."
+msgstr ""
+
+#: includes/class-database-optimizer.php:59
+msgid "Spam comments"
+msgstr ""
+
+#: includes/class-database-optimizer.php:60
+msgid "Permanently removes comments currently marked as spam."
+msgstr ""
+
+#: includes/class-database-optimizer.php:64
+msgid "Orphaned post metadata"
+msgstr ""
+
+#: includes/class-database-optimizer.php:65
+msgid "Removes metadata whose parent post no longer exists."
+msgstr ""
+
+#: includes/class-database-optimizer.php:69
+msgid "Orphaned comment metadata"
+msgstr ""
+
+#: includes/class-database-optimizer.php:70
+msgid "Removes metadata whose parent comment no longer exists."
+msgstr ""
+
+#: includes/class-database-optimizer.php:74
+msgid "Orphaned term metadata"
+msgstr ""
+
+#: includes/class-database-optimizer.php:75
+msgid "Removes metadata whose parent taxonomy term no longer exists."
+msgstr ""
+
+#: includes/class-database-optimizer.php:79
+msgid "Orphaned term relationships"
+msgstr ""
+
+#: includes/class-database-optimizer.php:80
+msgid "Removes taxonomy relationships whose parent content no longer exists."
+msgstr ""
+
+#: includes/class-database-optimizer.php:89
+msgid "WooCommerce"
+msgstr ""
+
+#: includes/class-database-optimizer.php:90
+msgid "Remove expired sessions and records that no longer have a matching WooCommerce order."
+msgstr ""
+
+#: includes/class-database-optimizer.php:93
+msgid "Expired customer sessions"
+msgstr ""
+
+#: includes/class-database-optimizer.php:94
+msgid "Removes only sessions whose expiration time has passed. Active carts are not affected."
+msgstr ""
+
+#: includes/class-database-optimizer.php:98
+msgid "Expired WooCommerce transients"
+msgstr ""
+
+#: includes/class-database-optimizer.php:99
+msgid "Removes expired WooCommerce temporary cache records without clearing current product and shop caches."
+msgstr ""
+
+#: includes/class-database-optimizer.php:103
+msgid "Orphaned order item metadata"
+msgstr ""
+
+#: includes/class-database-optimizer.php:104
+msgid "Removes order item metadata whose parent order item no longer exists."
+msgstr ""
+
+#: includes/class-database-optimizer.php:108
+msgid "Orphaned order items"
+msgstr ""
+
+#: includes/class-database-optimizer.php:109
+msgid "Removes order items only when the matching order is absent from both legacy and HPOS order storage."
+msgstr ""
+
+#: includes/class-database-optimizer.php:113
+msgid "Orphaned HPOS order addresses"
+msgstr ""
+
+#: includes/class-database-optimizer.php:114
+msgid "Removes address rows whose matching order no longer exists."
+msgstr ""
+
+#: includes/class-database-optimizer.php:118
+msgid "Orphaned HPOS operational data"
+msgstr ""
+
+#: includes/class-database-optimizer.php:119
+msgid "Removes operational rows whose matching order no longer exists."
+msgstr ""
+
+#: includes/class-database-optimizer.php:128
+#: includes/class-scheduled-task-health.php:1326
+#: includes/class-scheduled-task-health.php:1379
+#: includes/class-scheduled-task-health.php:1443
+#: includes/class-scheduled-task-health.php:1509
+#: includes/class-scheduled-task-health.php:1547
+#: includes/class-scheduled-task-health.php:1676
+msgid "Scheduled Actions"
+msgstr ""
+
+#: includes/class-database-optimizer.php:129
+msgid "Clean historical Action Scheduler records in controlled batches. Pending and in-progress actions are never removed."
+msgstr ""
+
+#. translators: %d: number of days completed actions are retained.
+#: includes/class-database-optimizer.php:134
+#, php-format
+msgid "Completed actions older than %d days"
+msgstr ""
+
+#: includes/class-database-optimizer.php:137
+msgid "Removes old completed actions and their associated logs."
+msgstr ""
+
+#. translators: %d: number of days canceled actions are retained.
+#: includes/class-database-optimizer.php:143
+#, php-format
+msgid "Canceled actions older than %d days"
+msgstr ""
+
+#: includes/class-database-optimizer.php:146
+msgid "Removes old canceled actions and their associated logs."
+msgstr ""
+
+#: includes/class-database-optimizer.php:150
+msgid "Orphaned action logs"
+msgstr ""
+
+#: includes/class-database-optimizer.php:151
+msgid "Removes log entries whose scheduled action no longer exists."
+msgstr ""
+
+#. translators: %d: number of days failed actions are retained.
+#: includes/class-database-optimizer.php:157
+#, php-format
+msgid "Failed actions older than %d days"
+msgstr ""
+
+#: includes/class-database-optimizer.php:160
+msgid "Advanced cleanup. Failed actions and logs can help diagnose unresolved payment, email, webhook, and integration problems."
+msgstr ""
+
+#: includes/class-database-optimizer.php:297
+msgid "Database Cleanup"
+msgstr ""
+
+#: includes/class-database-optimizer.php:298
+msgid "Control retention periods and choose which cleanup tasks are included in manual and scheduled database cleanup."
+msgstr ""
+
+#: includes/class-database-optimizer.php:301
+#: admin/assets/js/wpa-optimizer-admin.js:311
+msgid "Run Cleanup Now"
+msgstr ""
+
+#: includes/class-database-optimizer.php:307
+msgid "Retention Settings"
+msgstr ""
+
+#: includes/class-database-optimizer.php:308
+msgid "These values save automatically when you leave the field."
+msgstr ""
+
+#: includes/class-database-optimizer.php:311
+msgid "Post Revision Limit"
+msgstr ""
+
+#: includes/class-database-optimizer.php:311
+msgid "Number of recent revisions to retain per post. Use 0 to keep all revisions."
+msgstr ""
+
+#: includes/class-database-optimizer.php:312
+msgid "Empty Trash After"
+msgstr ""
+
+#: includes/class-database-optimizer.php:312
+msgid "Days to retain trashed content. Use 0 to keep trashed content."
+msgstr ""
+
+#: includes/class-database-optimizer.php:312
+#: includes/class-database-optimizer.php:313
+msgid "days"
+msgstr ""
+
+#: includes/class-database-optimizer.php:313
+msgid "Remove Auto-Drafts After"
+msgstr ""
+
+#: includes/class-database-optimizer.php:313
+msgid "Days to retain old auto-drafts. Use 0 to keep auto-drafts."
+msgstr ""
+
+#: includes/class-database-optimizer.php:319
+msgid "Cleanup Schedule"
+msgstr ""
+
+#: includes/class-database-optimizer.php:320
+msgid "Run the selected cleanup tasks automatically once per day. Your cleanup choices remain saved when scheduling is disabled."
+msgstr ""
+
+#: includes/class-database-optimizer.php:339
+msgid "Cleanup Items"
+msgstr ""
+
+#: includes/class-database-optimizer.php:340
+msgid "Selections save automatically. Run Cleanup Now and the daily schedule use the same saved choices."
+msgstr ""
+
+#: includes/class-database-optimizer.php:378
+msgid "Cancel and close"
+msgstr ""
+
+#: includes/class-database-optimizer.php:380
+#: admin/assets/js/wpa-optimizer-admin.js:335
+msgid "Back up your database first"
+msgstr ""
+
+#: includes/class-database-optimizer.php:381
+#: admin/assets/js/wpa-optimizer-admin.js:310
+msgid "Database cleanup permanently removes the selected WordPress, WooCommerce, and Scheduled Actions records. We recommend creating a current database backup before continuing."
+msgstr ""
+
+#: includes/class-database-optimizer.php:383
+#: admin/assets/js/wpa-optimizer-admin.js:338
+msgid "Before you continue"
+msgstr ""
+
+#: includes/class-database-optimizer.php:384
+#: admin/assets/js/wpa-optimizer-admin.js:339
+msgid "Confirm that you have a recent database backup you can restore if database maintenance causes an unexpected issue."
+msgstr ""
+
+#: includes/class-database-optimizer.php:387
+#: admin/assets/js/wpa-optimizer-admin.js:342
+msgid "Cancel"
+msgstr ""
+
+#: includes/class-database-optimizer.php:388
+msgid "Continue"
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:81
+#: includes/class-database-table-optimizer.php:135
+#: admin/assets/js/wpa-optimizer-admin.js:916
+msgid "Table Optimization"
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:82
+#: includes/class-database-table-optimizer.php:136
+#: admin/assets/js/wpa-optimizer-admin.js:917
+msgid "Review table engines, optimize WordPress tables manually, and convert eligible MyISAM tables to InnoDB."
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:88
+#: admin/assets/js/wpa-optimizer-admin.js:921
+msgid "Checking database tables…"
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:89
+#: admin/assets/js/wpa-optimizer-admin.js:922
+msgid "AssistKit is reading table engines, sizes, and index compatibility."
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:140
+msgid "All clear"
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:147
+msgid "The table scan could not be completed."
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:149
+#: admin/assets/js/wpa-optimizer-admin.js:888
+#: admin/assets/js/wpa-optimizer-admin.js:904
+msgid "Try Again"
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:153
+msgid "WordPress tables"
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:153
+msgid "Base tables in scope"
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:154
+msgid "InnoDB"
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:154
+msgid "Transactional engine"
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:155
+msgid "MyISAM"
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:155
+msgid "Available for review"
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:156
+msgid "MyISAM size"
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:156
+msgid "Data and indexes"
+msgstr ""
+
+#. translators: %s: WordPress database prefix.
+#: includes/class-database-table-optimizer.php:163
+#, php-format
+msgid "Only base tables beginning with the WordPress base prefix %s are included. Views and unrelated tables are excluded."
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:169
+msgid "Optimize Existing Tables"
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:170
+msgid "Run OPTIMIZE TABLE manually after substantial deletions or database changes. This action is not included in scheduled cleanup and processes one table at a time."
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:173
+msgid "Optimize WordPress Tables"
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:181
+msgid "Storage Engine"
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:182
+msgid "InnoDB supports transactions and row-level locking and is the normal choice for modern WordPress tables. Conversion is always manual."
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:188
+msgid "InnoDB is not available on this database server."
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:189
+msgid "No conversion will be attempted. Ask the hosting provider to confirm storage engine support."
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:193
+msgid "No MyISAM tables were found."
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:194
+msgid "All WordPress-prefixed base tables already use InnoDB or another storage engine."
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:198
+msgid "Create a current database backup before converting tables."
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:199
+msgid "Conversion may rebuild and temporarily lock each table. Make sure the server has enough free disk space, and run large conversions during a low-traffic period."
+msgstr ""
+
+#. translators: %d: Number of large MyISAM tables.
+#: includes/class-database-table-optimizer.php:206
+#, php-format
+msgid "%d large MyISAM table detected."
+msgid_plural "%d large MyISAM tables detected."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-database-table-optimizer.php:207
+msgid "Tables of 100 MB or more can take noticeably longer to rebuild."
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:215
+msgid "No Eligible Tables"
+msgstr ""
+
+#. translators: %d: Number of tables eligible for conversion.
+#: includes/class-database-table-optimizer.php:220
+#: admin/assets/js/wpa-optimizer-admin.js:949
+#, js-format,php-format
+msgid "Convert %d Table to InnoDB"
+msgid_plural "Convert All %d Tables to InnoDB"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: Database server and version.
+#: includes/class-database-table-optimizer.php:229
+#, php-format
+msgid "Database server: %s"
+msgstr ""
+
+#. translators: %d: Number of MyISAM tables.
+#: includes/class-database-table-optimizer.php:235
+#, php-format
+msgid "Review %d MyISAM table"
+msgid_plural "Review %d MyISAM tables"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-database-table-optimizer.php:241
+msgid "Select all eligible MyISAM tables"
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:243
+#: includes/class-database-table-optimizer.php:258
+msgid "Table"
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:244
+#: includes/class-database-table-optimizer.php:262
+msgid "Rows"
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:247
+#: includes/class-database-table-optimizer.php:267
+#: includes/class-scheduled-task-health.php:549
+msgid "Status"
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:253
+msgid "Select"
+msgstr ""
+
+#. translators: %s: Database table name.
+#: includes/class-database-table-optimizer.php:256
+#, php-format
+msgid "Select %s"
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:260
+msgid "Large"
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:267
+msgid "Ready"
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:283
+msgid "Refresh Table Scan"
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:308
+#: includes/class-database-table-optimizer.php:371
+msgid "The selected table is outside the WordPress table scope or no longer exists."
+msgstr ""
+
+#. translators: %s: Database table name.
+#: includes/class-database-table-optimizer.php:314
+#, php-format
+msgid "%s already uses InnoDB."
+msgstr ""
+
+#. translators: 1: Table name, 2: existing storage engine.
+#: includes/class-database-table-optimizer.php:320
+#, php-format
+msgid "%1$s uses %2$s. Only MyISAM tables can be converted here."
+msgstr ""
+
+#. translators: 1: Table name, 2: reason conversion is unavailable.
+#: includes/class-database-table-optimizer.php:330
+#, php-format
+msgid "%1$s was not converted: %2$s"
+msgstr ""
+
+#. translators: %s: Database table name.
+#: includes/class-database-table-optimizer.php:347
+#, php-format
+msgid "%s could not be verified as InnoDB after the conversion request."
+msgstr ""
+
+#. translators: %s: Database table name.
+#: includes/class-database-table-optimizer.php:356
+#, php-format
+msgid "%s was converted to InnoDB."
+msgstr ""
+
+#. translators: %s: Database table name.
+#: includes/class-database-table-optimizer.php:385
+#, php-format
+msgid "%s was optimized."
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:400
+#: includes/class-database-table-optimizer.php:425
+#: includes/class-database-table-optimizer.php:441
+msgid "Database table engines"
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:402
+msgid "AssistKit could not read the database table engines."
+msgstr ""
+
+#. translators: %d: Number of MyISAM tables.
+#: includes/class-database-table-optimizer.php:429
+#, php-format
+msgid "%d WordPress table uses MyISAM and is available for review."
+msgid_plural "%d WordPress tables use MyISAM and are available for review."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: Combined data and index size.
+#: includes/class-database-table-optimizer.php:432
+#, php-format
+msgid "Combined MyISAM size: %s. Conversion is optional and must be started manually."
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:434
+msgid "Review table engines"
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:443
+msgid "No WordPress-prefixed MyISAM base tables were found."
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:444
+msgid "No table-engine conversion is currently recommended."
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:464
+msgid "The WordPress database table prefix is unavailable."
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:513
+msgid "The database server did not return table metadata."
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:624
+msgid "No conversion needed"
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:641
+msgid "InnoDB is unavailable"
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:647
+msgid "Legacy server cannot preserve FULLTEXT indexes"
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:653
+msgid "Legacy server cannot preserve SPATIAL indexes"
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:662
+msgid "Eligible; server will validate indexes"
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:665
+msgid "Eligible; no explicit primary key"
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:668
+msgid "Eligible; compatible special indexes detected"
+msgstr ""
+
+#: includes/class-database-table-optimizer.php:670
+msgid "Eligible"
+msgstr ""
+
+#. translators: 1: Table name, 2: database message.
+#: includes/class-database-table-optimizer.php:849
+#, php-format
+msgid "%1$s could not be changed. Database response: %2$s"
+msgstr ""
+
+#. translators: %s: Database table name.
+#: includes/class-database-table-optimizer.php:854
+#, php-format
+msgid "%s could not be changed by the database server."
+msgstr ""
+
+#: includes/class-diagnostics.php:79
+msgid "REST API availability"
+msgstr ""
+
+#: includes/class-diagnostics.php:80
+msgid "WordPress could not run the REST API test on this installation."
+msgstr ""
+
+#: includes/class-diagnostics.php:87
+msgid "Loopback requests"
+msgstr ""
+
+#: includes/class-diagnostics.php:88
+msgid "WordPress could not run the loopback request test on this installation."
+msgstr ""
+
+#: includes/class-diagnostics.php:95
+msgid "WordPress.org communication"
+msgstr ""
+
+#: includes/class-diagnostics.php:96
+msgid "WordPress could not run the WordPress.org communication test on this installation."
+msgstr ""
+
+#: includes/class-diagnostics.php:105
+#: includes/class-diagnostics.php:111
+msgid "Background updates"
+msgstr ""
+
+#: includes/class-diagnostics.php:106
+msgid "WordPress could not run the background update test on this installation."
+msgstr ""
+
+#: includes/class-diagnostics.php:114
+msgid "Review update policy"
+msgstr ""
+
+#: includes/class-diagnostics.php:125
+msgid "Scheduled events"
+msgstr ""
+
+#: includes/class-diagnostics.php:126
+msgid "WordPress could not run the scheduled events test on this installation."
+msgstr ""
+
+#: includes/class-diagnostics.php:144
+msgid "Database server version"
+msgstr ""
+
+#: includes/class-diagnostics.php:145
+msgid "WordPress could not run the database server test on this installation."
+msgstr ""
+
+#: includes/class-diagnostics.php:288
+msgid "The WordPress REST API is responding normally."
+msgstr ""
+
+#: includes/class-diagnostics.php:289
+msgid "The REST API is available but WordPress detected a condition worth reviewing."
+msgstr ""
+
+#: includes/class-diagnostics.php:290
+msgid "The REST API is blocked or not responding correctly, which can affect the block editor and integrations."
+msgstr ""
+
+#: includes/class-diagnostics.php:293
+msgid "WordPress can make requests back to this website."
+msgstr ""
+
+#: includes/class-diagnostics.php:294
+msgid "Loopback requests are working with a condition that may need review."
+msgstr ""
+
+#: includes/class-diagnostics.php:295
+msgid "WordPress cannot reliably call back to this website, which may affect WP-Cron and scheduled tasks."
+msgstr ""
+
+#: includes/class-diagnostics.php:298
+msgid "The site can reach WordPress.org for update and installation services."
+msgstr ""
+
+#: includes/class-diagnostics.php:299
+msgid "Communication with WordPress.org may be restricted."
+msgstr ""
+
+#: includes/class-diagnostics.php:300
+msgid "The site cannot reach WordPress.org, so update checks and installations may fail."
+msgstr ""
+
+#: includes/class-diagnostics.php:303
+msgid "WordPress background updates appear able to run."
+msgstr ""
+
+#: includes/class-diagnostics.php:304
+msgid "Background updates may not be working as expected."
+msgstr ""
+
+#: includes/class-diagnostics.php:305
+msgid "WordPress detected a condition that prevents reliable background updates."
+msgstr ""
+
+#: includes/class-diagnostics.php:308
+msgid "Scheduled WordPress events are running on time."
+msgstr ""
+
+#: includes/class-diagnostics.php:309
+msgid "At least one scheduled event is late or failed to run."
+msgstr ""
+
+#: includes/class-diagnostics.php:310
+msgid "WordPress could not reliably inspect or run scheduled events."
+msgstr ""
+
+#: includes/class-diagnostics.php:313
+msgid "The database server version meets WordPress recommendations."
+msgstr ""
+
+#: includes/class-diagnostics.php:314
+msgid "The database server is supported but an upgrade is recommended."
+msgstr ""
+
+#: includes/class-diagnostics.php:315
+msgid "The database server version is outdated or does not meet WordPress requirements."
+msgstr ""
+
+#: includes/class-diagnostics.php:341
+#: includes/class-diagnostics.php:364
+#: includes/class-diagnostics.php:379
+#: includes/class-diagnostics.php:389
+msgid "WordPress and Site Address configuration"
+msgstr ""
+
+#: includes/class-diagnostics.php:343
+msgid "One or both WordPress address values are incomplete or malformed."
+msgstr ""
+
+#. translators: 1: Site Address, 2: WordPress Address.
+#: includes/class-diagnostics.php:346
+#: includes/class-diagnostics.php:355
+#, php-format
+msgid "Site Address: %1$s. WordPress Address: %2$s."
+msgstr ""
+
+#: includes/class-diagnostics.php:366
+msgid "The public Site Address and WordPress installation address match."
+msgstr ""
+
+#: includes/class-diagnostics.php:381
+msgid "The two addresses use different HTTP/HTTPS schemes. Review this if the difference is not intentional."
+msgstr ""
+
+#: includes/class-diagnostics.php:391
+msgid "The public Site Address differs from the WordPress installation address. This can be intentional for subdirectory, headless, or separated frontend configurations."
+msgstr ""
+
+#. translators: 1: Site Address scheme, 2: WordPress Address scheme.
+#: includes/class-diagnostics.php:406
+#, php-format
+msgid "Site Address scheme: %1$s. WordPress Address scheme: %2$s."
+msgstr ""
+
+#: includes/class-diagnostics.php:415
+#: includes/class-diagnostics.php:426
+#: includes/class-diagnostics.php:437
+#: includes/class-diagnostics.php:447
+msgid "HTTPS configuration"
+msgstr ""
+
+#: includes/class-diagnostics.php:417
+msgid "Both the public site and WordPress installation use HTTPS."
+msgstr ""
+
+#: includes/class-diagnostics.php:428
+msgid "HTTPS is not used for every configured address. This may be expected on a local or development environment."
+msgstr ""
+
+#: includes/class-diagnostics.php:439
+msgid "HTTPS is detected, but the configured WordPress addresses are not consistently using it."
+msgstr ""
+
+#: includes/class-diagnostics.php:449
+msgid "The public site is not configured to use HTTPS."
+msgstr ""
+
+#: includes/class-diagnostics.php:466
+#: includes/class-diagnostics.php:478
+msgid "Search engine visibility"
+msgstr ""
+
+#: includes/class-diagnostics.php:468
+msgid "WordPress is configured to allow search engines to index the site."
+msgstr ""
+
+#: includes/class-diagnostics.php:471
+#: includes/class-diagnostics.php:483
+msgid "Review Reading settings"
+msgstr ""
+
+#: includes/class-diagnostics.php:480
+msgid "WordPress is asking search engines not to index this site. This is often intentional for staging or private websites."
+msgstr ""
+
+#: includes/class-diagnostics.php:495
+msgid "Production"
+msgstr ""
+
+#: includes/class-diagnostics.php:496
+msgid "Staging"
+msgstr ""
+
+#: includes/class-diagnostics.php:497
+msgid "Development"
+msgstr ""
+
+#: includes/class-diagnostics.php:498
+msgid "Local"
+msgstr ""
+
+#: includes/class-diagnostics.php:505
+msgid "WordPress environment type"
+msgstr ""
+
+#. translators: %s: WordPress environment type.
+#: includes/class-diagnostics.php:509
+#, php-format
+msgid "The site identifies itself as a %s environment."
+msgstr ""
+
+#. translators: 1: WP_DEBUG state, 2: WP_DEBUG_DISPLAY state, 3: WP_DEBUG_LOG state.
+#: includes/class-diagnostics.php:527
+#, php-format
+msgid "WP_DEBUG: %1$s. WP_DEBUG_DISPLAY: %2$s. WP_DEBUG_LOG: %3$s."
+msgstr ""
+
+#: includes/class-diagnostics.php:537
+#: includes/class-diagnostics.php:548
+#: includes/class-diagnostics.php:558
+msgid "Debug configuration"
+msgstr ""
+
+#: includes/class-diagnostics.php:539
+msgid "WordPress debugging is disabled."
+msgstr ""
+
+#: includes/class-diagnostics.php:550
+msgid "Debug messages may be displayed publicly on a production website."
+msgstr ""
+
+#: includes/class-diagnostics.php:560
+msgid "WordPress debugging is enabled. This may be intentional while troubleshooting or on a non-production environment."
+msgstr ""
+
+#: includes/class-diagnostics.php:577
+#: includes/class-diagnostics.php:588
+msgid "Outbound HTTP request configuration"
+msgstr ""
+
+#: includes/class-diagnostics.php:579
+msgid "WordPress is not configured to block outbound HTTP requests."
+msgstr ""
+
+#: includes/class-diagnostics.php:590
+msgid "Outbound HTTP requests are restricted by WordPress configuration. This can be intentional when required services are allowlisted."
+msgstr ""
+
+#. translators: %s: Allowed outbound host list.
+#: includes/class-diagnostics.php:594
+#, php-format
+msgid "Allowed hosts: %s"
+msgstr ""
+
+#: includes/class-diagnostics.php:597
+msgid "No WP_ACCESSIBLE_HOSTS allowlist is defined."
+msgstr ""
+
+#: includes/class-diagnostics.php:614
+#: includes/class-diagnostics.php:625
+#: includes/class-diagnostics.php:634
+msgid "WP-Cron configuration"
+msgstr ""
+
+#: includes/class-diagnostics.php:616
+msgid "The built-in visitor-triggered WP-Cron runner is disabled. This is normal when the host or administrator has configured a real server cron job."
+msgstr ""
+
+#: includes/class-diagnostics.php:617
+msgid "AssistKit cannot confirm a server cron job from PHP. Review the Scheduled Events result to see whether tasks are actually running."
+msgstr ""
+
+#: includes/class-diagnostics.php:627
+msgid "WordPress alternate cron mode is enabled."
+msgstr ""
+
+#: includes/class-diagnostics.php:636
+msgid "The standard WordPress visitor-triggered cron runner is enabled."
+msgstr ""
+
+#: includes/class-diagnostics.php:652
+#: includes/class-diagnostics.php:663
+msgid "Previous automatic update failures"
+msgstr ""
+
+#: includes/class-diagnostics.php:654
+msgid "WordPress has not recorded an unresolved automatic core update failure."
+msgstr ""
+
+#: includes/class-diagnostics.php:665
+msgid "WordPress has stored information about an automatic core update that did not complete successfully."
+msgstr ""
+
+#: includes/class-diagnostics.php:668
+msgid "Open WordPress Updates"
+msgstr ""
+
+#: includes/class-diagnostics.php:685
+#: includes/class-diagnostics.php:701
+#: includes/class-diagnostics.php:711
+msgid "Page cache"
+msgstr ""
+
+#: includes/class-diagnostics.php:686
+msgid "WordPress could not run the page cache test on this installation."
+msgstr ""
+
+#: includes/class-diagnostics.php:703
+msgid "A page-cache configuration or advanced-cache.php drop-in was detected."
+msgstr ""
+
+#: includes/class-diagnostics.php:704
+msgid "This WordPress version does not include the full Site Health page-cache response-time test."
+msgstr ""
+
+#: includes/class-diagnostics.php:713
+msgid "AssistKit did not detect a standard WordPress page-cache configuration."
+msgstr ""
+
+#: includes/class-diagnostics.php:714
+msgid "An external host or CDN cache may still be active. This WordPress version does not include the full Site Health page-cache test."
+msgstr ""
+
+#: includes/class-diagnostics.php:726
+msgid "Page caching is detected and the measured server response is within WordPress recommendations."
+msgstr ""
+
+#: includes/class-diagnostics.php:730
+msgid "Page caching or server response time needs attention."
+msgstr ""
+
+#: includes/class-diagnostics.php:734
+msgid "WordPress could not confirm effective page caching, or the measured result could be improved."
+msgstr ""
+
+#: includes/class-diagnostics.php:737
+msgid "Page-cache information is available for review."
+msgstr ""
+
+#: includes/class-diagnostics.php:753
+#: includes/class-diagnostics.php:770
+#: includes/class-diagnostics.php:779
+msgid "Persistent object cache"
+msgstr ""
+
+#: includes/class-diagnostics.php:754
+msgid "WordPress could not run the persistent object cache test on this installation."
+msgstr ""
+
+#: includes/class-diagnostics.php:758
+msgid "A persistent object cache is active, or WordPress does not consider one necessary for this site."
+msgstr ""
+
+#: includes/class-diagnostics.php:760
+msgid "WordPress recommends a persistent object cache for this site."
+msgstr ""
+
+#: includes/class-diagnostics.php:772
+msgid "WordPress reports that an external persistent object cache is active."
+msgstr ""
+
+#: includes/class-diagnostics.php:781
+msgid "No external persistent object cache is active. Smaller sites may not require one."
+msgstr ""
+
+#: includes/class-diagnostics.php:798
+#: includes/class-diagnostics.php:809
+#: includes/class-diagnostics.php:829
+msgid "PHP memory limit"
+msgstr ""
+
+#: includes/class-diagnostics.php:800
+msgid "PHP does not impose a memory limit on WordPress processes."
+msgstr ""
+
+#: includes/class-diagnostics.php:801
+msgid "PHP memory_limit: Unlimited."
+msgstr ""
+
+#: includes/class-diagnostics.php:811
+msgid "PHP did not report a usable memory limit."
+msgstr ""
+
+#: includes/class-diagnostics.php:817
+msgid "The PHP memory limit is low and may interrupt updates, imports, backups, or resource-heavy plugins."
+msgstr ""
+
+#: includes/class-diagnostics.php:820
+msgid "The PHP memory limit is usable, although larger or more complex WordPress sites may benefit from 256 MB or more."
+msgstr ""
+
+#: includes/class-diagnostics.php:823
+msgid "The PHP memory limit is suitable for typical WordPress administration and maintenance tasks."
+msgstr ""
+
+#. translators: %s: PHP memory limit.
+#: includes/class-diagnostics.php:834
+#, php-format
+msgid "PHP memory_limit: %s."
+msgstr ""
+
+#: includes/class-diagnostics.php:855
+#: includes/class-diagnostics.php:880
+msgid "WordPress memory limit"
+msgstr ""
+
+#: includes/class-diagnostics.php:857
+msgid "WordPress did not report usable frontend and administrative memory limits."
+msgstr ""
+
+#: includes/class-diagnostics.php:868
+msgid "One or more WordPress memory limits are low and may restrict updates, editors, imports, or larger plugins."
+msgstr ""
+
+#: includes/class-diagnostics.php:871
+msgid "The WordPress memory limits are usable, although complex sites may benefit from higher limits."
+msgstr ""
+
+#: includes/class-diagnostics.php:874
+msgid "The WordPress memory limits are suitable for typical frontend and administrative workloads."
+msgstr ""
+
+#. translators: 1: WordPress frontend memory limit, 2: WordPress administrative memory limit.
+#: includes/class-diagnostics.php:885
+#, php-format
+msgid "WP_MEMORY_LIMIT: %1$s. WP_MAX_MEMORY_LIMIT: %2$s."
+msgstr ""
+
+#: includes/class-diagnostics.php:905
+msgid "PHP file uploads are disabled, so WordPress cannot accept files through the Media Library or plugin and theme upload screens."
+msgstr ""
+
+#: includes/class-diagnostics.php:908
+msgid "PHP did not report a usable maximum upload size."
+msgstr ""
+
+#: includes/class-diagnostics.php:911
+msgid "The maximum upload size is low and may block larger media, plugin, theme, backup, or import files."
+msgstr ""
+
+#: includes/class-diagnostics.php:914
+msgid "The maximum upload size is usable, although larger files may exceed it."
+msgstr ""
+
+#: includes/class-diagnostics.php:917
+msgid "The maximum upload size is suitable for typical WordPress media, plugin, and theme uploads."
+msgstr ""
+
+#: includes/class-diagnostics.php:923
+msgid "Max Upload Size"
+msgstr ""
+
+#. translators: 1: PHP upload maximum, 2: effective WordPress upload maximum, 3: upload status.
+#: includes/class-diagnostics.php:928
+#, php-format
+msgid "upload_max_filesize: %1$s. Effective WordPress maximum: %2$s. PHP file uploads: %3$s."
+msgstr ""
+
+#: includes/class-diagnostics.php:929
+#: includes/class-diagnostics.php:973
+#: includes/class-diagnostics.php:974
+#: includes/class-diagnostics.php:1102
+#: includes/class-diagnostics.php:1149
+msgid "Not reported"
+msgstr ""
+
+#: includes/class-diagnostics.php:949
+msgid "PHP did not report a usable maximum POST size."
+msgstr ""
+
+#: includes/class-diagnostics.php:952
+msgid "The maximum POST size is lower than the upload limit, so larger uploads may fail before WordPress can process them."
+msgstr ""
+
+#: includes/class-diagnostics.php:955
+msgid "The maximum POST size is low and may interrupt larger uploads, imports, or complex form submissions."
+msgstr ""
+
+#: includes/class-diagnostics.php:958
+msgid "The maximum POST size is usable, although larger uploads or imports may exceed it."
+msgstr ""
+
+#: includes/class-diagnostics.php:961
+msgid "The maximum POST size is suitable for typical WordPress uploads and form submissions."
+msgstr ""
+
+#: includes/class-diagnostics.php:967
+msgid "Max Post Size"
+msgstr ""
+
+#. translators: 1: maximum POST size, 2: maximum upload size.
+#: includes/class-diagnostics.php:972
+#, php-format
+msgid "post_max_size: %1$s. upload_max_filesize: %2$s."
+msgstr ""
+
+#: includes/class-diagnostics.php:990
+msgid "PHP did not report a maximum execution time."
+msgstr ""
+
+#: includes/class-diagnostics.php:993
+msgid "PHP does not impose a script execution time limit."
+msgstr ""
+
+#: includes/class-diagnostics.php:996
+msgid "The maximum execution time is low and may interrupt updates, imports, backups, scans, or database maintenance."
+msgstr ""
+
+#: includes/class-diagnostics.php:999
+msgid "The maximum execution time is usable, although longer maintenance or import tasks may exceed it."
+msgstr ""
+
+#: includes/class-diagnostics.php:1002
+msgid "The maximum execution time is suitable for typical WordPress maintenance tasks."
+msgstr ""
+
+#: includes/class-diagnostics.php:1008
+msgid "Maximum Execution Time"
+msgstr ""
+
+#. translators: %s: execution time.
+#: includes/class-diagnostics.php:1013
+#, php-format
+msgid "max_execution_time: %s."
+msgstr ""
+
+#: includes/class-diagnostics.php:1033
+msgid "PHP did not report a usable maximum input time."
+msgstr ""
+
+#: includes/class-diagnostics.php:1036
+msgid "PHP does not impose an input parsing time limit."
+msgstr ""
+
+#: includes/class-diagnostics.php:1039
+msgid "The maximum input time is low and may interrupt larger uploads, imports, or complex request processing."
+msgstr ""
+
+#: includes/class-diagnostics.php:1042
+msgid "The maximum input time is usable, although larger imports or request payloads may exceed it."
+msgstr ""
+
+#: includes/class-diagnostics.php:1045
+msgid "The maximum input time is suitable for typical WordPress uploads and imports."
+msgstr ""
+
+#. translators: %s: effective execution time inherited by max_input_time.
+#: includes/class-diagnostics.php:1051
+#, php-format
+msgid "Uses max_execution_time (%s)"
+msgstr ""
+
+#: includes/class-diagnostics.php:1059
+msgid "Maximum Input Time"
+msgstr ""
+
+#. translators: %s: maximum input time.
+#: includes/class-diagnostics.php:1064
+#, php-format
+msgid "max_input_time: %s."
+msgstr ""
+
+#: includes/class-diagnostics.php:1081
+msgid "PHP did not report a maximum number of input variables."
+msgstr ""
+
+#: includes/class-diagnostics.php:1084
+msgid "The maximum input variable limit is low and may truncate large menus, complex forms, or extensive settings screens."
+msgstr ""
+
+#: includes/class-diagnostics.php:1087
+msgid "The maximum input variable limit is usable, although large menus or complex forms may exceed it."
+msgstr ""
+
+#: includes/class-diagnostics.php:1090
+msgid "The maximum input variable limit is suitable for typical WordPress settings, forms, and menus."
+msgstr ""
+
+#: includes/class-diagnostics.php:1096
+msgid "Maximum Input Vars"
+msgstr ""
+
+#. translators: %s: maximum input variable count.
+#: includes/class-diagnostics.php:1101
+#, php-format
+msgid "max_input_vars: %s."
+msgstr ""
+
+#: includes/class-diagnostics.php:1135
+#: includes/class-diagnostics.php:1152
+msgid "Unlimited"
+msgstr ""
+
+#. translators: %d: number of seconds.
+#: includes/class-diagnostics.php:1157
+#, php-format
+msgid "%d second"
+msgid_plural "%d seconds"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-last-login.php:61
+msgid "Last Login"
+msgstr ""
+
+#: includes/class-last-updated.php:43
+msgid "Last Updated"
+msgstr ""
+
+#. translators: %s: user display name
+#: includes/class-last-updated.php:64
+#, php-format
+msgid "By %s"
+msgstr ""
+
+#: includes/class-role-access.php:324
+msgid "Role Access"
+msgstr ""
+
+#: includes/class-role-access.php:325
+msgid "Control which admin areas, post types, and cleanup options are available to each user role."
+msgstr ""
+
+#: includes/class-role-access.php:603
+msgid "You do not have permission to update Primary Admin Users."
+msgstr ""
+
+#: includes/class-role-access.php:680
+msgid "You do not have permission to delete user roles."
+msgstr ""
+
+#: includes/class-role-access.php:812
+#: includes/class-role-access.php:828
+msgid "You do not have permission to access this section."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:60
+msgid "AssistKit hides healthy background tasks and shows only repeated failures, stalled or repeatedly overdue work, probable duplicates, callback concerns that need review, and likely leftover tasks."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:62
+msgid "Automatic check:"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:63
+msgid "Daily."
+msgstr ""
+
+#. translators: %s: date and time of the latest automatic check.
+#: includes/class-scheduled-task-health.php:69
+#, php-format
+msgid "Last automatic check: %s."
+msgstr ""
+
+#. translators: %s: date and time of the next automatic check.
+#: includes/class-scheduled-task-health.php:80
+#, php-format
+msgid "Next automatic check: %s."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:89
+msgid "Check Scheduled Tasks"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:95
+msgid "Checking scheduled task health…"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:96
+msgid "Reviewing WP-Cron schedules and available Action Scheduler history."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:101
+msgid "Open this section or select Check Scheduled Tasks to run the first review."
+msgstr ""
+
+#. translators: %d: number of scheduled task problem groups.
+#: includes/class-scheduled-task-health.php:315
+#, php-format
+msgid "AssistKit detected %d scheduled task problem group that should be reviewed."
+msgid_plural "AssistKit detected %d scheduled task problem groups that should be reviewed."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-scheduled-task-health.php:318
+msgid "No repeated failures, stalled tasks, probable duplicates, or repeatedly overdue events were detected."
+msgstr ""
+
+#. translators: 1: WP-Cron event count, 2: current/recent Action Scheduler count.
+#: includes/class-scheduled-task-health.php:323
+#: includes/class-scheduled-task-health.php:365
+#, php-format
+msgid "Reviewed %1$d WP-Cron event(s) and %2$d current or recently failed Scheduled Action(s)."
+msgstr ""
+
+#. translators: %d: WP-Cron event count.
+#: includes/class-scheduled-task-health.php:329
+#: includes/class-scheduled-task-health.php:371
+#, php-format
+msgid "Reviewed %d WP-Cron event(s). Action Scheduler tables were not detected."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:341
+msgid "Review scheduled task problems"
+msgstr ""
+
+#. translators: %d: number of problem groups.
+#: includes/class-scheduled-task-health.php:385
+#, php-format
+msgid "%d scheduled task problem needs attention"
+msgid_plural "%d scheduled task problems need attention"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-scheduled-task-health.php:390
+msgid "No problematic scheduled tasks were detected"
+msgstr ""
+
+#. translators: %s: report date and time.
+#: includes/class-scheduled-task-health.php:400
+#, php-format
+msgid "Last checked: %s"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:409
+msgid "Undo Last WP-Cron Removal"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:420
+msgid "Abandoned-task monitoring active"
+msgstr ""
+
+#. translators: 1: completed automatic checks, 2: required automatic checks.
+#: includes/class-scheduled-task-health.php:425
+#, php-format
+msgid "Abandoned-task monitoring in progress — %1$d of %2$d checks completed"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:436
+msgid "AssistKit has completed the initial three-check observation period and can now report repeated callback concerns. Removal is available when a retired or absent owner is identified, or when no owner metadata and no callback remain across all three checks."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:438
+msgid "Immediate problems are reported now. To avoid incorrectly labelling legitimate or conditionally registered tasks as abandoned, AssistKit observes missing callbacks during three separate automatic daily checks. Manual checks do not advance this count."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:444
+msgid "Next automatic check:"
+msgstr ""
+
+#. translators: 1: displayed problem groups, 2: total problem groups.
+#: includes/class-scheduled-task-health.php:457
+#, php-format
+msgid "Showing the %1$d highest-priority problem groups out of %2$d detected. Resolve or review these items, then run the check again to see the next group."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:473
+msgid "Owner:"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:490
+#: admin/assets/js/wpa-optimizer-admin.js:1433
+msgid "Technical details"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:491
+msgid "Hook:"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:492
+msgid "Arguments:"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:494
+msgid "Ownership evidence:"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:508
+msgid "Healthy tasks remain hidden from the main results. The daily automatic check builds a small observation history so AssistKit can distinguish temporary callback or timing conditions from tasks that need review, high-confidence leftovers, or repeatedly overdue work."
+msgstr ""
+
+#. translators: %d: number of active scheduled tasks.
+#: includes/class-scheduled-task-health.php:518
+#, php-format
+msgid "Technical reference: View %d existing scheduled task"
+msgid_plural "Technical reference: View %d existing scheduled tasks"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-scheduled-task-health.php:525
+msgid "This reference includes healthy and problematic WP-Cron events plus pending or in-progress Scheduled Actions. No task is changed from this table."
+msgstr ""
+
+#. translators: 1: displayed task count, 2: total task count.
+#: includes/class-scheduled-task-health.php:532
+#, php-format
+msgid "Showing the earliest %1$d of %2$d tasks to keep this page responsive."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:544
+msgid "Task"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:545
+msgid "Owner"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:547
+msgid "Next run"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:548
+#: includes/class-scheduled-task-health.php:1045
+msgid "Schedule"
+msgstr ""
+
+#. translators: %d: restored WP-Cron event count.
+#: includes/class-scheduled-task-health.php:594
+#, php-format
+msgid "Best-effort restore complete. %d WP-Cron event(s) were restored."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:612
+msgid "This scheduled task problem has changed or is no longer present. Run the check again."
+msgstr ""
+
+#. translators: %d: removed WP-Cron event count.
+#: includes/class-scheduled-task-health.php:630
+#, php-format
+msgid "%d WP-Cron event(s) removed. The owning plugin may create them again if they are still required."
+msgstr ""
+
+#. translators: %d: number of targets that disappeared before removal.
+#: includes/class-scheduled-task-health.php:637
+#, php-format
+msgid "%d additional target was already no longer scheduled."
+msgid_plural "%d additional targets were already no longer scheduled."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of targets that disappeared before removal.
+#: includes/class-scheduled-task-health.php:644
+#, php-format
+msgid "%d selected WP-Cron event was already no longer scheduled. The health report has been refreshed."
+msgid_plural "%d selected WP-Cron events were already no longer scheduled. The health report has been refreshed."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: first WordPress event-removal error message.
+#: includes/class-scheduled-task-health.php:652
+#, php-format
+msgid "Removal warning: %s"
+msgstr ""
+
+#. translators: %d: deleted failed Scheduled Action count.
+#: includes/class-scheduled-task-health.php:662
+#, php-format
+msgid "%d failed Scheduled Action record(s) and their logs were deleted. This clears the history but does not correct the cause of the failures."
+msgstr ""
+
+#. translators: %d: canceled Scheduled Action count.
+#: includes/class-scheduled-task-health.php:672
+#, php-format
+msgid "%d Scheduled Action(s) canceled. The owning plugin may schedule new actions if the work is still required."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:678
+msgid "The requested scheduled task action is not available."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:682
+msgid "No scheduled tasks were changed. WordPress or another plugin may have blocked the request."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:881
+#: includes/class-scheduled-task-health.php:1094
+#: includes/class-scheduled-task-health.php:1152
+#: includes/class-scheduled-task-health.php:1212
+#: includes/class-scheduled-task-health.php:1625
+msgid "WP-Cron"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:882
+msgid "Probable duplicate recurring schedules"
+msgstr ""
+
+#. translators: 1: total duplicate count, 2: retained date/time, 3: removed duplicate count.
+#: includes/class-scheduled-task-health.php:885
+#, php-format
+msgid "%1$d equivalent recurring events use the same hook, arguments, schedule, and interval. AssistKit recommends keeping the earliest event at %2$s and removing the other %3$d."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:894
+msgid "Equivalent schedules"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:895
+msgid "Recurrence"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:896
+#: includes/class-scheduled-task-health.php:1524
+msgid "Recommended result"
+msgstr ""
+
+#. translators: %d: Number of duplicate events to remove.
+#: includes/class-scheduled-task-health.php:898
+#, php-format
+msgid "Keep 1; remove %d"
+msgstr ""
+
+#. translators: %d: Number of duplicate events to remove.
+#: includes/class-scheduled-task-health.php:904
+#, php-format
+msgid "Keep Earliest and Remove %d"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:905
+msgid "Remove the duplicate WP-Cron schedules while keeping the earliest event? A plugin may recreate the removed schedules."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1039
+msgid "Registered but not callable"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1040
+msgid "Not detected"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1043
+msgid "Daily callback checks"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1044
+msgid "Callback status"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1046
+msgid "Classification"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1047
+msgid "Likely leftover"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1049
+msgid "High-confidence leftover"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1054
+#: includes/class-scheduled-task-health.php:1164
+msgid "Overdue by"
+msgstr ""
+
+#. translators: %d: number of separate daily health checks.
+#: includes/class-scheduled-task-health.php:1060
+#, php-format
+msgid "No callable callback was observed during %d separate daily health checks, and this exact hook is recognized as retired. It is a high-confidence leftover and can be removed."
+msgstr ""
+
+#. translators: %d: number of separate daily health checks.
+#: includes/class-scheduled-task-health.php:1066
+#, php-format
+msgid "No callable callback was observed during %d separate daily health checks, and the matching owning plugin or theme is not installed. This is a high-confidence leftover."
+msgstr ""
+
+#. translators: %d: number of separate daily health checks.
+#: includes/class-scheduled-task-health.php:1072
+#, php-format
+msgid "No registered or callable callback was observed during %d separate daily health checks. WordPress does not retain the plugin that originally scheduled an event after that code is deleted, so the owner cannot be named. This is a likely leftover and can be removed with best-effort undo available."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1075
+msgid "No owner metadata remains in WordPress. Repeated checks found no registered callback, which commonly indicates an event left behind by deleted plugin, theme, or custom code."
+msgstr ""
+
+#. translators: %d: number of separate daily health checks.
+#: includes/class-scheduled-task-health.php:1079
+#, php-format
+msgid "A callback is registered for this task, but no callable function or method was available during %d separate daily health checks. Review the owning feature or its code; AssistKit will not remove the event without stronger evidence."
+msgstr ""
+
+#. translators: %d: number of separate daily health checks.
+#: includes/class-scheduled-task-health.php:1085
+#, php-format
+msgid "No callable callback was observed during %d separate daily health checks. Some tasks register callbacks conditionally, so this event needs review but is not automatically considered safe to remove."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1096
+msgid "Likely leftover WP-Cron event"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1098
+msgid "High-confidence leftover WP-Cron event"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1099
+msgid "Broken scheduled task callback"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1099
+msgid "Scheduled task callback needs review"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1108
+msgid "Remove Likely Leftover"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1109
+msgid "Remove Leftover Event"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1111
+msgid "Remove this likely leftover WP-Cron event? Its original owner cannot be identified because WordPress stores no owner with cron events. AssistKit will save its schedule for a best-effort undo."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1112
+msgid "Remove this high-confidence leftover WP-Cron event? AssistKit will save its schedule for a best-effort undo."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1153
+msgid "Repeatedly overdue WP-Cron event"
+msgstr ""
+
+#. translators: 1: overdue duration, 2: observation count.
+#: includes/class-scheduled-task-health.php:1156
+#, php-format
+msgid "This event is %1$s overdue and remained overdue across %2$d daily AssistKit check(s). This can indicate that WP-Cron is not being triggered reliably; removing the event would not correct that underlying scheduling problem."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1165
+msgid "Daily overdue checks"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1166
+msgid "Next step"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1166
+msgid "Check loopback requests and the server cron runner"
+msgstr ""
+
+#. translators: 1: overdue recurring hook count, 2: owner count, 3: oldest overdue duration.
+#: includes/class-scheduled-task-health.php:1179
+#, php-format
+msgid "%1$d active recurring tasks from %2$d owners are at least one hour overdue; the oldest is approximately %3$s late. Because DISABLE_WP_CRON is enabled, the configured server cron may not be running, may not be reaching wp-cron.php, or may be ending before WordPress finishes the queue."
+msgstr ""
+
+#. translators: 1: overdue recurring hook count, 2: owner count, 3: oldest overdue duration.
+#: includes/class-scheduled-task-health.php:1186
+#, php-format
+msgid "%1$d active recurring tasks from %2$d owners are at least one hour overdue; the oldest is approximately %3$s late. This points to a site-wide WP-Cron spawning or execution problem rather than several unrelated task failures."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1193
+msgid "Overdue recurring hooks"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1194
+msgid "Affected owners"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1195
+msgid "Oldest overdue task"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1196
+msgid "Cron configuration"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1197
+msgid "External server cron required"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1198
+msgid "Visitor-triggered WP-Cron enabled"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1199
+msgid "Recommended check"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1200
+msgid "Server cron command, full executable path, HTTP response, and scheduler log"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1201
+msgid "Loopback requests, wp-cron.php access, firewall rules, and PHP errors"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1205
+msgid "Frequent task also overdue"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1218
+msgid "WordPress scheduling system"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1221
+msgid "Several active callbacks from independent owners are overdue at the same time."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1313
+msgid "Failures in the last 7 days"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1314
+#: includes/class-scheduled-task-health.php:1392
+#: includes/class-scheduled-task-health.php:1456
+#: includes/class-scheduled-task-health.php:1522
+msgid "Action group"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1315
+msgid "Most recent failure"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1319
+msgid "Latest log message"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1327
+msgid "Repeatedly failing background task"
+msgstr ""
+
+#. translators: %d: failure count in the last seven days.
+#: includes/class-scheduled-task-health.php:1330
+#, php-format
+msgid "This task failed %d times during the last seven days. Deleting the failed records will clear their database history, but it will not fix the plugin, data, or service condition causing the failures."
+msgstr ""
+
+#. translators: %d: Number of failed action records.
+#: includes/class-scheduled-task-health.php:1341
+#, php-format
+msgid "Delete %d Failure Records"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1342
+msgid "Permanently delete these failed Scheduled Action records and their logs? This clears diagnostic history and cannot be undone."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1380
+msgid "Stalled Scheduled Action"
+msgstr ""
+
+#. translators: 1: action count, 2: duration since the oldest action started.
+#: includes/class-scheduled-task-health.php:1383
+#, php-format
+msgid "%1$d action has remained in progress for about %2$s. It may be stuck after an interrupted request."
+msgid_plural "%1$d equivalent actions have remained in progress; the oldest for about %2$s. They may be stuck after interrupted requests."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-scheduled-task-health.php:1391
+msgid "Stalled actions"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1393
+msgid "Oldest attempt"
+msgstr ""
+
+#. translators: %d: Number of stalled actions.
+#: includes/class-scheduled-task-health.php:1399
+#, php-format
+msgid "Cancel %d Stalled Actions"
+msgstr ""
+
+#. translators: %d: Number of stalled actions.
+#: includes/class-scheduled-task-health.php:1399
+msgid "Cancel Stalled Action"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1400
+msgid "Cancel the stalled Scheduled Action records? The owning plugin may schedule replacement actions, and cancellation cannot be undone by AssistKit."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1444
+msgid "Long-overdue Scheduled Actions"
+msgstr ""
+
+#. translators: 1: action count, 2: oldest overdue duration.
+#: includes/class-scheduled-task-health.php:1447
+#, php-format
+msgid "%1$d pending action is about %2$s overdue."
+msgid_plural "%1$d equivalent pending actions are overdue; the oldest by about %2$s."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-scheduled-task-health.php:1455
+msgid "Overdue actions"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1457
+msgid "Oldest scheduled time"
+msgstr ""
+
+#. translators: %d: Number of overdue actions.
+#: includes/class-scheduled-task-health.php:1463
+#, php-format
+msgid "Cancel %d Overdue Actions"
+msgstr ""
+
+#. translators: %d: Number of overdue actions.
+#: includes/class-scheduled-task-health.php:1463
+msgid "Cancel Overdue Action"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1464
+msgid "Cancel these long-overdue Scheduled Actions? Confirm first that the underlying work is no longer required. Cancellation cannot be undone by AssistKit."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1510
+msgid "Probable duplicate Scheduled Actions"
+msgstr ""
+
+#. translators: 1: equivalent action count, 2: duplicate count.
+#: includes/class-scheduled-task-health.php:1513
+#, php-format
+msgid "%1$d pending recurring actions have the same hook, arguments, group, schedule data, and scheduled time. AssistKit recommends keeping the earliest database record and canceling the other %2$d."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1521
+msgid "Equivalent pending actions"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1523
+msgid "Scheduled time"
+msgstr ""
+
+#. translators: %d: Number of duplicate actions to cancel.
+#: includes/class-scheduled-task-health.php:1526
+#, php-format
+msgid "Keep 1; cancel %d"
+msgstr ""
+
+#. translators: %d: Number of duplicate actions to cancel.
+#: includes/class-scheduled-task-health.php:1532
+#, php-format
+msgid "Keep Earliest and Cancel %d"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1533
+msgid "Cancel the probable duplicate Scheduled Actions while keeping the earliest record? The owning plugin may schedule new actions."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1548
+msgid "Scheduled Action queue overload"
+msgstr ""
+
+#. translators: 1: current/recent action count, 2: overdue pending count inspected.
+#: includes/class-scheduled-task-health.php:1551
+#, php-format
+msgid "The queue contains %1$d pending, in-progress, or recently failed actions, including at least %2$d actions more than a day overdue. Review the owning plugins and the Action Scheduler runner before deleting records."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1558
+msgid "Action Scheduler"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1561
+msgid "Detected from the Action Scheduler database tables."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1565
+msgid "Current or recent actions"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1566
+msgid "More than one day overdue"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1567
+msgid "Recommended next step"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1567
+msgid "Check WP-Cron, Action Scheduler logs, and the likely owning plugins"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1619
+#: includes/class-scheduled-task-health.php:1671
+msgid "Overdue"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1620
+msgid "Due"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1620
+msgid "Scheduled"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1670
+msgid "In progress"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1671
+msgid "Pending"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1722
+msgid "Recurring cron schedule"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1726
+msgid "Recurring"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:1729
+#: includes/class-scheduled-task-health.php:3485
+msgid "One-time"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:2017
+msgid "Active component"
+msgstr ""
+
+#. translators: 1: plugin or theme type, 2: component name.
+#: includes/class-scheduled-task-health.php:2022
+#, php-format
+msgid "The exact hook is registered, scheduled, or dispatched in active %1$s source code for %2$s. Its callback may be loaded only when the related feature is needed."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:2522
+msgid "Registered custom code"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:2527
+msgid "A callable callback is registered, but its source file could not be mapped to WordPress core, a plugin, or the active theme."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:2528
+msgid "A callback is registered, but its function or method is not currently callable."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:2529
+msgid "No registered callback or distinctive hook signature was available during this check."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:2587
+msgid "Registered callback resolves to the AssistKit plugin directory."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:2612
+msgid "Registered callback resolves to an active plugin file."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:2619
+msgid "Must-use plugin"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:2622
+msgid "Registered callback resolves to a must-use plugin file."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:2637
+msgid "Registered callback resolves to a theme file."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:2644
+#: includes/class-scheduled-task-health.php:2685
+msgid "WordPress core"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:2647
+msgid "Registered callback resolves to a WordPress core file."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:2653
+msgid "Custom code"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:2656
+msgid "Registered callback resolves outside the standard WordPress core, plugin, and theme directories."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:2688
+msgid "Recognized WordPress core scheduled hook."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:2706
+msgid "AssistKit – Site Optimizer Toolkit (legacy)"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:2709
+msgid "Recognized as the former AssistKit database optimization hook. AssistKit replaces this event with its current prefixed hook during migration."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:2768
+msgid "Recognized exact plugin hook; WordPress does not store a formal owner with cron events."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:2771
+msgid "This exact hook is in AssistKit's conservative retired-hook registry."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:2774
+msgid "A matching plugin is active, but this hook is not in its current published task list. AssistKit will verify the exact hook against active source code before deciding whether it is current."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:2776
+msgid "A matching plugin is installed but inactive."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:2778
+msgid "A matching plugin is not currently installed."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:2801
+msgid "Recognized as a Freemius data-sync hook. The hook suffix was matched to the installed plugin catalog when possible."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:2816
+msgid "Recognized as a plugin update-check hook whose suffix was matched to the installed plugin catalog."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:2874
+msgid "plugin or theme"
+msgstr ""
+
+#. translators: %s: recognized hook prefix.
+#: includes/class-scheduled-task-health.php:2879
+#, php-format
+msgid "Likely owner inferred from the distinctive hook prefix %s; WordPress does not store a formal owner with cron events."
+msgstr ""
+
+#. translators: %s: component type such as plugin or plugin or theme.
+#: includes/class-scheduled-task-health.php:2886
+#, php-format
+msgid "A matching %s is installed but inactive."
+msgstr ""
+
+#. translators: %s: component type such as plugin or plugin or theme.
+#: includes/class-scheduled-task-health.php:2892
+#, php-format
+msgid "A matching %s is not currently installed."
+msgstr ""
+
+#. translators: %s: WP-Cron hook name.
+#: includes/class-scheduled-task-health.php:3198
+#, php-format
+msgid "The event %s is still scheduled but could not be removed."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:3343
+msgid "No recent WP-Cron removal is available to restore."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:3387
+msgid "The removed WP-Cron events could not be restored. Their undo record remains available so you can try again after the owning schedule is registered."
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:3448
+msgid "Default / unnamed"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:3464
+#: includes/class-user-privilege-alerts.php:408
+msgid "None"
+msgstr ""
+
+#. translators: %s: Time interval between events.
+#: includes/class-scheduled-task-health.php:3484
+#, php-format
+msgid "Every %s"
+msgstr ""
+
+#: includes/class-scheduled-task-health.php:3500
+msgid "Not recorded"
+msgstr ""
+
+#: includes/class-update-diagnostics.php:19
+msgid "Major core auto-updates"
+msgstr ""
+
+#: includes/class-update-diagnostics.php:20
+msgid "Minor and security core auto-updates"
+msgstr ""
+
+#: includes/class-update-diagnostics.php:21
+msgid "Development core auto-updates"
+msgstr ""
+
+#: includes/class-update-diagnostics.php:28
+msgid "WordPress site policy."
+msgstr ""
+
+#: includes/class-update-diagnostics.php:33
+msgid "WP_AUTO_UPDATE_CORE allows minor releases only."
+msgstr ""
+
+#: includes/class-update-diagnostics.php:34
+msgid "WP_AUTO_UPDATE_CORE disables core updates."
+msgstr ""
+
+#: includes/class-update-diagnostics.php:37
+msgid "WP_AUTO_UPDATE_CORE allows this release type."
+msgstr ""
+
+#. translators: %s: name of a WordPress filter.
+#: includes/class-update-diagnostics.php:55
+#, php-format
+msgid "The %s filter overrides the configured policy."
+msgstr ""
+
+#: includes/class-update-diagnostics.php:60
+msgid "Applies to development builds only. A stable site stays on the stable channel."
+msgstr ""
+
+#: includes/class-update-diagnostics.php:64
+msgid "Allowed"
+msgstr ""
+
+#: includes/class-update-diagnostics.php:79
+msgid "Background updater"
+msgstr ""
+
+#: includes/class-update-diagnostics.php:82
+msgid "Disabled by policy"
+msgstr ""
+
+#: includes/class-update-diagnostics.php:86
+msgid "WordPress disallows automatic file changes. Check DISALLOW_FILE_MODS and any hosting or plugin restrictions."
+msgstr ""
+
+#: includes/class-update-diagnostics.php:88
+msgid "WordPress temporarily pauses the updater during installation."
+msgstr ""
+
+#: includes/class-update-diagnostics.php:90
+msgid "AUTOMATIC_UPDATER_DISABLED is enabled. WordPress will skip automatic updates, including saved selections."
+msgstr ""
+
+#: includes/class-update-diagnostics.php:92
+msgid "The automatic_updater_disabled filter prevents automatic updates. Check your host or maintenance plugin settings."
+msgstr ""
+
+#: includes/class-update-diagnostics.php:98
+msgid "core"
+msgstr ""
+
+#: includes/class-update-diagnostics.php:99
+msgid "plugins"
+msgstr ""
+
+#: includes/class-update-diagnostics.php:100
+msgid "themes"
+msgstr ""
+
+#: includes/class-update-diagnostics.php:101
+msgid "translations"
+msgstr ""
+
+#. translators: %s: list of affected update types.
+#: includes/class-update-diagnostics.php:113
+#, php-format
+msgid "WordPress detected version control and skips automatic updates for %s. Managed sites may use a separate deployment process."
+msgstr ""
+
+#: includes/class-update-diagnostics.php:120
+msgid "A recorded critical core update failure prevents further automatic core updates. Review Dashboard → Updates."
+msgstr ""
+
+#: includes/class-update-diagnostics.php:124
+msgid "Blocked"
+msgstr ""
+
+#: includes/class-update-diagnostics.php:124
+msgid "Partly blocked"
+msgstr ""
+
+#: includes/class-update-diagnostics.php:129
+msgid "No global or version control restriction detected. Individual updates may still be deferred. Use Diagnostics Centre to review file access and scheduled tasks."
+msgstr ""
+
+#: includes/class-update-diagnostics.php:175
+msgid "Last automatic update attempt"
+msgstr ""
+
+#: includes/class-update-diagnostics.php:176
+msgid "No history yet"
+msgstr ""
+
+#: includes/class-update-diagnostics.php:179
+msgid "AssistKit records results when WordPress attempts an automatic update. Manual updates and checks with nothing to install do not count."
+msgstr ""
+
+#: includes/class-update-diagnostics.php:186
+msgid "Partial failure"
+msgstr ""
+
+#: includes/class-update-diagnostics.php:186
+msgid "Failed"
+msgstr ""
+
+#: includes/class-update-diagnostics.php:188
+msgid "Unconfirmed"
+msgstr ""
+
+#: includes/class-update-diagnostics.php:191
+msgid "Successful"
+msgstr ""
+
+#. translators: 1: site-local timestamp, 2: successful count, 3: failed count, 4: unconfirmed count.
+#: includes/class-update-diagnostics.php:195
+#, php-format
+msgid "%1$s · %2$d successful, %3$d failed, %4$d unconfirmed."
+msgstr ""
+
+#: includes/class-update-diagnostics.php:215
+msgid "Review update settings"
+msgstr ""
+
+#: includes/class-user-privilege-alerts.php:411
+msgid "Unknown / no authenticated account identified"
+msgstr ""
+
+#. translators: %s: website name.
+#: includes/class-user-privilege-alerts.php:414
+#, php-format
+msgid "[%s] Security alert: privileged user access granted"
+msgstr ""
+
+#: includes/class-user-privilege-alerts.php:415
+msgid "An account gained permission to manage site settings or install plugins. Review this change if it was not expected."
+msgstr ""
+
+#: includes/class-user-privilege-alerts.php:417
+msgid "Website"
+msgstr ""
+
+#: includes/class-user-privilege-alerts.php:418
+msgid "Detected"
+msgstr ""
+
+#: includes/class-user-privilege-alerts.php:419
+msgid "Account"
+msgstr ""
+
+#: includes/class-user-privilege-alerts.php:420
+msgid "User email"
+msgstr ""
+
+#: includes/class-user-privilege-alerts.php:421
+msgid "Account status"
+msgstr ""
+
+#: includes/class-user-privilege-alerts.php:422
+msgid "New account created in this request"
+msgstr ""
+
+#: includes/class-user-privilege-alerts.php:423
+msgid "Existing account / creation time not observed"
+msgstr ""
+
+#: includes/class-user-privilege-alerts.php:424
+msgid "Permissions granted"
+msgstr ""
+
+#: includes/class-user-privilege-alerts.php:425
+msgid "Previous roles"
+msgstr ""
+
+#: includes/class-user-privilege-alerts.php:426
+msgid "Roles when granted"
+msgstr ""
+
+#: includes/class-user-privilege-alerts.php:427
+msgid "Current monitored permissions"
+msgstr ""
+
+#: includes/class-user-privilege-alerts.php:428
+msgid "Initiating account, when identified"
+msgstr ""
+
+#: includes/class-user-privilege-alerts.php:434
+msgid "Detected by the scheduled check. The exact change time and initiating account are unknown."
+msgstr ""
+
+#: includes/class-user-privilege-alerts.php:437
+msgid "This account no longer exists. The permission grant was recorded before it was removed."
+msgstr ""
+
+#: includes/class-user-privilege-alerts.php:439
+msgid "Review users"
+msgstr ""
+
+#: includes/class-user-privilege-alerts.php:440
+msgid "Sent automatically by AssistKit - Site Optimizer Toolkit to the WordPress administration email address."
+msgstr ""
+
+#: public/class-public.php:163
+msgid "Sorry, you are not allowed to access users via the REST API."
+msgstr ""
+
+#: public/class-public.php:391
+msgid "Public REST API access is restricted for visitors on this website."
+msgstr ""
+
+#: public/class-public.php:424
+msgid "RSS feeds are disabled on this website."
+msgstr ""
+
+#: public/class-public.php:425
+msgid "Feeds Disabled"
+msgstr ""
+
+#: public/class-public.php:616
+msgid "Invalid login details. Please check your username and password and try again."
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:180
+msgid "Reading database sizes…"
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:183
+msgid "Unable to load database growth. Refresh the page if your session has expired."
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:185
+#: admin/assets/js/wpa-optimizer-admin.js:1160
+#: admin/assets/js/wpa-optimizer-admin.js:1175
+msgid "Try again"
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:314
+msgid "Enabling the daily schedule allows AssistKit to permanently remove the selected WordPress, WooCommerce, and Scheduled Actions records each day. We recommend creating a current database backup before enabling it."
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:315
+msgid "Enable Daily Cleanup"
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:317
+msgid "Changing a storage engine rebuilds each selected table and can temporarily lock it. Confirm that you have a current database backup and enough free disk space before continuing."
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:318
+msgid "Convert Selected Tables"
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:320
+msgid "Optimizing tables can rebuild them and may temporarily use additional disk space or locks. Confirm that you have a current database backup before continuing."
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:321
+msgid "Optimize Tables"
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:408
+msgid "Restricting public REST API access can break contact forms, WooCommerce cart or checkout requests, block-based features, mobile apps, analytics, SEO integrations, and other tools that use /wp-json/. AssistKit allows known compatibility endpoints when those plugins are active, but you should still test your site, forms, and checkout after enabling this setting. Continue?"
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:461
+#: admin/assets/js/wpa-optimizer-admin.js:762
+msgid "Saving…"
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:478
+#: admin/assets/js/wpa-optimizer-admin.js:500
+#: admin/assets/js/wpa-optimizer-admin.js:776
+#: admin/assets/js/wpa-optimizer-admin.js:783
+msgid "Could not save"
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:486
+#: admin/assets/js/wpa-optimizer-admin.js:780
+msgid "Saved"
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:640
+#: admin/assets/js/wpa-optimizer-admin.js:744
+msgid "Close"
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:682
+msgid "Checking saved cleanup settings"
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:683
+msgid "Cleaning selected WordPress records"
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:687
+msgid "Cleaning selected WooCommerce records"
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:691
+msgid "Cleaning selected scheduled actions"
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:694
+msgid "Saving cleanup report"
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:708
+msgid "Database cleanup in progress"
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:709
+msgid "Please keep this screen open while AssistKit runs the cleanup. Larger databases can take longer to finish."
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:735
+msgid "Database cleanup complete"
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:735
+msgid "Database cleanup could not complete"
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:886
+#: admin/assets/js/wpa-optimizer-admin.js:902
+msgid "The database table scan could not be completed."
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:887
+#: admin/assets/js/wpa-optimizer-admin.js:903
+#: admin/assets/js/wpa-optimizer-admin.js:1159
+#: admin/assets/js/wpa-optimizer-admin.js:1174
+msgid "Refresh the page or try the scan again."
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:947
+msgid "Select Tables to Convert"
+msgstr ""
+
+#. translators: %d: Number of selected tables.
+#: admin/assets/js/wpa-optimizer-admin.js:953
+#, js-format
+msgid "Convert %d Selected Table to InnoDB"
+msgid_plural "Convert %d Selected Tables to InnoDB"
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:994
+msgid "Converting tables to InnoDB…"
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:994
+msgid "Optimizing database tables…"
+msgstr ""
+
+#. translators: %1$d: Number of tables in the queue.
+#: admin/assets/js/wpa-optimizer-admin.js:997
+#, js-format
+msgid "Starting %1$d table(s). Keep this page open until the process finishes."
+msgstr ""
+
+#. translators: 1: Converted count, 2: skipped count, 3: failed count.
+#: admin/assets/js/wpa-optimizer-admin.js:1013
+#, js-format
+msgid "Finished: %1$d converted, %2$d skipped, and %3$d failed."
+msgstr ""
+
+#. translators: 1: Optimized count, 2: failed count.
+#: admin/assets/js/wpa-optimizer-admin.js:1017
+#, js-format
+msgid "Finished: %1$d optimized and %2$d failed."
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:1021
+msgid "Table maintenance finished with errors"
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:1021
+msgid "Table maintenance complete"
+msgstr ""
+
+#. translators: 1: Current table number, 2: total tables, 3: table name.
+#: admin/assets/js/wpa-optimizer-admin.js:1043
+#, js-format
+msgid "Processing %1$d of %2$d: %3$s"
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:1044
+msgid "Working…"
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:1058
+msgid "The database server did not return a valid result."
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:1063
+msgid "The request could not be completed. Check the connection and try this table again."
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:1066
+msgid "The table request did not complete."
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:1158
+#: admin/assets/js/wpa-optimizer-admin.js:1173
+msgid "The autoloaded options scan could not be completed."
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:1204
+msgid "AssistKit is checking the largest options against installed plugin and theme code."
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:1233
+msgid "Disable autoload for this option?"
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:1233
+msgid "The option will remain in the database. Test the related plugin or feature after making this change."
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:1241
+msgid "Refreshing option ownership…"
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:1257
+msgid "The autoload request could not be completed. Please refresh the page and try again."
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:1306
+msgid "Select all"
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:1311
+msgid "Disable selected"
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:1311
+msgid "Disable all"
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:1313
+msgid "Nothing is currently stored in WordPress auto-updates for this group."
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:1318
+msgid "These entries come from the WordPress auto-update option. Disabling them removes the stored selection, but a host, MU-plugin, or filter can still force update behavior outside this setting."
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:1327
+msgid "Loading auto-update entries…"
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:1467
+msgid "Last checked:"
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:1467
+msgid "just now"
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:1469
+msgid "Completed in"
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:1469
+msgid "seconds"
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:1472
+msgid "Recent cached results"
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:1491
+msgid "Running…"
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:1505
+msgid "Diagnostics could not complete. Review the browser or PHP error log and try again."
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:1512
+msgid "Diagnostics could not complete."
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:1552
+msgid "Checking…"
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:1565
+msgid "Scheduled task health could not be checked. Review the PHP error log and try again."
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:1573
+msgid "Scheduled task health could not be checked."
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:1615
+#: admin/assets/js/wpa-optimizer-admin.js:1626
+msgid "The scheduled task action could not be completed."
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:1653
+msgid "The WordPress Media Library could not be loaded. Please refresh the page and try again."
+msgstr ""
+
+#: admin/assets/js/wpa-optimizer-admin.js:1739
+msgid "There was an error"
+msgstr ""

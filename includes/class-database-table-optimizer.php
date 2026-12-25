@@ -158,7 +158,9 @@ class AssistKit_SOT_Database_Table_Optimizer {
 
                 <div class="assistkit-sot-table-scope-note">
                     <span class="dashicons dashicons-info-outline" aria-hidden="true"></span>
-                    <span><?php echo esc_html( sprintf( __( 'Only base tables beginning with the WordPress base prefix %s are included. Views and unrelated tables are excluded.', 'assistkit-site-optimizer-toolkit' ), (string) ( $data['prefix'] ?? '' ) ) ); ?></span>
+                    <span><?php echo esc_html( sprintf(
+                        /* translators: %s: WordPress database prefix. */
+                        __( 'Only base tables beginning with the WordPress base prefix %s are included. Views and unrelated tables are excluded.', 'assistkit-site-optimizer-toolkit' ), (string) ( $data['prefix'] ?? '' ) ) ); ?></span>
                 </div>
 
                 <section class="assistkit-sot-table-section">
@@ -199,7 +201,9 @@ class AssistKit_SOT_Database_Table_Optimizer {
 
                         <?php if ( ! empty( $summary['large_count'] ) ) : ?>
                             <div class="assistkit-sot-table-notice is-warning">
-                                <strong><?php echo esc_html( sprintf( _n( '%d large MyISAM table detected.', '%d large MyISAM tables detected.', absint( $summary['large_count'] ), 'assistkit-site-optimizer-toolkit' ), absint( $summary['large_count'] ) ) ); ?></strong>
+                                <strong><?php echo esc_html( sprintf(
+                                    /* translators: %d: Number of large MyISAM tables. */
+                                    _n( '%d large MyISAM table detected.', '%d large MyISAM tables detected.', absint( $summary['large_count'] ), 'assistkit-site-optimizer-toolkit' ), absint( $summary['large_count'] ) ) ); ?></strong>
                                 <span><?php echo esc_html__( 'Tables of 100 MB or more can take noticeably longer to rebuild.', 'assistkit-site-optimizer-toolkit' ); ?></span>
                             </div>
                         <?php endif; ?>
@@ -212,6 +216,7 @@ class AssistKit_SOT_Database_Table_Optimizer {
                                 } else {
                                     echo esc_html(
                                         sprintf(
+                                            /* translators: %d: Number of tables eligible for conversion. */
                                             _n( 'Convert %d Table to InnoDB', 'Convert All %d Tables to InnoDB', $eligible, 'assistkit-site-optimizer-toolkit' ),
                                             $eligible
                                         )
@@ -219,11 +224,15 @@ class AssistKit_SOT_Database_Table_Optimizer {
                                 }
                                 ?>
                             </button>
-                            <span><?php echo esc_html( sprintf( __( 'Database server: %s', 'assistkit-site-optimizer-toolkit' ), (string) ( $server['label'] ?? __( 'Unknown', 'assistkit-site-optimizer-toolkit' ) ) ) ); ?></span>
+                            <span><?php echo esc_html( sprintf(
+                                /* translators: %s: Database server and version. */
+                                __( 'Database server: %s', 'assistkit-site-optimizer-toolkit' ), (string) ( $server['label'] ?? __( 'Unknown', 'assistkit-site-optimizer-toolkit' ) ) ) ); ?></span>
                         </div>
 
                         <details class="assistkit-sot-table-details">
-                            <summary><?php echo esc_html( sprintf( _n( 'Review %d MyISAM table', 'Review %d MyISAM tables', count( $myisam ), 'assistkit-site-optimizer-toolkit' ), count( $myisam ) ) ); ?></summary>
+                            <summary><?php echo esc_html( sprintf(
+                                /* translators: %d: Number of MyISAM tables. */
+                                _n( 'Review %d MyISAM table', 'Review %d MyISAM tables', count( $myisam ), 'assistkit-site-optimizer-toolkit' ), count( $myisam ) ) ); ?></summary>
                             <div class="assistkit-sot-table-wrap">
                                 <table class="widefat striped assistkit-sot-engine-table">
                                     <thead>
@@ -242,7 +251,9 @@ class AssistKit_SOT_Database_Table_Optimizer {
                                         <?php foreach ( $myisam as $table ) : ?>
                                             <tr data-wpa-sot-table-row="<?php echo esc_attr( $table['name'] ); ?>">
                                                 <td data-label="<?php echo esc_attr__( 'Select', 'assistkit-site-optimizer-toolkit' ); ?>" class="assistkit-sot-table-select-column">
-                                                    <input type="checkbox" class="wpa-sot-table-engine-checkbox" value="<?php echo esc_attr( $table['name'] ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Select %s', 'assistkit-site-optimizer-toolkit' ), $table['name'] ) ); ?>" <?php checked( ! empty( $table['eligible'] ) ); ?> <?php disabled( empty( $table['eligible'] ) ); ?>>
+                                                    <input type="checkbox" class="wpa-sot-table-engine-checkbox" value="<?php echo esc_attr( $table['name'] ); ?>" aria-label="<?php echo esc_attr( sprintf(
+                                                        /* translators: %s: Database table name. */
+                                                        __( 'Select %s', 'assistkit-site-optimizer-toolkit' ), $table['name'] ) ); ?>" <?php checked( ! empty( $table['eligible'] ) ); ?> <?php disabled( empty( $table['eligible'] ) ); ?>>
                                                 </td>
                                                 <td data-label="<?php echo esc_attr__( 'Table', 'assistkit-site-optimizer-toolkit' ); ?>">
                                                     <code><?php echo esc_html( $table['name'] ); ?></code>
@@ -298,11 +309,15 @@ class AssistKit_SOT_Database_Table_Optimizer {
         }
 
         if ( 'innodb' === strtolower( (string) $table['engine'] ) ) {
-            return self::action_result( 'skipped', sprintf( __( '%s already uses InnoDB.', 'assistkit-site-optimizer-toolkit' ), $table['name'] ), 'InnoDB' );
+            return self::action_result( 'skipped', sprintf(
+                /* translators: %s: Database table name. */
+                __( '%s already uses InnoDB.', 'assistkit-site-optimizer-toolkit' ), $table['name'] ), 'InnoDB' );
         }
 
         if ( 'myisam' !== strtolower( (string) $table['engine'] ) ) {
-            return self::action_result( 'failed', sprintf( __( '%1$s uses %2$s. Only MyISAM tables can be converted here.', 'assistkit-site-optimizer-toolkit' ), $table['name'], $table['engine'] ), $table['engine'] );
+            return self::action_result( 'failed', sprintf(
+                /* translators: 1: Table name, 2: existing storage engine. */
+                __( '%1$s uses %2$s. Only MyISAM tables can be converted here.', 'assistkit-site-optimizer-toolkit' ), $table['name'], $table['engine'] ), $table['engine'] );
         }
 
         $server       = self::get_server_details();
@@ -310,7 +325,9 @@ class AssistKit_SOT_Database_Table_Optimizer {
         $prepared     = self::prepare_table( $table, $server, self::is_innodb_available( (array) ( $current_scan['tables'] ?? array() ) ), true );
 
         if ( empty( $prepared['eligible'] ) ) {
-            return self::action_result( 'failed', sprintf( __( '%1$s was not converted: %2$s', 'assistkit-site-optimizer-toolkit' ), $table['name'], $prepared['assessment'] ), $table['engine'] );
+            return self::action_result( 'failed', sprintf(
+                /* translators: 1: Table name, 2: reason conversion is unavailable. */
+                __( '%1$s was not converted: %2$s', 'assistkit-site-optimizer-toolkit' ), $table['name'], $prepared['assessment'] ), $table['engine'] );
         }
 
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- The identifier is selected from current database metadata and escaped as an identifier.
@@ -325,14 +342,18 @@ class AssistKit_SOT_Database_Table_Optimizer {
         $verified = self::get_table_record( $table['name'] );
 
         if ( empty( $verified ) || 'innodb' !== strtolower( (string) $verified['engine'] ) ) {
-            return self::action_result( 'failed', sprintf( __( '%s could not be verified as InnoDB after the conversion request.', 'assistkit-site-optimizer-toolkit' ), $table['name'] ), $verified['engine'] ?? $table['engine'] );
+            return self::action_result( 'failed', sprintf(
+                /* translators: %s: Database table name. */
+                __( '%s could not be verified as InnoDB after the conversion request.', 'assistkit-site-optimizer-toolkit' ), $table['name'] ), $verified['engine'] ?? $table['engine'] );
         }
 
         if ( class_exists( 'AssistKit_SOT_Diagnostics' ) ) {
             AssistKit_SOT_Diagnostics::clear_cache();
         }
 
-        return self::action_result( 'converted', sprintf( __( '%s was converted to InnoDB.', 'assistkit-site-optimizer-toolkit' ), $table['name'] ), 'InnoDB' );
+        return self::action_result( 'converted', sprintf(
+            /* translators: %s: Database table name. */
+            __( '%s was converted to InnoDB.', 'assistkit-site-optimizer-toolkit' ), $table['name'] ), 'InnoDB' );
     }
 
     /**
@@ -359,7 +380,9 @@ class AssistKit_SOT_Database_Table_Optimizer {
             return self::action_result( 'failed', self::database_error_message( $table['name'], $error ), $table['engine'] );
         }
 
-        return self::action_result( 'optimized', sprintf( __( '%s was optimized.', 'assistkit-site-optimizer-toolkit' ), $table['name'] ), $table['engine'] );
+        return self::action_result( 'optimized', sprintf(
+            /* translators: %s: Database table name. */
+            __( '%s was optimized.', 'assistkit-site-optimizer-toolkit' ), $table['name'] ), $table['engine'] );
     }
 
     /**
@@ -401,8 +424,12 @@ class AssistKit_SOT_Database_Table_Optimizer {
                 'group'        => 'performance_environment',
                 'label'        => __( 'Database table engines', 'assistkit-site-optimizer-toolkit' ),
                 'status'       => 'recommended',
-                'summary'      => sprintf( _n( '%d WordPress table uses MyISAM and is available for review.', '%d WordPress tables use MyISAM and are available for review.', $count, 'assistkit-site-optimizer-toolkit' ), $count ),
-                'details'      => sprintf( __( 'Combined MyISAM size: %s. Conversion is optional and must be started manually.', 'assistkit-site-optimizer-toolkit' ), size_format( $bytes, 1 ) ),
+                'summary'      => sprintf(
+                    /* translators: %d: Number of MyISAM tables. */
+                    _n( '%d WordPress table uses MyISAM and is available for review.', '%d WordPress tables use MyISAM and are available for review.', $count, 'assistkit-site-optimizer-toolkit' ), $count ),
+                'details'      => sprintf(
+                    /* translators: %s: Combined data and index size. */
+                    __( 'Combined MyISAM size: %s. Conversion is optional and must be started manually.', 'assistkit-site-optimizer-toolkit' ), size_format( $bytes, 1 ) ),
                 'action_url'   => admin_url( 'admin.php?page=assistkit-site-optimizer-toolkit&database_tab=tables#wpa-sot-section-database' ),
                 'action_label' => __( 'Review table engines', 'assistkit-site-optimizer-toolkit' ),
             );
@@ -423,12 +450,13 @@ class AssistKit_SOT_Database_Table_Optimizer {
     /**
      * Read WordPress-prefixed base table metadata.
      *
+     * @param bool $site_only Use the current site's narrower prefix during daily monitoring.
      * @return array{tables:array<int,array<string,mixed>>,error:string}
      */
-    private static function scan_tables() {
+    public static function scan_tables( $site_only = false ) {
         global $wpdb;
 
-        $prefix = self::get_table_prefix();
+        $prefix = $site_only ? (string) $wpdb->prefix : self::get_table_prefix();
 
         if ( '' === $prefix ) {
             return array(
@@ -438,18 +466,19 @@ class AssistKit_SOT_Database_Table_Optimizer {
         }
 
         $pattern = $wpdb->esc_like( $prefix ) . '%';
-        $query   = $wpdb->prepare(
-            "SELECT TABLE_NAME, ENGINE, TABLE_ROWS, DATA_LENGTH, INDEX_LENGTH, TABLE_COLLATION
-            FROM information_schema.TABLES
-            WHERE TABLE_SCHEMA = DATABASE()
-                AND TABLE_TYPE = 'BASE TABLE'
-                AND TABLE_NAME LIKE %s
-            ORDER BY TABLE_NAME ASC",
-            $pattern
-        );
-
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Read-only database metadata scan.
-        $rows  = $wpdb->get_results( $query, ARRAY_A );
+        $rows  = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT TABLE_NAME, ENGINE, TABLE_ROWS, DATA_LENGTH, INDEX_LENGTH, TABLE_COLLATION
+                FROM information_schema.TABLES
+                WHERE TABLE_SCHEMA = DATABASE()
+                    AND TABLE_TYPE = 'BASE TABLE'
+                    AND TABLE_NAME LIKE %s
+                ORDER BY TABLE_NAME ASC",
+                $pattern
+            ),
+            ARRAY_A
+        );
         $error = (string) $wpdb->last_error;
         // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
@@ -462,9 +491,11 @@ class AssistKit_SOT_Database_Table_Optimizer {
 
         // Some managed hosts restrict information_schema while still allowing
         // SHOW TABLE STATUS for the current database.
-        $fallback_query = $wpdb->prepare( 'SHOW TABLE STATUS LIKE %s', $pattern );
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Read-only fallback metadata scan.
-        $fallback_rows  = $wpdb->get_results( $fallback_query, ARRAY_A );
+        $fallback_rows  = $wpdb->get_results(
+            $wpdb->prepare( 'SHOW TABLE STATUS LIKE %s', $pattern ),
+            ARRAY_A
+        );
         $fallback_error = (string) $wpdb->last_error;
         // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
@@ -499,18 +530,19 @@ class AssistKit_SOT_Database_Table_Optimizer {
             return null;
         }
 
-        $query = $wpdb->prepare(
-            "SELECT TABLE_NAME, ENGINE, TABLE_ROWS, DATA_LENGTH, INDEX_LENGTH, TABLE_COLLATION
-            FROM information_schema.TABLES
-            WHERE TABLE_SCHEMA = DATABASE()
-                AND TABLE_TYPE = 'BASE TABLE'
-                AND TABLE_NAME = %s
-            LIMIT 1",
-            $table_name
-        );
-
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Read-only exact metadata validation.
-        $row   = $wpdb->get_row( $query, ARRAY_A );
+        $row   = $wpdb->get_row(
+            $wpdb->prepare(
+                "SELECT TABLE_NAME, ENGINE, TABLE_ROWS, DATA_LENGTH, INDEX_LENGTH, TABLE_COLLATION
+                FROM information_schema.TABLES
+                WHERE TABLE_SCHEMA = DATABASE()
+                    AND TABLE_TYPE = 'BASE TABLE'
+                    AND TABLE_NAME = %s
+                LIMIT 1",
+                $table_name
+            ),
+            ARRAY_A
+        );
         $error = (string) $wpdb->last_error;
         // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
@@ -519,9 +551,11 @@ class AssistKit_SOT_Database_Table_Optimizer {
             return isset( $rows[0] ) ? $rows[0] : null;
         }
 
-        $fallback_query = $wpdb->prepare( 'SHOW TABLE STATUS LIKE %s', $wpdb->esc_like( $table_name ) );
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Read-only fallback metadata validation.
-        $fallback       = $wpdb->get_results( $fallback_query, ARRAY_A );
+        $fallback       = $wpdb->get_results(
+            $wpdb->prepare( 'SHOW TABLE STATUS LIKE %s', $wpdb->esc_like( $table_name ) ),
+            ARRAY_A
+        );
         $fallback_error = (string) $wpdb->last_error;
         // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         $rows = '' === $fallback_error ? self::normalize_table_rows( is_array( $fallback ) ? $fallback : array() ) : array();
@@ -810,10 +844,14 @@ class AssistKit_SOT_Database_Table_Optimizer {
         $error = sanitize_text_field( $error );
 
         if ( '' !== $error ) {
-            return sprintf( __( '%1$s could not be changed. Database response: %2$s', 'assistkit-site-optimizer-toolkit' ), $table_name, $error );
+            return sprintf(
+                /* translators: 1: Table name, 2: database message. */
+                __( '%1$s could not be changed. Database response: %2$s', 'assistkit-site-optimizer-toolkit' ), $table_name, $error );
         }
 
-        return sprintf( __( '%s could not be changed by the database server.', 'assistkit-site-optimizer-toolkit' ), $table_name );
+        return sprintf(
+            /* translators: %s: Database table name. */
+            __( '%s could not be changed by the database server.', 'assistkit-site-optimizer-toolkit' ), $table_name );
     }
 
     /**

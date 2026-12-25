@@ -25,7 +25,7 @@ class AssistKit_SOT_Diagnostics {
     /**
      * Cached result schema version.
      */
-    const CACHE_SCHEMA_VERSION = 5;
+    const CACHE_SCHEMA_VERSION = 6;
 
     /**
      * Return cached diagnostics when available.
@@ -97,7 +97,7 @@ class AssistKit_SOT_Diagnostics {
         );
         $results[] = self::get_outbound_http_result();
 
-        $results[] = self::run_site_health_test(
+        $background_test = self::run_site_health_test(
             $site_health,
             'get_test_background_updates',
             'background_updates',
@@ -105,6 +105,18 @@ class AssistKit_SOT_Diagnostics {
             __( 'Background updates', 'assistkit-site-optimizer-toolkit' ),
             __( 'WordPress could not run the background update test on this installation.', 'assistkit-site-optimizer-toolkit' )
         );
+        $background_policy = AssistKit_SOT_Update_Diagnostics::background();
+        if ( 'ok' !== $background_policy['state'] ) {
+            // Retain any separate failure or warning from Site Health in the details.
+            $background_test['label']        = __( 'Background updates', 'assistkit-site-optimizer-toolkit' );
+            $background_test['summary']      = $background_policy['note'];
+            $background_test['action_url']   = admin_url( 'admin.php?page=assistkit-site-optimizer-toolkit#wpa-sot-section-system' );
+            $background_test['action_label'] = __( 'Review update policy', 'assistkit-site-optimizer-toolkit' );
+            if ( 'good' === $background_test['status'] ) {
+                $background_test['status'] = 'informational';
+            }
+        }
+        $results[] = $background_test;
         $results[] = self::run_site_health_test(
             $site_health,
             'get_test_scheduled_events',
@@ -118,6 +130,7 @@ class AssistKit_SOT_Diagnostics {
             $results[] = AssistKit_SOT_Scheduled_Task_Health::get_diagnostic_result();
         }
         $results[] = self::get_update_failure_result();
+        $results[] = AssistKit_SOT_Update_Diagnostics::get_diagnostic_result();
 
         $results[] = self::get_page_cache_result( $site_health );
         $results[] = self::get_object_cache_result( $site_health );
@@ -134,6 +147,7 @@ class AssistKit_SOT_Diagnostics {
         if ( class_exists( 'AssistKit_SOT_Database_Table_Optimizer' ) ) {
             $results[] = AssistKit_SOT_Database_Table_Optimizer::get_diagnostic_result();
         }
+        $results[] = AssistKit_SOT_Database_Growth::get_diagnostic_result();
         $results[] = self::get_max_upload_size_result();
         $results[] = self::get_max_post_size_result();
         $results[] = self::get_max_execution_time_result();

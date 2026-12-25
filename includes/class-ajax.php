@@ -67,7 +67,14 @@ class AssistKit_SOT_Ajax
             $value = '' !== $raw_value ? $raw_value : null;
         }
 
+        if ( 'assistkit_sot_disable_random_redirects' === $option && ( ! function_exists( 'wp_is_random_content_redirect_enabled' ) || ! in_array( $raw_value, array( '0', '1' ), true ) ) ) {
+            wp_send_json( array( 'status' => 'error', 'message' => __( 'This setting requires WordPress 7.2 or later and a valid selection.', 'assistkit-site-optimizer-toolkit' ) ) );
+        }
+
         $status = AssistKit_SOT_Utils::toggle_option_status( $option, $value );
+        if ( 'assistkit_sot_disable_random_redirects' === $option ) {
+            $status = (int) $value === (int) get_option( $option, 0 );
+        }
 
         if ( $status ) {
             $file_rules_updated = true;
@@ -412,6 +419,22 @@ class AssistKit_SOT_Ajax
         );
     }
 
+    /** Load recent growth only inside the administrator's Growth tab. */
+    public function assistkit_sot_load_database_growth()
+    {
+        if ( ! check_ajax_referer( 'assistkit_sot_nonce', 'mcss_nonce', false ) || ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( array( 'message' => __( 'Refresh the page and sign in as an administrator to review database growth.', 'assistkit-site-optimizer-toolkit' ) ), 403 );
+        }
+
+        $refresh = isset( $_POST['refresh'] ) && is_string( $_POST['refresh'] ) && '1' === sanitize_text_field( wp_unslash( $_POST['refresh'] ) );
+        $saved   = AssistKit_SOT_Database_Growth::observe( $refresh );
+        $report  = AssistKit_SOT_Database_Growth::report();
+        ob_start();
+        $render = require dirname( __DIR__ ) . '/admin/partials/database-growth.php';
+        $render( $saved, $report );
+        wp_send_json_success( array( 'html' => ob_get_clean() ) );
+    }
+
     /**
      * Load database table metadata when the Tables tab is opened.
      *
@@ -678,6 +701,7 @@ class AssistKit_SOT_Ajax
                 'message' => $message,
                 'type'    => $type,
                 'items'   => $remaining,
+                'row'     => AssistKit_SOT_Admin::assistkit_sot_selection_row( $type ),
                 'count'   => count( $remaining ),
                 'total'   => $total,
             )

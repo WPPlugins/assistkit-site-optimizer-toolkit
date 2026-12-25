@@ -1,4 +1,4 @@
-jQuery(document).ready(function ($) {
+jQuery(function ($) {
 
 	"use strict";
 	var isSending = false;
@@ -9,7 +9,7 @@ jQuery(document).ready(function ($) {
 
 	jQuery.fn.exists = function () { return this.length > 0; }
 
-	$("textarea.tabSupport").keydown(function (e) {
+	$("textarea.tabSupport").on('keydown', function (e) {
 		if (e.keyCode === 9) {
 			var v = this.value, s = this.selectionStart, e = this.selectionEnd;
 			this.value = v.substring(0, s) + '\t' + v.substring(e);
@@ -63,7 +63,7 @@ jQuery(document).ready(function ($) {
 
 	wpaOptimizerInitSettingsSections();
 
-	// Accessible internal navigation for the three Database tools.
+	// Accessible internal navigation for the Database tools.
 	function wpaOptimizerInitDatabaseTabs() {
 		var wrapper = $('[data-wpa-sot-database-tabs]');
 
@@ -113,6 +113,8 @@ jQuery(document).ready(function ($) {
 				wpaOptimizerLoadDatabaseTableManager();
 			} else if (tabName === 'options') {
 				wpaOptimizerLoadAutoloadManager();
+			} else if (tabName === 'growth') {
+				assistkitLoadGrowth(false);
 			}
 		}
 
@@ -159,9 +161,97 @@ jQuery(document).ready(function ($) {
 				wpaOptimizerLoadDatabaseTableManager();
 			} else if (activeTab === 'options') {
 				wpaOptimizerLoadAutoloadManager();
+			} else if (activeTab === 'growth') {
+				assistkitLoadGrowth(false);
 			}
 		});
 	}
+
+	function assistkitLoadGrowth(refresh) {
+		var panel = $('[data-wpa-sot-database-panel="growth"]');
+		var status = panel.find('[data-assistkit-growth-status]');
+		var content = panel.find('[data-assistkit-growth-content]');
+		if (!panel.length || panel.prop('hidden') || !panel.closest('[data-wpa-sot-panel="database"]').hasClass('is-active') ||
+			panel.data('busy') || (panel.data('loaded') && !refresh)) {
+			return;
+		}
+		panel.data('busy', true);
+		content.attr('aria-busy', 'true').find('[data-assistkit-growth-refresh]').prop('disabled', true);
+		status.text(__('Reading database sizes…', 'assistkit-site-optimizer-toolkit'));
+
+		function failed() {
+			status.text(__('Unable to load database growth. Refresh the page if your session has expired.', 'assistkit-site-optimizer-toolkit'));
+			if (!content.children().length) {
+				$('<button type="button" class="button" data-assistkit-growth-refresh>').text(__('Try again', 'assistkit-site-optimizer-toolkit')).appendTo(content);
+			}
+		}
+
+		$.ajax({
+			url: mcss_params.ajaxurl,
+			type: 'POST',
+			dataType: 'json',
+			data: {
+				action: 'assistkit_sot_load_database_growth',
+				mcss_nonce: $('input[name=mcss_nonce]').val(),
+				refresh: refresh ? 1 : 0
+			}
+		}).done(function (response) {
+			if (!response || !response.success || !response.data || !response.data.html) {
+				failed();
+				return;
+			}
+			content.html(response.data.html);
+			panel.data('loaded', true);
+			status.empty();
+			if (refresh) {
+				content.find('[data-assistkit-growth-refresh]').trigger('focus');
+			}
+		}).fail(failed).always(function () {
+			panel.data('busy', false);
+			content.attr('aria-busy', 'false').find('[data-assistkit-growth-refresh]').prop('disabled', false);
+		});
+	}
+
+	$(document).on('click', '[data-assistkit-growth-refresh]', function () {
+		assistkitLoadGrowth(true);
+	});
+
+	$(document).on('keydown', '[data-assistkit-growth-search]', function (event) {
+		if (event.key === 'Enter') {
+			event.preventDefault();
+		}
+	});
+
+	$(document).on('input change', '[data-assistkit-growth-search], [data-assistkit-growth-filter], [data-assistkit-growth-sort]', function () {
+		var panel = $(this).closest('[data-assistkit-growth-content]');
+		var body = panel.find('[data-assistkit-growth-rows]');
+		var sort = panel.find('[data-assistkit-growth-sort]').val();
+		var filter = panel.find('[data-assistkit-growth-filter]').val();
+		var query = panel.find('[data-assistkit-growth-search]').val().toLowerCase().trim();
+		var rows = body.children().get();
+		var shown = 0;
+		var sorting = this.hasAttribute('data-assistkit-growth-sort');
+		if (sorting) {
+			function value(row) {
+				var raw = row.getAttribute('data-' + sort);
+				return raw === '' || raw === null ? -Infinity : Number(raw);
+			}
+			rows.sort(function (left, right) {
+				return (value(right) - value(left)) || (Number(right.dataset.size) - Number(left.dataset.size));
+			});
+		}
+		rows.forEach(function (row) {
+			row.hidden = (filter !== 'all' && !row.hasAttribute('data-' + filter)) ||
+				row.cells[0].textContent.toLowerCase().indexOf(query) === -1;
+			if (!row.hidden) {
+				shown++;
+			}
+			if (sorting) {
+				body[0].appendChild(row);
+			}
+		});
+		panel.find('[data-assistkit-growth-empty]').prop('hidden', shown !== 0);
+	});
 
 	wpaOptimizerInitDatabaseTabs();
 
@@ -339,7 +429,7 @@ jQuery(document).ready(function ($) {
 	});
 
 	// Textarea content update - save on focus out
-	$(".save_focusout").focusout(function () {
+	$(".save_focusout").on('focusout', function () {
 
 		var id = this.id;
 
@@ -858,7 +948,9 @@ jQuery(document).ready(function ($) {
 			} else if (selected === checkboxes.length) {
 				button.text(sprintf(_n('Convert %d Table to InnoDB', 'Convert All %d Tables to InnoDB', selected, 'assistkit-site-optimizer-toolkit'), selected));
 			} else {
-				button.text(sprintf(_n('Convert %d Selected Table to InnoDB', 'Convert %d Selected Tables to InnoDB', selected, 'assistkit-site-optimizer-toolkit'), selected));
+				button.text(sprintf(
+					/* translators: %d: Number of selected tables. */
+					_n('Convert %d Selected Table to InnoDB', 'Convert %d Selected Tables to InnoDB', selected, 'assistkit-site-optimizer-toolkit'), selected));
 			}
 		}
 
@@ -900,7 +992,9 @@ jQuery(document).ready(function ($) {
 			refreshButton.prop('hidden', true);
 			progressBar.attr('max', tableNames.length).val(0);
 			progressTitle.text(operation === 'convert' ? __('Converting tables to InnoDB…', 'assistkit-site-optimizer-toolkit') : __('Optimizing database tables…', 'assistkit-site-optimizer-toolkit'));
-			progressMessage.text(sprintf(__('Starting %1$d table(s). Keep this page open until the process finishes.', 'assistkit-site-optimizer-toolkit'), tableNames.length));
+			progressMessage.text(sprintf(
+				/* translators: %1$d: Number of tables in the queue. */
+				__('Starting %1$d table(s). Keep this page open until the process finishes.', 'assistkit-site-optimizer-toolkit'), tableNames.length));
 
 			function finishQueue() {
 				var message;
@@ -914,9 +1008,13 @@ jQuery(document).ready(function ($) {
 
 				if (operation === 'convert') {
 					manager.find('[data-wpa-sot-table-row].is-complete .wpa-sot-table-engine-checkbox').prop({checked: false, disabled: true});
-					message = sprintf(__('Finished: %1$d converted, %2$d skipped, and %3$d failed.', 'assistkit-site-optimizer-toolkit'), counts.converted, counts.skipped, counts.failed);
+					message = sprintf(
+						/* translators: 1: Converted count, 2: skipped count, 3: failed count. */
+						__('Finished: %1$d converted, %2$d skipped, and %3$d failed.', 'assistkit-site-optimizer-toolkit'), counts.converted, counts.skipped, counts.failed);
 				} else {
-					message = sprintf(__('Finished: %1$d optimized and %2$d failed.', 'assistkit-site-optimizer-toolkit'), counts.optimized, counts.failed);
+					message = sprintf(
+						/* translators: 1: Optimized count, 2: failed count. */
+						__('Finished: %1$d optimized and %2$d failed.', 'assistkit-site-optimizer-toolkit'), counts.optimized, counts.failed);
 				}
 
 				progressBar.val(tableNames.length);
@@ -940,7 +1038,9 @@ jQuery(document).ready(function ($) {
 
 				var tableName = tableNames[index];
 				var result = null;
-				progressMessage.text(sprintf(__('Processing %1$d of %2$d: %3$s', 'assistkit-site-optimizer-toolkit'), index + 1, tableNames.length, tableName));
+				progressMessage.text(sprintf(
+					/* translators: 1: Current table number, 2: total tables, 3: table name. */
+					__('Processing %1$d of %2$d: %3$s', 'assistkit-site-optimizer-toolkit'), index + 1, tableNames.length, tableName));
 				wpaOptimizerTableRowStatus(manager, tableName, 'working', __('Working…', 'assistkit-site-optimizer-toolkit'));
 
 				$.ajax({
@@ -1185,18 +1285,16 @@ jQuery(document).ready(function ($) {
 			return type === 'theme' ? __('Theme auto-updates', 'assistkit-site-optimizer-toolkit') : __('Plugin auto-updates', 'assistkit-site-optimizer-toolkit');
 		}
 
-		function wpaOptimizerUpdateAutoStatusRow(type, count, total) {
+		function wpaOptimizerUpdateAutoStatusRow(type, status) {
 			var row = $('[data-wpa-sot-update-row="' + type + '"]');
-			var valueText = count + ' ' + __('of', 'assistkit-site-optimizer-toolkit') + ' ' + total + ' ' + __('enabled', 'assistkit-site-optimizer-toolkit');
 			var value = row.find('.assistkit-sot-update-status-value');
-
-			value.text(valueText);
-			row.toggleClass('assistkit-sot-update-status-row--warning', count > 0).toggleClass('assistkit-sot-update-status-row--neutral', count === 0);
-
-			if (count === 0 && value.is('button')) {
-				value.replaceWith('<span class="assistkit-sot-update-status-value">' + valueText + '</span>');
-				row.find('.assistkit-sot-update-status-main span').text(type === 'theme' ? __('No themes are currently stored in WordPress per-theme auto-updates.', 'assistkit-site-optimizer-toolkit') : __('No plugins are currently stored in WordPress per-plugin auto-updates.', 'assistkit-site-optimizer-toolkit'));
+			if (!status.manageable && value.is('button')) {
+				var badge = $('<span class="assistkit-sot-update-status-value">');
+				value.replaceWith(badge);
+				value = badge;
 			}
+			value.text(status.value);
+			row.find('.assistkit-sot-update-status-main span').text(status.note);
 		}
 
 		function wpaOptimizerRenderAutoUpdateItems(data) {
@@ -1298,7 +1396,7 @@ jQuery(document).ready(function ($) {
 							type: 'success',
 							content: data.message
 						});
-						wpaOptimizerUpdateAutoStatusRow(type, data.count || 0, data.total || 0);
+						wpaOptimizerUpdateAutoStatusRow(type, data.row);
 						wpaOptimizerRenderAutoUpdateItems(data);
 					} else {
 						$('.assistkit_sot_optimizer-form-feedback').alertify({

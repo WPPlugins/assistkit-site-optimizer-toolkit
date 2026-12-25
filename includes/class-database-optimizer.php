@@ -753,11 +753,14 @@ class AssistKit_SOT_Database_Optimizer {
 
         if ( ! empty( $enabled['wc_orphaned_order_itemmeta'] ) && self::table_exists( $items_table ) && self::table_exists( $itemmeta_table ) ) {
             $ids = $wpdb->get_col(
-                "SELECT oim.meta_id FROM `{$itemmeta_table}` oim
-                LEFT JOIN `{$items_table}` oi ON oi.order_item_id = oim.order_item_id
-                WHERE oi.order_item_id IS NULL
-                ORDER BY oim.meta_id ASC
-                LIMIT " . self::MAX_ROWS
+                $wpdb->prepare(
+                    "SELECT oim.meta_id FROM `{$itemmeta_table}` oim
+                    LEFT JOIN `{$items_table}` oi ON oi.order_item_id = oim.order_item_id
+                    WHERE oi.order_item_id IS NULL
+                    ORDER BY oim.meta_id ASC
+                    LIMIT %d",
+                    self::MAX_ROWS
+                )
             );
             $result['wc_orphaned_order_itemmeta_deleted'] += self::delete_ids( $itemmeta_table, 'meta_id', $ids );
         }
@@ -768,12 +771,15 @@ class AssistKit_SOT_Database_Optimizer {
                 : '';
             $orders_where = self::table_exists( $orders_table ) ? 'AND wo.id IS NULL' : '';
             $ids = $wpdb->get_col(
-                "SELECT oi.order_item_id FROM `{$items_table}` oi
-                LEFT JOIN {$wpdb->posts} p ON p.ID = oi.order_id
-                {$orders_join}
-                WHERE p.ID IS NULL {$orders_where}
-                ORDER BY oi.order_item_id ASC
-                LIMIT " . self::MAX_ROWS
+                $wpdb->prepare(
+                    "SELECT oi.order_item_id FROM `{$items_table}` oi
+                    LEFT JOIN {$wpdb->posts} p ON p.ID = oi.order_id
+                    {$orders_join}
+                    WHERE p.ID IS NULL {$orders_where}
+                    ORDER BY oi.order_item_id ASC
+                    LIMIT %d",
+                    self::MAX_ROWS
+                )
             );
 
             if ( $ids && self::table_exists( $itemmeta_table ) ) {
@@ -834,12 +840,15 @@ class AssistKit_SOT_Database_Optimizer {
         global $wpdb;
 
         return $wpdb->get_col(
-            "SELECT child.id FROM `{$child_table}` child
-            LEFT JOIN `{$orders_table}` wo ON wo.id = child.order_id
-            LEFT JOIN {$wpdb->posts} p ON p.ID = child.order_id
-            WHERE wo.id IS NULL AND p.ID IS NULL
-            ORDER BY child.id ASC
-            LIMIT " . self::MAX_ROWS
+            $wpdb->prepare(
+                "SELECT child.id FROM `{$child_table}` child
+                LEFT JOIN `{$orders_table}` wo ON wo.id = child.order_id
+                LEFT JOIN {$wpdb->posts} p ON p.ID = child.order_id
+                WHERE wo.id IS NULL AND p.ID IS NULL
+                ORDER BY child.id ASC
+                LIMIT %d",
+                self::MAX_ROWS
+            )
         );
     }
 
@@ -869,11 +878,14 @@ class AssistKit_SOT_Database_Optimizer {
 
         if ( ! empty( $enabled['as_orphaned_logs'] ) ) {
             $ids = $wpdb->get_col(
-                "SELECT l.log_id FROM `{$logs}` l
-                LEFT JOIN `{$actions}` a ON a.action_id = l.action_id
-                WHERE a.action_id IS NULL
-                ORDER BY l.log_id ASC
-                LIMIT " . self::MAX_ROWS
+                $wpdb->prepare(
+                    "SELECT l.log_id FROM `{$logs}` l
+                    LEFT JOIN `{$actions}` a ON a.action_id = l.action_id
+                    WHERE a.action_id IS NULL
+                    ORDER BY l.log_id ASC
+                    LIMIT %d",
+                    self::MAX_ROWS
+                )
             );
             $result['as_orphaned_logs_deleted'] = self::delete_ids( $logs, 'log_id', $ids );
         }

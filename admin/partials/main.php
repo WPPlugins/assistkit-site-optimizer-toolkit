@@ -26,7 +26,7 @@ $assistkit_sot_sections = array(
                 'id'          => 'assistkit_sot_update_status',
                 'type'        => 'update_status',
                 'title'       => esc_html__('Update Management Status', 'assistkit-site-optimizer-toolkit'),
-                'description' => esc_html__('Review the current automatic update policy and clear stored plugin or theme auto-update selections when needed.', 'assistkit-site-optimizer-toolkit'),
+                'description' => esc_html__('Check what WordPress can update, what might prevent updates and how the last run went. Select a plugin or theme count to review saved choices.', 'assistkit-site-optimizer-toolkit'),
             ),
             array(
                 'id'          => 'assistkit_sot_admin_email',
@@ -56,7 +56,7 @@ $assistkit_sot_sections = array(
     ),
     'database'      => array(
         'label'       => esc_html__('Database', 'assistkit-site-optimizer-toolkit'),
-        'description' => esc_html__('Manage cleanup, table engines, table maintenance, and autoloaded options from focused database tools.', 'assistkit-site-optimizer-toolkit'),
+        'description' => esc_html__('Track database growth, review autoloaded options, clean up old data and manage table storage.', 'assistkit-site-optimizer-toolkit'),
         'custom'      => 'database_optimization',
         'fields'      => array(),
     ),
@@ -338,13 +338,22 @@ $assistkit_sot_sections = array(
                 'id'          => 'assistkit_sot_remove_jquery_migrate',
                 'type'        => 'checkbox',
                 'title'       => esc_html__('Remove jQuery Migrate Script', 'assistkit-site-optimizer-toolkit'),
-                'description' => esc_html__('Remove jQuery Migrate Script.', 'assistkit-site-optimizer-toolkit'),
+                'description' => esc_html__('Remove jQuery Migrate on the frontend for visitors. Older themes and plugins may rely on it. Test forms, menus and checkout after enabling this setting.', 'assistkit-site-optimizer-toolkit'),
             ),
         ),
     ),
 );
 
 
+
+if ( function_exists( 'wp_is_random_content_redirect_enabled' ) ) {
+    $assistkit_sot_sections['performance']['fields'][] = array(
+        'id'          => 'assistkit_sot_disable_random_redirects',
+        'type'        => 'checkbox',
+        'title'       => esc_html__( 'Disable Random Content Redirects', 'assistkit-site-optimizer-toolkit' ),
+        'description' => esc_html__( 'Turn off WordPress 7.2 random post redirects, including /random/ and any custom random permalink base. Leave this off if you use random discovery links.', 'assistkit-site-optimizer-toolkit' ),
+    );
+}
 
 $assistkit_sot_dashboard_icon_files = array(
     'diagnostics'   => 'diagnostic.svg',
@@ -828,6 +837,9 @@ $assistkit_sot_render_setting_card = static function ($assistkit_sot_field) use 
                                     <button type="button" id="wpa-sot-database-tab-options" class="wpa-sot-database-tab" role="tab" aria-selected="false" aria-controls="wpa-sot-database-panel-options" tabindex="-1" data-wpa-sot-database-tab="options">
                                         <?php echo esc_html__('Options', 'assistkit-site-optimizer-toolkit'); ?>
                                     </button>
+                                    <button type="button" id="wpa-sot-database-tab-growth" class="wpa-sot-database-tab" role="tab" aria-selected="false" aria-controls="wpa-sot-database-panel-growth" tabindex="-1" data-wpa-sot-database-tab="growth">
+                                        <?php echo esc_html__('Growth', 'assistkit-site-optimizer-toolkit'); ?>
+                                    </button>
                                 </div>
 
                                 <div id="wpa-sot-database-panel-cleanup" class="wpa-sot-database-tab-panel" role="tabpanel" aria-labelledby="wpa-sot-database-tab-cleanup" data-wpa-sot-database-panel="cleanup">
@@ -846,6 +858,11 @@ $assistkit_sot_render_setting_card = static function ($assistkit_sot_field) use 
                                     <?php if (class_exists('AssistKit_SOT_Autoload_Options')) : ?>
                                         <?php AssistKit_SOT_Autoload_Options::render_loading_shell(); ?>
                                     <?php endif; ?>
+                                </div>
+
+                                <div id="wpa-sot-database-panel-growth" class="wpa-sot-database-tab-panel" role="tabpanel" aria-labelledby="wpa-sot-database-tab-growth" data-wpa-sot-database-panel="growth" hidden>
+                                    <div data-assistkit-growth-status role="status" aria-live="polite"></div>
+                                    <div data-assistkit-growth-content></div>
                                 </div>
 
                                 <?php AssistKit_SOT_Database_Optimizer::render_backup_dialog(); ?>
